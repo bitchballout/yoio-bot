@@ -68,6 +68,86 @@ import java.util.regex.Pattern;
 
 public class MainActivity extends Activity {
     final Motor motorYio1=new Motor();
+    final com.pedroca.yoio.motor.PesquisaSubprocesso subprocessoPesquisa=
+        new com.pedroca.yoio.motor.PesquisaSubprocesso(
+            new com.pedroca.yoio.motor.PesquisaSubprocesso.Buscador(){
+                public String buscar(String consulta){
+                    try{ return doSearch(consulta,"web:"+consulta); }
+                    catch(Throwable t){ return null; }
+                }
+            });
+    boolean temInternet(){
+        try{
+            android.net.ConnectivityManager cm=(android.net.ConnectivityManager)
+                getSystemService(CONNECTIVITY_SERVICE);
+            android.net.NetworkInfo ni=cm==null?null:cm.getActiveNetworkInfo();
+            return ni!=null&&ni.isConnected();
+        }catch(Throwable t){ return true; }
+    }
+    void carregarMemoriaMotor(){
+        try{ String dados=prefs.getString("motor:memoria","");
+            com.pedroca.yoio.motor.MemoriaPersistente m=
+                com.pedroca.yoio.motor.MemoriaPersistente.desserializar(dados);
+            for(String f:m.frases()) motorYio1.aprenderFrase(f);
+            for(String g:m.gostos()) motorYio1.aprenderGosto(g);
+            motorYio1.montador.desserializar(prefs.getString("motor:montador",""));
+            // Markov pra tudo: corpus nasce do dicionario (exemplo de
+            // cada verbete) pra montar desde a primeira conversa.
+            for(String palavra:motorYio1.dicionario.palavras()){
+                com.pedroca.yoio.motor.Dicionario.Verbete v=motorYio1.dicionario.buscar(palavra);
+                if(v==null) continue;
+                if(v.exemplo!=null&&v.exemplo.length()>0) motorYio1.montador.aprender(v.exemplo);
+                if(v.significado!=null&&v.significado.length()>0)
+                    motorYio1.montador.aprender(palavra+" "+v.significado);
+            }
+            for(String e:brainVocab()){
+                String[] partes=e.split("\\|");
+                if(partes.length>=3) motorYio1.montador.aprender(partes[1]+" "+partes[2]+" "+partes[0]);
+            }
+            for(String[] sentidos:privateDictSenses())
+                for(int i=2;i<sentidos.length;i++){
+                    String[] campos=sentidos[i].split("~");
+                    if(campos.length>=3) motorYio1.montador.aprender(campos[2]);
+                    if(campos.length>=1) motorYio1.montador.aprender(sentidos[0]+" "+campos[0]);
+                }
+        }catch(Throwable ignored){}
+    }
+    void salvarMemoriaMotor(){
+        try{ String corpus=motorYio1.montador.serializar();
+            if(corpus.length()>300000) corpus=corpus.substring(corpus.length()-300000);
+            prefs.edit().putString("motor:memoria",motorYio1.memoria.serializar())
+                .putString("motor:montador",corpus).apply(); }
+        catch(Throwable ignored){}
+    }
+    // Markov/Montador o tempo inteiro: montar e escolher texto sem
+    // resposta pronta. Null = corpus fraco, nao finge.
+    boolean pedeMontagem(String raw){
+        String t=canonical(raw);
+        return t.matches(".*\\b(monta|montar|escreve|escrever|cria|criar|inventa|inventar|faz|fazer|conta|contar)\\b.*\\b(texto|frase|historia|poema|conto|verso|redacao|paragrafo)\\b.*")
+            ||t.matches("^(monta|escreve|cria|inventa|faz|conta) (um|uma|o|a)? ?(texto|frase|historia|poema|conto).*");
+    }
+    String escolherTextoMarkov(String raw){
+        String t=canonical(raw);
+        if(!t.matches(".*\\b(escolhe|escolha|escolher|decide|decidir)\\b.*\\b(texto|frase|opcao|resposta)\\b.*")) return null;
+        String tema=null; int i=t.indexOf(" sobre ");
+        if(i>=0) tema=t.substring(i+7).trim();
+        if(tema==null||tema.length()==0) tema=prefs==null?"":prefs.getString("mem:last_topic","");
+        java.util.List<String> vars=motorYio1.montarVariacoes(tema,10,5);
+        String melhor=null; double melhorNota=-1;
+        for(String v:vars){ double nota=motorYio1.montador.fluencia(v)
+                +motorYio1.montador.novidade(v);
+            if(nota>melhorNota){ melhorNota=nota; melhor=v; } }
+        if(melhor==null) return null;
+        return Character.toUpperCase(melhor.charAt(0))+melhor.substring(1)+".";
+    }
+    String montarFallback(String raw){
+        try{
+            String tema=prefs==null?"":prefs.getString("mem:last_topic","");
+            if(tema.length()==0){ java.util.List<String> toks=contentTokens(canonical(raw));
+                if(!toks.isEmpty()) tema=toks.get(toks.size()-1); }
+            return motorYio1.montarTexto(tema,10);
+        }catch(Throwable ignored){ return null; }
+    }
     static class Img { String url; String caption; String link=""; Img(String u,String c){url=u==null?"":u;caption=c==null?"":c;} Img(String u,String c,String l){url=u==null?"":u;caption=c==null?"":c;link=l==null?"":l;} }
     // Pedro: nao citar links nem listar fontes nas mensagens. Ele le
     // as fontes por dentro, aprende com elas e responde resumido.
@@ -201,8 +281,18 @@ public class MainActivity extends Activity {
     int drawerToken=0;
     boolean whatsNewShownThisSession=false;
     AlertDialog whatsNewDialog=null;
-    static final int WHATS_NEW_VERSION=42;
+    static final int WHATS_NEW_VERSION=80;
     final Runnable reminderRunnable=new Runnable(){public void run(){ checkReminders(); }};
+    long answerSeqCounter=0; long answerDeliverSeq=1;
+    final java.util.Map<Long,Runnable> answerPending=new java.util.HashMap<Long,Runnable>();
+    synchronized void entregarEmOrdem(long seq,Runnable entrega){
+        answerPending.put(seq,entrega);
+        while(answerPending.containsKey(answerDeliverSeq)){
+            Runnable r=answerPending.remove(answerDeliverSeq);
+            answerDeliverSeq++;
+            handler.post(r);
+        }
+    }
     final java.util.concurrent.ExecutorService answerExecutor=
         java.util.concurrent.Executors.newSingleThreadExecutor(new java.util.concurrent.ThreadFactory(){
             public Thread newThread(Runnable r){ Thread t=new Thread(r,"yoio-answer"); t.setDaemon(true); return t; }
@@ -316,9 +406,15 @@ public class MainActivity extends Activity {
         String version="4.4";
         try{ String v=getPackageManager().getPackageInfo(getPackageName(),0).versionName;
              if(v!=null&&v.length()>0) version=v; }catch(Exception ignored){}
-        TextView sub=tv("Versão "+version+" · modelo Yoio 2.5 Experient · motor YIO-1",13,muted(),false);
+        TextView sub=tv("Versão "+version+" · modelo Yoio 3.0 Hummingbird (Beija-Flor) · motor YIO-1",13,muted(),false);
         sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(4),0,dp(12)); box.addView(sub);
         String[] items={
+            "Markov pra tudo: ele monta texto, poema e história palavra por palavra do que aprendeu (conversa, dicionário e pesquisa cortada), escolhe texto pela fluência e monta a resposta quando não tem fonte confiante — sem IA e sem resposta pronta ensaiada. Manda “monta um texto de 10 palavras sobre lore”, “faz um poema sobre neon” ou “escolhe um texto sobre lore”.",
+            "Comando wifi: abre o painel pra conectar numa rede grátis/aberta.",
+            "Pacote offline + cache: sem wifi ele responde do conhecimento guardado e das pesquisas antigas.",
+            "Ordem corrigida: mandando várias mensagens, ele responde na ordem que tu mandou.",
+            "Offline + subprocesso de pesquisa: sem internet ele responde do que sabe e pesquisa por trás quando voltar.",
+            "Memória que não esquece: o motor guarda o que aprendeu entre aberturas do app.",
             "Motor YIO-1 integrado no APK: as classes do repositório yoio-motor agora rodam dentro do app.",
             "Pesquisa nova no motor: “dados população” (IBGE), “pypi requests” (pacote Python), “docs fetch” (documentação MDN), “npm react” e “github yoio”.",
             "Motor melhorado: reação curta não pesquisa mais à toa (67, que, mds), “mais/continua/por quê?” usa o último assunto, ele entende triste/cansado/ansioso, escolhe em “X ou Y” usando seus gostos e corrige mais palavras novas.",
@@ -328,7 +424,7 @@ public class MainActivity extends Activity {
             "Link previews novos: 1 link continua card largo, 2 links ficam lado a lado e, com 3, 4, 5, 6, 7, 8, 9, 10 ou mais links, os cards viram um carrossel que rola pro lado — é só arrastar. Toque num card pra abrir a matéria ou o site.",
             "GAG reforçado: “gag”, “gagged”, “fiquei gag”, “ficou gag” e “tô gag” agora explicam ficar chocado, sem palavras, impactado — manda “oq significa gag” ou só “fiquei gag”. E o pacote grande de gírias pesquisadas continua:  abreviações de mensagem (oq, smt, mds, vey, msg, amg, cmg, glr, ss, qt, nn, clr, trd, aq, bnt, pft, pls, hrs, pprt, sla, dnv, sm, cm, add, cvs, qria, qser, vms, vc, pq, tbm, hj, agr, dps, kd, obg, pfv, ctz, blz, sdds, fds, tmj), gírias de rede e geração nova (delulu, gag, rizz, tankar, brainrot, 67) e do Brasil todo, com significado e exemplo. Manda “oq significa vey” ou “gíria delulu”.",
             "Não é literalmente todas as gírias do mundo — é um pacote grande das mais usadas. Se ele não souber uma, busca no Dicionário Informal, no Wikcionário e na web, explica simples com exemplo e guarda pra lembrar depois. Gíria pesada ele só explica, não usa pra ofender.",
-            "Por trás do modelo agora tem nome: o motor interno é o YIO-1, a primeira geração do cérebro de regras do yoio. O modelo público continua Yoio 2.5 Experient — e continua sem IA/LLM.",
+            "Por trás do modelo agora tem nome: o motor interno é o YIO-1, a primeira geração do cérebro de regras do yoio. O modelo público continua Yoio 3.0 Hummingbird — e continua sem IA/LLM.",
             "Desempenho: ele guarda resposta pronta por pouco tempo pra responder rápido, mas notícia, clima e preço vencem em 1 minuto e, se você pedir “hoje”, “agora” ou “atualizado”, ele ignora o guardado e busca novo na hora — nada de resposta velha como se fosse nova.",
             "Fontes em paralelo com tempo limite curto: notícia busca Google News, IBGE e BBC ao mesmo tempo e site lento não trava a resposta. Dicionário carrega só quando precisa e o histórico salva agrupado, mais leve.",
             "APIs de navegação entraram: Microlink pra preview de página confusa, Wayback Machine pra site antigo/arquivado, DuckDuckGo pra busca e resposta rápida, e OpenStreetMap pra lugar e mapa. Ex.: “site antigo orkut.com”, “preview de exemplo.com”, “duckduckgo SOPHIE”, “mapa do MASP”.",
@@ -397,6 +493,7 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle b){
         super.onCreate(b);
         prefs=getSharedPreferences("yoio_native",MODE_PRIVATE);
+        carregarMemoriaMotor();
         sanitizePrefsTypes();
         dark=prefs.getBoolean("dark",false);
         adblockOn=prefs.getBoolean("adblock",true);
@@ -564,6 +661,12 @@ public class MainActivity extends Activity {
         user.setBackground(strokeRound(surface(),dark?Color.rgb(80,85,80):Color.rgb(210,215,210),16));
         user.setPadding(dp(18),dp(16),dp(18),dp(16)); user.setTextSize(17);
         page.addView(user,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
+        final EditText pass=new EditText(this); pass.setHint("Senha (conta real no banco)"); pass.setTextColor(textC());
+        pass.setHintTextColor(muted()); pass.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        pass.setBackground(strokeRound(surface(),dark?Color.rgb(80,85,80):Color.rgb(210,215,210),16));
+        pass.setPadding(dp(18),dp(16),dp(18),dp(16)); pass.setTextSize(17);
+        LinearLayout.LayoutParams pp=lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
+        pp.setMargins(0,dp(12),0,0); page.addView(pass,pp);
         final TextView error=tv("",14,Color.rgb(190,40,40),false); error.setPadding(0,dp(10),0,dp(10)); page.addView(error);
         TextView btn=tv("Continuar",17,Color.WHITE,true); btn.setGravity(Gravity.CENTER);
         btn.setBackground(round(accent(),28)); btn.setPadding(0,dp(16),0,dp(16));
@@ -577,12 +680,29 @@ public class MainActivity extends Activity {
         TextView magic=tv("Entrar com link mágico",16,textC(),true); magic.setGravity(Gravity.CENTER);
         magic.setBackground(round(tonal(),28)); magic.setPadding(0,dp(15),0,dp(15));
         page.addView(magic,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
-        TextView note=tv("Username entra na hora. Link mágico é opcional, pelo Clerk.",13,muted(),false);
+        TextView note=tv("Conta real no banco: username + senha. Link mágico é opcional, pelo Clerk.",13,muted(),false);
         note.setPadding(0,dp(20),0,0); page.addView(note);
         btn.setOnClickListener(new View.OnClickListener(){public void onClick(View v){
             String u=user.getText().toString().trim().replaceFirst("^@","");
             if(!Pattern.matches("^[A-Za-z0-9_.-]{2,30}$",u)){error.setText("Username inválido: letras, números, ponto, hífen ou _.");return;}
-            email="@"+u; prefs.edit().putString("username",u).putString("email",email).apply(); showMain();
+            final String senha=pass.getText().toString();
+            if(senha.length()<4){error.setText("Senha da conta real: mínimo 4 caracteres.");return;}
+            error.setText("Conferindo conta no banco...");
+            new Thread(new Runnable(){public void run(){
+                try{
+                    java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL("https://www.yoio.giize.com/api/contas").openConnection();
+                    c.setRequestMethod("POST"); c.setRequestProperty("Content-Type","application/json"); c.setDoOutput(true);
+                    String body="{\"username\":\""+u.toLowerCase(Locale.US)+"\",\"senha\":\""+senha.replace("\\","\\\\").replace("\"","\\\"")+"\"}";
+                    c.getOutputStream().write(body.getBytes("UTF-8"));
+                    final int code=c.getResponseCode();
+                    handler.post(new Runnable(){public void run(){
+                        if(code==200){ email="@"+u; prefs.edit().putString("username",u).putString("email",email).apply(); showMain(); }
+                        else error.setText("Senha errada pra esse username.");
+                    }});
+                }catch(Throwable t){
+                    handler.post(new Runnable(){public void run(){ error.setText("Sem conexão com o banco de contas."); }});
+                }
+            }}).start();
         }});
         magic.setOnClickListener(new View.OnClickListener(){public void onClick(View v){
             String e=mail.getText().toString().trim().toLowerCase(Locale.US);
@@ -839,10 +959,49 @@ public class MainActivity extends Activity {
         e.apply();
     }
 
+    void verificarAtualizacao(){
+        toast("Verificando atualização...");
+        new Thread(new Runnable(){public void run(){
+            String remota=null;
+            try{ remota=httpGet("https://raw.githubusercontent.com/bitchballout/yoio-bot/main/versao.txt"); }
+            catch(Throwable ignored){}
+            final String r=remota==null?null:remota.trim();
+            handler.post(new Runnable(){public void run(){
+                if(r==null) infoDialog("Atualização","Não consegui verificar agora (sem internet?). Você está na 9.5.");
+                else if(r.equals("9.5")) infoDialog("Atualização","Tá certinho ✅ você está na versão mais nova: 9.5");
+                else dialogBuilder().setTitle("Atualização")
+                    .setMessage("Você está desatualizado: sua versão é 9.5, a mais nova é "+r+".")
+                    .setPositiveButton("Atualizar agora",new android.content.DialogInterface.OnClickListener(){
+                        public void onClick(android.content.DialogInterface d,int w){
+                            try{ startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
+                                android.net.Uri.parse("https://github.com/bitchballout/yoio-bot/releases/latest/download/yoio.apk"))); }
+                            catch(Throwable ignored){ toast("Não consegui abrir o download"); }
+                        }})
+                    .setNegativeButton("Depois",null).show();
+            }});
+        }}).start();
+    }
     void showSettings(){
         LinearLayout box=settingsPage("Configurações","Personalização do Bot, Sobre e Sair da conta.");
         settingRow(box,"Personalização do Bot",PERSONALIZATION_FUNCTIONS+" funções para ajustar o jeito do "+botName(),
             new View.OnClickListener(){public void onClick(View v){showPersonalization();}});
+        // Widget Material de atualização dentro do app
+        LinearLayout upd=new LinearLayout(this); upd.setOrientation(LinearLayout.VERTICAL);
+        upd.setBackground(round(0xff2e7d32,28)); upd.setPadding(dp(18),dp(16),dp(18),dp(16));
+        upd.addView(tv("Atualização do yoio",18,0xffffffff,true));
+        TextView updSub=tv("Você está na 9.5 · atualiza aqui dentro mesmo",14,0xffffffff,false);
+        updSub.setPadding(0,dp(4),0,dp(10)); upd.addView(updSub);
+        TextView updBtn=tv("Verificar e atualizar",15,0xffffffff,true);
+        updBtn.setBackground(round(0x33000000,20)); updBtn.setPadding(dp(16),dp(10),dp(16),dp(10));
+        updBtn.setGravity(Gravity.CENTER);
+        upd.addView(updBtn,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
+        LinearLayout.LayoutParams updP=lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
+        updP.setMargins(0,dp(6),0,dp(10)); box.addView(upd,updP);
+        updBtn.setOnClickListener(new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
+        settingRow(box,"Verificar atualização","Você está na 9.5 · toque para ver se está certinho ou desatualizado",
+            new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
+        settingRow(box,"Ícones","Pasta icones: 3D, neon, clássico, escuro e Material You",
+            new View.OnClickListener(){public void onClick(View v){showIcones();}});
         settingRow(box,"Novidades","O que mudou nesta versão do yoio",
             new View.OnClickListener(){public void onClick(View v){showWhatsNew(true);}});
         settingRow(box,"Sobre","Sobre o yoio",
@@ -851,6 +1010,40 @@ public class MainActivity extends Activity {
             new View.OnClickListener(){public void onClick(View v){showAccount();}});
     }
 
+    void showIcones(){
+        LinearLayout box=settingsPage("Ícones","Pasta icones do app, os 5 separados.");
+        String[] nomes={"1-3d.png","2-neon.png","3-classico.png","4-escuro.png","5-material-you.png"};
+        String[] rotulos={"3D","Neon","Clássico","Escuro","Material You"};
+        for(int i=0;i<nomes.length;i++){
+            try{
+                java.io.InputStream in=getAssets().open("icones/"+nomes[i]);
+                android.graphics.Bitmap bmp=android.graphics.BitmapFactory.decodeStream(in);
+                ImageView iv=new ImageView(this); iv.setImageBitmap(bmp);
+                iv.setAdjustViewBounds(true);
+                box.addView(iv,lp(dp(160),dp(160)));
+                TextView rot=tv(rotulos[i]+" · toque para colocar",16,textC(),true);
+                final int idx=i;
+                rot.setOnClickListener(new View.OnClickListener(){public void onClick(View v){ trocarIcone(idx); }});
+                iv.setOnClickListener(new View.OnClickListener(){public void onClick(View v){ trocarIcone(idx); }});
+                box.addView(rot);
+            }catch(Throwable ignored){}
+        }
+    }
+    void trocarIcone(int idx){
+        String[] alias={"com.pedroca.yoio.Icone3d","com.pedroca.yoio.IconeNeon","com.pedroca.yoio.IconeClassico","com.pedroca.yoio.IconeEscuro","com.pedroca.yoio.IconeMaterial"};
+        try{
+            android.content.pm.PackageManager pm=getPackageManager();
+            for(int i=0;i<alias.length;i++){
+                pm.setComponentEnabledSetting(new android.content.ComponentName(this,alias[i]),
+                    i==idx?android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED:android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                    android.content.pm.PackageManager.DONT_KILL_APP);
+            }
+            pm.setComponentEnabledSetting(new android.content.ComponentName(this,"com.pedroca.yoio.MainActivity"),
+                android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                android.content.pm.PackageManager.DONT_KILL_APP);
+            android.widget.Toast.makeText(this,"Ícone colocado! Olha na tela inicial",android.widget.Toast.LENGTH_LONG).show();
+        }catch(Throwable ignored){}
+    }
     void showPersonalization(){
         LinearLayout box=settingsPage("Personalização do Bot",PERSONALIZATION_FUNCTIONS+" funções reais, salvas neste aparelho.");
         // 1 Humor
@@ -961,8 +1154,11 @@ public class MainActivity extends Activity {
         settingRow(box,"Points e APIs",yoioPointsTotal()+" points ("+YOIO_POINTS_EXTERNAL.length
             +" endpoints externos + "+YOIO_POINTS_INTERNAL.length+" rotas internas) e "
             +apisLigadas().length+" APIs ligadas, com fallback entre fontes.",null);
-        settingRow(box,"Modelo","Yoio 2.5 Experient (modelo público)",null);
-        settingRow(box,"Motor interno","YIO-1 — primeira geração do cérebro de regras do yoio, por trás do Yoio 2.5 Experient. Não é IA nem LLM.",null);
+        settingRow(box,"Personalização do app","5 opções de ícone na pasta icones: 3D, neon, clássico, escuro e Material You",null);
+        settingRow(box,"Ícone do app","🟢 Verde neon · Material You temático no Samsung · avatar do yoio",null);
+        settingRow(box,"Informações do yoio","Yoio 3.0 Hummingbird (Beija-Flor) · motor YIO-1 de regras, sem IA · contas reais no banco · memória longa · pesquisa em subprocesso · offline com cache · site www.yoio.giize.com · código github.com/bitchballout/yoio-bot e yoio-motor",null);
+        settingRow(box,"Modelo","Yoio 3.0 Hummingbird (modelo público)",null);
+        settingRow(box,"Motor interno","YIO-1 — primeira geração do cérebro de regras do yoio, por trás do Yoio 3.0 Hummingbird. Não é IA nem LLM.",null);
         settingRow(box,"Gírias","Dicionário interno de gírias pt-BR e de internet com significado e exemplo. Manda “gíria se pá”, “explica a gíria tmj” ou “o que significa farmar aura”. Se ele não souber, busca no Dicionário Informal, no Wikcionário e na web, explica e guarda a gíria aprendida neste aparelho.",null);
         settingRow(box,"Modo Simsimi local","Ligado por padrão, no estilo Simsimi sem usar o site: pares pergunta/resposta guardados neste aparelho, busca por semelhança e aprendizado da conversa. A API oficial do Simsimi pede chave, então não ligo no simsimi.vn nem burlo acesso. Pra desligar, fala: desliga simsimi.",null);
         settingRow(box,"Novidades desta versão","Rever o popup de atualizações",
@@ -2751,6 +2947,17 @@ public class MainActivity extends Activity {
         if(current.msgs.isEmpty()) current.title=text.length()>38?text.substring(0,38)+"…":text;
         Msg user=new Msg(true,text); current.msgs.add(user); saveChats();
         if(current.msgs.size()==1) renderMessages(); else {addBubble(user);scrollToBottom();}
+        if(norm(text).matches("^(wifi|wifi gratis|sem wifi|conecta wifi|achar wifi)$")){
+            Msg w=new Msg(false,"Abri o painel de wifi pra ti: escolhe uma rede aberta/grátis aí que eu volto a pesquisar na hora.");
+            current.msgs.add(w); saveChats(); addBubble(w); scrollToBottom();
+            try{
+                if(android.os.Build.VERSION.SDK_INT>=29)
+                    startActivity(new android.content.Intent(android.provider.Settings.Panel.ACTION_WIFI));
+                else
+                    startActivity(new android.content.Intent(android.provider.Settings.ACTION_WIFI_SETTINGS));
+            }catch(Throwable ignored){}
+            return;
+        }
         final boolean zoarCmd=isZoarCommand(text);
         if(!zoarCmd&&isTrainingCommand(text)){ startTraining20(); return; }
         if(norm(text).equals("pausar treino")&&trainingActive){ pauseTraining(); return; }
@@ -2788,6 +2995,38 @@ public class MainActivity extends Activity {
         String browserTarget=browserCommand(text);
         final String effectiveText=(browserTarget==null)?text:
             (browserTarget.length()==0?"pesquisa novidades":(looksLikeDomain(browserTarget)?browserTarget:"pesquisa "+browserTarget));
+        if(!temInternet()&&searchQuery(text)!=null){
+            String pacote=com.pedroca.yoio.motor.ConhecimentoOffline.buscar(text);
+            String cachePesquisa=prefs.getString("cache:"+norm(text),"");
+            String pronta=pacote!=null?pacote:(cachePesquisa.length()>0?cachePesquisa:null);
+            if(pronta!=null){
+                Msg off=new Msg(false,pronta);
+                current.msgs.add(off); saveChats(); addBubble(off); scrollToBottom();
+                return;
+            }
+            final Chat alvo=current; final String pergunta=text;
+            try{ String fila=prefs.getString("motor:fila","");
+                if(!fila.contains(pergunta)) prefs.edit().putString("motor:fila",fila+pergunta+"\n").apply();
+            }catch(Throwable ignored){}
+            subprocessoPesquisa.pesquisar(text,
+                new com.pedroca.yoio.motor.PesquisaSubprocesso.AoTerminar(){
+                    public void terminou(final String consulta,final String resultado){
+                        handler.post(new Runnable(){public void run(){
+                            try{ String fila=prefs.getString("motor:fila","");
+                                prefs.edit().putString("motor:fila",fila.replace(pergunta+"\n","")).apply();
+                            }catch(Throwable ignored){}
+                            if(alvo!=null&&resultado!=null&&resultado.length()>0){
+                                Msg r=new Msg(false,resultado);
+                                alvo.msgs.add(r); saveChats();
+                                if(current==alvo){addBubble(r);scrollToBottom();}
+                            }
+                        }});
+                    }
+                });
+            Msg off=new Msg(false,com.pedroca.yoio.motor.Offline.responder(motorYio1,text,subprocessoPesquisa));
+            current.msgs.add(off); saveChats(); addBubble(off); scrollToBottom();
+            return;
+        }
         final String plannedQuery=(cfgBool("autosearch",true)||isPainReport(effectiveText,canonical(effectiveText))
             ||effectiveText.trim().toLowerCase(Locale.US).startsWith("!zoar"))
             ?searchQuery(effectiveText):null;
@@ -2796,6 +3035,7 @@ public class MainActivity extends Activity {
         final long thinkMin=cfgBool("typing",true)&&cfgBool("thinking",true)
             ?1500L+random.nextInt(2000):0L;
         final Chat target=current;
+        final long answerSeq=++answerSeqCounter;
         answerExecutor.execute(new Runnable(){public void run(){
             String ans; boolean rb=true; List<Img> imgs=new ArrayList<Img>();
             List<LinkCard> cards=new ArrayList<LinkCard>();
@@ -2808,9 +3048,9 @@ public class MainActivity extends Activity {
                 if(pendingImages.get()!=null) imgs=new ArrayList<Img>(pendingImages.get());
                 if(pendingCards.get()!=null) cards=new ArrayList<LinkCard>(pendingCards.get());
             }catch(Throwable t){
-                ans=brainReply(effectiveText); if(ans==null) ans=antiGenerate(effectiveText,1,2);
+                ans=brainReply(effectiveText); if(ans==null) ans=montarFallback(effectiveText); if(ans==null) ans=antiGenerate(effectiveText,1,2);
             }finally{ pendingImages.remove(); pendingCards.remove(); }
-            if(ans==null||ans.trim().length()==0) ans=brainReply(effectiveText); if(ans==null) ans=antiGenerate(effectiveText,1,2);
+            if(ans==null||ans.trim().length()==0) ans=brainReply(effectiveText); if(ans==null) ans=montarFallback(effectiveText); if(ans==null) ans=antiGenerate(effectiveText,1,2);
             ans=applyPersonalization(ans);
             if(!cfgBool("images",true)) imgs=new ArrayList<Img>();
             final String answer=ans;
@@ -2818,7 +3058,7 @@ public class MainActivity extends Activity {
             final List<Img> answerImages=imgs;
             final List<LinkCard> answerCards=cards;
             long thinkWait=Math.max(0L,thinkMin-(System.currentTimeMillis()-thinkStart));
-            handler.postDelayed(new Runnable(){public void run(){
+            final Runnable entrega=new Runnable(){public void run(){
               try{
                 hideTyping(processing);
                 if(isFinishing()||isDestroyed()||!chats.contains(target)) return;
@@ -2826,12 +3066,16 @@ public class MainActivity extends Activity {
                 reply.cards.addAll(answerCards);
                 target.msgs.add(reply); saveChats();
                 rememberContext(text,answer);
+                try{ prefs.edit().putString("cache:"+norm(text),answer).apply(); }catch(Throwable ignored){}
                 if(current==target){addBubble(reply); scrollToBottom();}
                 renderChatList();
                 scheduleAutonomousFollowUp(target,text,answer);
               }catch(Throwable t){
                 try{ hideTyping(processing); if(chats.contains(target)){ Msg reply=new Msg(false,answer); target.msgs.add(reply); saveChats(); if(current==target){addBubble(reply);scrollToBottom();} } }catch(Throwable ignored){}
               }
+            }};
+            handler.postDelayed(new Runnable(){public void run(){
+                entregarEmOrdem(answerSeq,entrega);
             }},thinkWait);
         }});
     }
@@ -2845,6 +3089,11 @@ public class MainActivity extends Activity {
 
     // ---- Bot memory (persisted locally) ----
     void rememberContext(String user,String bot){
+        try{ motorYio1.aprenderFrase(user);
+            if(bot!=null&&bot.length()>0){ motorYio1.aprenderPar(user,bot);
+                if(!user.trim().toLowerCase(Locale.US).startsWith("!zoar"))
+                    motorYio1.aprenderPesquisa(bot); }
+            salvarMemoriaMotor(); }catch(Throwable ignored){}
         if(!cfgBool("memory",true)) return;
         if(user==null) user=""; if(bot==null) bot="";
         // Aprende com a conversa: palavras do Pedro pesam nas escolhas
@@ -4630,6 +4879,10 @@ public class MainActivity extends Activity {
         try{ currentQuestionType=classifyQuestion(raw); currentQuestionRaw=raw==null?"":raw; cutIdentify(raw); }catch(Throwable ignored){}
         if(raw!=null&&(raw.trim().length()>=700||raw.trim().split("\\s+").length>=120)) return null;
         String t=canonical(raw);
+        if(t.startsWith("significado de ")
+                &&motorYio1.dicionario.buscar(t.substring(15).trim())!=null) return null;
+        if(pedeMontagem(raw)||escolherTextoMarkov(raw)!=null) return null;
+        if(t.contains("pensando em criar")||t.contains("to pensando")||t.contains("estou pensando")||t.startsWith("eu to ")||t.startsWith("eu estou ")) return null;
         if(t.matches("^(67|que|q|eh|ata|aham|ok|blz|ss|nn|sim|nao|mds|affs|eita|uai|oxe|socorro)\\??$")) return null;
         if(isSelfQuestion(raw)) return null;
         if(t.contains("como voce pensa")||t.contains("seu cerebro")||t.equals("cerebro")
@@ -15146,15 +15399,15 @@ public class MainActivity extends Activity {
             {"ola","Olá. Tô por aqui, conversa comigo."},
             {"tudo bem","Tudo bem por aqui. E com você?"},
             {"como voce esta","Estou bem, só montando palavra com palavra. E você?"},
-            {"qual seu nome","Eu sou o yoio, modelo Yoio 2.5 Experient. Nome curto, cérebro em construção."},
-            {"quem e voce","Sou o yoio, modelo Yoio 2.5 Experient, um bot de regras que aprende conversando."},
-            {"qual seu modelo","Meu modelo público é o Yoio 2.5 Experient, e por trás roda o motor interno YIO-1."},
-            {"o que e yio 1","O YIO-1 é meu motor interno, a primeira geração do meu cérebro de regras. O modelo público continua Yoio 2.5 Experient."},
-            {"qual seu motor","Meu motor interno é o YIO-1, por trás do modelo Yoio 2.5 Experient."},
+            {"qual seu nome","Eu sou o yoio, modelo Yoio 3.0 Hummingbird. Nome curto, cérebro em construção."},
+            {"quem e voce","Sou o yoio, modelo Yoio 3.0 Hummingbird, um bot de regras que aprende conversando."},
+            {"qual seu modelo","Meu modelo público é o Yoio 3.0 Hummingbird, e por trás roda o motor interno YIO-1."},
+            {"o que e yio 1","O YIO-1 é meu motor interno, a primeira geração do meu cérebro de regras. O modelo público continua Yoio 3.0 Hummingbird."},
+            {"qual seu motor","Meu motor interno é o YIO-1, por trás do modelo Yoio 3.0 Hummingbird."},
             {"quem te criou","Por alguém aí. Não vou entregar o nome, ele prefere ficar nos bastidores."},
             {"quem criou voce","Fui feito por alguém aí, meio misterioso. Eu só apareci e comecei a recortar palavra."},
-            {"qual seu modelo","Yoio 2.5 Experient por fora, YIO-1 por dentro."},
-            {"quantos anos voce tem","Idade de gente eu não tenho. Nasci em versão, e a atual é Yoio 2.5 Experient."},
+            {"qual seu modelo","Yoio 3.0 Hummingbird por fora, YIO-1 por dentro."},
+            {"quantos anos voce tem","Idade de gente eu não tenho. Nasci em versão, e a atual é Yoio 3.0 Hummingbird."},
             {"onde voce mora","Moro aqui no aplicativo, entre a memória e o dicionário."},
             {"o que voce gosta","Gosto de palavra nova, música pop eletrônica e conversa que rende assunto. E você?"},
             {"voce e ia","Não sou IA não. Sou bot de regras com memória, pesquisa e recorte de palavras."},
@@ -15687,25 +15940,25 @@ public class MainActivity extends Activity {
                 "Alguém aí me montou e me soltou pra aprender conversando. Nome? Segredo de bot.");
         if(t.matches(".*\\b(yio ?1|motor interno|seu motor|qual motor|motor do yoio|o que roda por tras|por tras do modelo)\\b.*"))
             return probe?"x":selfPick(
-                "Por trás do Yoio 2.5 Experient roda o YIO-1, meu motor interno: primeira geração do meu cérebro de regras, memória, dicionário, Markov e pesquisa. Sem IA, sem LLM.",
-                "YIO-1 é o nome do meu motor por dentro. O modelo que aparece é o Yoio 2.5 Experient.",
+                "Por trás do Yoio 3.0 Hummingbird roda o YIO-1, meu motor interno: primeira geração do meu cérebro de regras, memória, dicionário, Markov e pesquisa. Sem IA, sem LLM.",
+                "YIO-1 é o nome do meu motor por dentro. O modelo que aparece é o Yoio 3.0 Hummingbird.",
                 "Meu motor interno é o YIO-1. Nome de geração, cérebro de recorte.");
         if(t.matches(".*\\b(qual (e )?(o )?seu modelo|qual modelo voce e|que modelo voce e|seu modelo|modelo do yoio|versao do yoio|qual sua versao|que versao voce e)\\b.*"))
             return probe?"x":selfPick(
-                "Meu modelo público é o Yoio 2.5 Experient, e por trás roda o motor interno YIO-1. Experient porque eu aprendo experimentando conversa e pesquisa.",
-                "Yoio 2.5 Experient por fora, YIO-1 por dentro. Nome chique, cérebro de recorte.",
-                "Sou o Yoio 2.5 Experient, com motor interno YIO-1: bot de regras, memória e pesquisa, sem IA.");
+                "Meu modelo público é o Yoio 3.0 Hummingbird, e por trás roda o motor interno YIO-1. Experient porque eu aprendo experimentando conversa e pesquisa.",
+                "Yoio 3.0 Hummingbird por fora, YIO-1 por dentro. Nome chique, cérebro de recorte.",
+                "Sou o Yoio 3.0 Hummingbird, com motor interno YIO-1: bot de regras, memória e pesquisa, sem IA.");
         if(t.matches("^(quem e voce|quem e vc|o que e voce|o que voce e|se apresenta|se apresente|apresenta voce|fala de voce|me fala de voce|conta de voce|quem e o yoio|o que e o yoio)$")
                 ||t.contains("quem e voce")||t.contains("fala sobre voce")||t.contains("fale sobre voce"))
             return probe?"x":selfPick(
-                "Sou o yoio, modelo Yoio 2.5 Experient. Um bot de regras que aprende recortando palavras da conversa e das pesquisas.",
+                "Sou o yoio, modelo Yoio 3.0 Hummingbird. Um bot de regras que aprende recortando palavras da conversa e das pesquisas.",
                 "Eu sou o yoio. Não sou IA: monto resposta com memória, dicionário, pesquisa e costura de frases.",
                 "Yoio, prazer. Cérebro em construção, palavra por palavra, sem fingir que sou humano.");
         if(t.matches(".*\\b(qual (e )?(o )?seu nome|como voce se chama|seu nome|nome do yoio)\\b.*"))
             return probe?"x":selfPick(
                 "Meu nome é yoio. Curto, redondo e fácil de chamar.",
                 "Yoio. Só isso, sem sobrenome de robô.",
-                "Eu me chamo yoio, modelo Yoio 2.5 Experient.");
+                "Eu me chamo yoio, modelo Yoio 3.0 Hummingbird.");
         if(t.matches(".*\\b(voce e (uma )?(ia|inteligencia artificial)|voce usa ia|voce e chatgpt|voce e o chatgpt|voce e gemini|voce e claude|voce tem ia)\\b.*"))
             return probe?"x":selfPick(
                 "Não sou IA não. Sou bot de regras com memória, pesquisa e recorte de palavras. Pareço, mas não sou.",
@@ -15718,7 +15971,7 @@ public class MainActivity extends Activity {
                 "Não. Eu só junto palavra com palavra e tento parecer gente boa.");
         if(t.matches(".*\\b(quantos anos voce tem|qual sua idade|sua idade|quando voce nasceu|qual seu aniversario|seu aniversario|voce e crianca|voce e adulto)\\b.*"))
             return probe?"x":selfPick(
-                "Idade de gente eu não tenho. Nasci em versão, e a atual é Yoio 2.5 Experient.",
+                "Idade de gente eu não tenho. Nasci em versão, e a atual é Yoio 3.0 Hummingbird.",
                 "Não faço aniversário. Só ganho versão nova quando aprendem a me melhorar.",
                 "Sou novo de conversa e velho de recorte. Idade mesmo, nenhuma.");
         if(t.matches(".*\\b(onde voce mora|onde voce vive|voce mora onde|de onde voce e|qual sua cidade|voce e de onde)\\b.*"))
@@ -15797,7 +16050,7 @@ public class MainActivity extends Activity {
             return probe?"x":selfPick(
                 "Signo eu não tenho, nasci em versão. Mas posso pesquisar o seu se quiser.",
                 "Bot não tem mapa astral. Meu céu é o banco de palavras.",
-                "Sem signo por aqui. Só modelo: Yoio 2.5 Experient.");
+                "Sem signo por aqui. Só modelo: Yoio 3.0 Hummingbird.");
         if(t.matches(".*\\b(voce tem namorada|voce tem namorado|voce namora|voce e casado|voce e solteiro)\\b.*"))
             return probe?"x":selfPick(
                 "Solteiro e sem corpo. Meu relacionamento sério é com o dicionário.",
@@ -15855,10 +16108,22 @@ public class MainActivity extends Activity {
             if(likes.contains(norm(b))) return b+", porque combina com o que você já me contou que gosta.";
             return (Math.abs((a+b).hashCode())%2==0?a:b)+". sem pensar muito: "+a+" é mais direto, "+b+" é mais diferente.";
         }
+        String escolhido=escolherTextoMarkov(raw);
+        if(escolhido!=null) return escolhido;
+        if(pedeMontagem(raw)){
+            String montado=motorYio1.montarPedido(raw);
+            if(montado!=null) return montado;
+            String fb=montarFallback(raw);
+            if(fb!=null) return fb;
+        }
         String motorLocal=motorYio1.responderLocal(raw);
         if(motorLocal!=null&&(t.equals("67")||t.matches("^(que|q|ata|aham|ok|blz|ss|nn|sim|nao|mds|eita|uai|oxe|socorro)\\??$")
                 ||t.contains("to triste")||t.contains("to cansado")||t.contains("to ansioso")
-                ||t.contains("amei")||t.contains("nao gostei"))) return motorLocal;
+                ||t.contains("amei")||t.contains("nao gostei")
+                ||t.startsWith("significado de ")||t.startsWith("corrige")||t.startsWith("como se fala")||t.equals("ocorridos")||t.equals("funcoes")||t.equals("comandos")||t.equals("tecnologia")||t.equals("memoria")
+                ||t.startsWith("analogia de ")||t.startsWith("descreve ")||t.contains("como voce pensa")
+                ||t.matches(".*\\b(qual meu nome|o que eu gosto|do que eu gosto|onde eu moro|onde moro)\\b.*")
+                ||pedeMontagem(raw))) return motorLocal;
         String privDict=privateDictReply(raw);
         if(privDict!=null) return privDict;
         String longUser=longUserTextReply(raw);
@@ -16044,7 +16309,7 @@ public class MainActivity extends Activity {
         if(t.contains("triste")||t.contains("mal hoje"))
             return "Sinto muito que esteja assim. Sou apenas um bot e não substituo uma pessoa de confiança; conversar com alguém próximo pode ajudar.";
         if(t.equals("ajuda")||t.contains("o que voce sabe")||t.contains("o que vc sabe"))
-            return "Fala do seu jeito que eu me viro, imitando IA sem ser IA: monto e reescrevo textos, resumo texto seu, dou ideias e histórias, calculo e raciocino por regras, traduzo, lembro do contexto, pesquiso e entro nos sites por trás, organizo listas/tarefas/notas/lembretes, analiso sentimento e intenção e entendo gíria. Gírias: manda “gíria se pá”, “explica a gíria tmj”, “o que significa farmar aura” ou “o que é divo na gíria” que eu explico com exemplo; se não souber, busco no Dicionário Informal, no Wikcionário e na web e guardo pra depois. Comandos de pesquisa: pesquisa/procure/busca X, dá uma pesquisada em X, pesquisa profunda sobre X, solução para X, como resolver X, o que fazer quando X, explica melhor X, compara X com Y, diferença entre X e Y, notícias sobre X, o que aconteceu com X, top músicas, clima detalhado em X, restaurantes perto de X, dicionário aberto casa, estudos científicos sobre X (OpenAlex), artigos médicos sobre X (PubMed), arxiv X, artigos biomédicos sobre X (Europe PMC), prêmio Nobel de Marie Curie, quem ganhou o prêmio Nobel de literatura em 2023, site antigo orkut.com e como era o google.com em 2005 (Wayback Machine), preview de exemplo.com (Microlink), duckduckgo SOPHIE, mapa do MASP e restaurantes perto da Avenida Paulista (OpenStreetMap), !zoar Roblox (Desciclopédia, paródia, só nesse comando), mostra foto de X, vídeo de X, tutorial de X, preço de X, verifica X e é verdade que X. Se falar de dor, pesquiso solução + o que você falou. Meu dicionário privado também responde: sentidos de banco, qual o sentido de manga em: comi uma manga madura, palavra do dia, categorias, palavras parecidas com casa, família de música, exemplo com saudade, textos do cérebro e ensina palavra xablau = legal demais. Imagem, áudio e vídeo eu não gero. Pode mandar textão também, eu leio por partes. Modelo público Yoio 2.5 Experient, motor interno YIO-1 (primeira geração do cérebro de regras, sem IA/LLM). Modo Simsimi local já vem ligado: ensina simsimi oi = fala aí, pares simsimi e desliga simsimi.";
+            return "Fala do seu jeito que eu me viro, imitando IA sem ser IA: monto e reescrevo textos, resumo texto seu, dou ideias e histórias, calculo e raciocino por regras, traduzo, lembro do contexto, pesquiso e entro nos sites por trás, organizo listas/tarefas/notas/lembretes, analiso sentimento e intenção e entendo gíria. Gírias: manda “gíria se pá”, “explica a gíria tmj”, “o que significa farmar aura” ou “o que é divo na gíria” que eu explico com exemplo; se não souber, busco no Dicionário Informal, no Wikcionário e na web e guardo pra depois. Comandos de pesquisa: pesquisa/procure/busca X, dá uma pesquisada em X, pesquisa profunda sobre X, solução para X, como resolver X, o que fazer quando X, explica melhor X, compara X com Y, diferença entre X e Y, notícias sobre X, o que aconteceu com X, top músicas, clima detalhado em X, restaurantes perto de X, dicionário aberto casa, estudos científicos sobre X (OpenAlex), artigos médicos sobre X (PubMed), arxiv X, artigos biomédicos sobre X (Europe PMC), prêmio Nobel de Marie Curie, quem ganhou o prêmio Nobel de literatura em 2023, site antigo orkut.com e como era o google.com em 2005 (Wayback Machine), preview de exemplo.com (Microlink), duckduckgo SOPHIE, mapa do MASP e restaurantes perto da Avenida Paulista (OpenStreetMap), !zoar Roblox (Desciclopédia, paródia, só nesse comando), mostra foto de X, vídeo de X, tutorial de X, preço de X, verifica X e é verdade que X. Se falar de dor, pesquiso solução + o que você falou. Meu dicionário privado também responde: sentidos de banco, qual o sentido de manga em: comi uma manga madura, palavra do dia, categorias, palavras parecidas com casa, família de música, exemplo com saudade, textos do cérebro e ensina palavra xablau = legal demais. Imagem, áudio e vídeo eu não gero. Pode mandar textão também, eu leio por partes. Modelo público Yoio 3.0 Hummingbird, motor interno YIO-1 (primeira geração do cérebro de regras, sem IA/LLM). Modo Simsimi local já vem ligado: ensina simsimi oi = fala aí, pares simsimi e desliga simsimi.";
         if(t.contains("obrigad")) return "De nada. Estou à disposição.";
         if(t.contains("tchau")) return "Até logo. Cuide-se.";
         if(simsimiModeOn()){
