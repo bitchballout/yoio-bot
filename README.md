@@ -1,18 +1,58 @@
+<div align="center">
+
+<img src="icon.png" alt="yoio" width="128" height="128">
+
 # yoio
 
-Bot semi-inteligente, eu acho... Um bot de regras, sem IA/LLM.
+**Um bot semi-inteligência, eu acho...**
 
-- Modelo: **Yoio 3.0 Hummingbird (Beija-Flor)**
-- Versão: **10.0**
-- Motor: **YIO-2** (segunda geração, aberta na 10.0; repositório `yoio-motor`)
-- App Android nativo em Java, sem WebView no app principal
-- Login por username, com link mágico opcional (Clerk)
-- Pesquisa por dentro: web, Wikipédia, IBGE, PyPI, MDN, npm, GitHub e mais
+Um chatbot de regras, sem IA, tentando ser comunicativo para o mundo todo.
 
-## Build
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-10.0-brightgreen)](https://github.com/bitchballout/yoio-bot/releases)
+[![Modelo](https://img.shields.io/badge/modelo-Yoio%203.0%20Hummingbird-blue)](https://yoio.is-a.software/sobre)
+[![Motor](https://img.shields.io/badge/motor-YIO--2-purple)](https://github.com/bitchballout/yoio-motor)
+[![Sem IA](https://img.shields.io/badge/sem%20IA-regras-orange)](https://yoio.is-a.software)
+[![Site](https://img.shields.io/badge/site-yoio.is--a.software-black)](https://yoio.is-a.software)
 
-Requer Android SDK (build-tools + android.jar) e JDK.
+[**Site oficial**](https://yoio.is-a.software) · [**Baixar o app**](https://yoio.is-a.software/download) · [**Sobre**](https://yoio.is-a.software/sobre) · [**Comandos**](https://yoio.is-a.software/comandos) · [**Sugestões**](https://yoio.is-a.software/sugestoes)
+
+</div>
+
+---
+
+## Sobre o projeto
+
+O **yoio** é um chatbot pessoal, gratuito e não comercial, construído inteiramente com regras. Não utiliza inteligência artificial nem modelos de linguagem: ele aprende com a conversa, monta as próprias frases com um motor de Markov, pesquisa por dentro e responde com o jeito dele.
+
+- **Modelo:** Yoio 3.0 Hummingbird (Beija-Flor)
+- **Versão atual:** 10.0
+- **Motor:** YIO-2, segunda geração (repositório [yoio-motor](https://github.com/bitchballout/yoio-motor))
+- **Plataforma:** Android nativo em Java, sem WebView no app principal
+- **Conta:** login por nome de usuário, com link mágico opcional
+- **Pesquisa interna:** web, Wikipédia, IBGE, GitHub, npm, PyPI, MDN e outras fontes públicas
+
+## Endereços oficiais
+
+| Endereço | Estado |
+| --- | --- |
+| [yoio.is-a.software](https://yoio.is-a.software) | no ar |
+| [yoio.foo.ng](https://yoio.foo.ng) | no ar |
+| [www.yoio.giize.com](https://www.yoio.giize.com) | no ar |
+
+## Compilação
+
+Requer Android SDK (build-tools e `android.jar`) e JDK.
 
 ```bash
 bash build-yoio-native.sh
 ```
+
+## Licença e uso
+
+Projeto pessoal, gratuito e não comercial. O yoio não é uma inteligência artificial e não deve ser apresentado como tal.
+
+---
+
+<div align="center">
+<sub>yoio · um bot de regras, sem IA · feito para conversar com o mundo todo</sub>
+</div>
