@@ -63,6 +63,15 @@ O **yoio** é um chatbot brasileiro, de código aberto, pessoal, gratuito e não
 | [yoio.foo.ng](https://yoio.foo.ng) | no ar |
 | [www.yoio.giize.com](https://www.yoio.giize.com) | no ar |
 
+## In English
+
+**yoio** is a Brazilian, open-source (MIT) rule-based chatbot for Android —
+no AI, no language models. It learns from conversation, builds its own
+replies with a Markov engine (YIO-2, model Yoio 3.0 Hummingbird), searches
+public sources internally and answers in Portuguese. Website:
+[yoio.is-a.software](https://yoio.is-a.software). Contributions welcome —
+see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Compilação
 
 Requer Android SDK (build-tools e `android.jar`) e JDK.
