@@ -6,11 +6,13 @@
 
 **Um bot semi-inteligência, eu acho...**
 
-Um chatbot de regras, sem IA, tentando ser comunicativo para o mundo todo.
+Um chatbot brasileiro, de código aberto, feito com regras e sem IA, tentando ser comunicativo para o mundo todo.
 
 [![Versão](https://img.shields.io/badge/vers%C3%A3o-10.0-brightgreen)](https://github.com/bitchballout/yoio-bot/releases)
 [![Modelo](https://img.shields.io/badge/modelo-Yoio%203.0%20Hummingbird-blue)](https://yoio.is-a.software/sobre)
 [![Motor](https://img.shields.io/badge/motor-YIO--2-purple)](https://github.com/bitchballout/yoio-motor)
+[![Brasileiro](https://img.shields.io/badge/origem-Brasil-green)](https://yoio.is-a.software)
+[![Open source](https://img.shields.io/badge/open%20source-c%C3%B3digo%20aberto-blue)](https://github.com/bitchballout/yoio-bot)
 [![Sem IA](https://img.shields.io/badge/sem%20IA-regras-orange)](https://yoio.is-a.software)
 [![Site](https://img.shields.io/badge/site-yoio.is--a.software-black)](https://yoio.is-a.software)
 
@@ -22,7 +24,7 @@ Um chatbot de regras, sem IA, tentando ser comunicativo para o mundo todo.
 
 ## Sobre o projeto
 
-O **yoio** é um chatbot pessoal, gratuito e não comercial, construído inteiramente com regras. Não utiliza inteligência artificial nem modelos de linguagem: ele aprende com a conversa, monta as próprias frases com um motor de Markov, pesquisa por dentro e responde com o jeito dele.
+O **yoio** é um chatbot brasileiro, de código aberto, pessoal, gratuito e não comercial, construído inteiramente com regras. Não utiliza inteligência artificial nem modelos de linguagem: ele aprende com a conversa, monta as próprias frases com um motor de Markov, pesquisa por dentro e responde com o jeito dele.
 
 - **Modelo:** Yoio 3.0 Hummingbird (Beija-Flor)
 - **Versão atual:** 10.0
@@ -49,7 +51,7 @@ bash build-yoio-native.sh
 
 ## Licença e uso
 
-Projeto pessoal, gratuito e não comercial. O yoio não é uma inteligência artificial e não deve ser apresentado como tal.
+Projeto brasileiro, de código aberto, pessoal, gratuito e não comercial. O yoio não é uma inteligência artificial e não deve ser apresentado como tal.
 
 ---
 
