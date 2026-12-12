@@ -33,6 +33,12 @@ O **yoio** é um chatbot brasileiro, de código aberto, pessoal, gratuito e não
 - **Conta:** login por nome de usuário, com link mágico opcional
 - **Pesquisa interna:** web, Wikipédia, IBGE, GitHub, npm, PyPI, MDN e outras fontes públicas
 
+## O yoio respondendo
+
+<div align="center">
+<img src="screenshots/yoio-respondendo.gif" alt="yoio respondendo" width="280">
+</div>
+
 ## Capturas de tela
 
 <div align="center">
