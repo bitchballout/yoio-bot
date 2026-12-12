@@ -281,7 +281,7 @@ public class MainActivity extends Activity {
     int drawerToken=0;
     boolean whatsNewShownThisSession=false;
     AlertDialog whatsNewDialog=null;
-    static final int WHATS_NEW_VERSION=80;
+    static final int WHATS_NEW_VERSION=81;
     final Runnable reminderRunnable=new Runnable(){public void run(){ checkReminders(); }};
     long answerSeqCounter=0; long answerDeliverSeq=1;
     final java.util.Map<Long,Runnable> answerPending=new java.util.HashMap<Long,Runnable>();
@@ -409,6 +409,7 @@ public class MainActivity extends Activity {
         TextView sub=tv("Versão "+version+" · modelo Yoio 3.0 Hummingbird (Beija-Flor) · motor YIO-1",13,muted(),false);
         sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(4),0,dp(12)); box.addView(sub);
         String[] items={
+            "Markov também na opinião: pergunta tipo “você acha que IA é bom?” agora ele monta a resposta palavra por palavra do dicionário, da memória e da conversa — sem pesquisar, sem IA e sem resposta pronta ensaiada. Fato continua pesquisando pra não inventar.",
             "Markov pra tudo: ele monta texto, poema e história palavra por palavra do que aprendeu (conversa, dicionário e pesquisa cortada), escolhe texto pela fluência e monta a resposta quando não tem fonte confiante — sem IA e sem resposta pronta ensaiada. Manda “monta um texto de 10 palavras sobre lore”, “faz um poema sobre neon” ou “escolhe um texto sobre lore”.",
             "Comando wifi: abre o painel pra conectar numa rede grátis/aberta.",
             "Pacote offline + cache: sem wifi ele responde do conhecimento guardado e das pesquisas antigas.",
@@ -967,10 +968,10 @@ public class MainActivity extends Activity {
             catch(Throwable ignored){}
             final String r=remota==null?null:remota.trim();
             handler.post(new Runnable(){public void run(){
-                if(r==null) infoDialog("Atualização","Não consegui verificar agora (sem internet?). Você está na 9.5.");
-                else if(r.equals("9.5")) infoDialog("Atualização","Tá certinho ✅ você está na versão mais nova: 9.5");
+                if(r==null) infoDialog("Atualização","Não consegui verificar agora (sem internet?). Você está na 9.6.");
+                else if(r.equals("9.6")) infoDialog("Atualização","Tá certinho ✅ você está na versão mais nova: 9.6");
                 else dialogBuilder().setTitle("Atualização")
-                    .setMessage("Você está desatualizado: sua versão é 9.5, a mais nova é "+r+".")
+                    .setMessage("Você está desatualizado: sua versão é 9.6, a mais nova é "+r+".")
                     .setPositiveButton("Atualizar agora",new android.content.DialogInterface.OnClickListener(){
                         public void onClick(android.content.DialogInterface d,int w){
                             try{ startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
@@ -989,7 +990,7 @@ public class MainActivity extends Activity {
         LinearLayout upd=new LinearLayout(this); upd.setOrientation(LinearLayout.VERTICAL);
         upd.setBackground(round(0xff2e7d32,28)); upd.setPadding(dp(18),dp(16),dp(18),dp(16));
         upd.addView(tv("Atualização do yoio",18,0xffffffff,true));
-        TextView updSub=tv("Você está na 9.5 · atualiza aqui dentro mesmo",14,0xffffffff,false);
+        TextView updSub=tv("Você está na 9.6 · atualiza aqui dentro mesmo",14,0xffffffff,false);
         updSub.setPadding(0,dp(4),0,dp(10)); upd.addView(updSub);
         TextView updBtn=tv("Verificar e atualizar",15,0xffffffff,true);
         updBtn.setBackground(round(0x33000000,20)); updBtn.setPadding(dp(16),dp(10),dp(16),dp(10));
@@ -998,7 +999,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams updP=lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
         updP.setMargins(0,dp(6),0,dp(10)); box.addView(upd,updP);
         updBtn.setOnClickListener(new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
-        settingRow(box,"Verificar atualização","Você está na 9.5 · toque para ver se está certinho ou desatualizado",
+        settingRow(box,"Verificar atualização","Você está na 9.6 · toque para ver se está certinho ou desatualizado",
             new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
         settingRow(box,"Ícones","Pasta icones: 3D, neon, clássico, escuro e Material You",
             new View.OnClickListener(){public void onClick(View v){showIcones();}});
@@ -4882,6 +4883,7 @@ public class MainActivity extends Activity {
         if(t.startsWith("significado de ")
                 &&motorYio1.dicionario.buscar(t.substring(15).trim())!=null) return null;
         if(pedeMontagem(raw)||escolherTextoMarkov(raw)!=null) return null;
+        if(com.pedroca.yoio.motor.Motor.ehOpiniao(raw)) return null;
         if(t.contains("pensando em criar")||t.contains("to pensando")||t.contains("estou pensando")||t.startsWith("eu to ")||t.startsWith("eu estou ")) return null;
         if(t.matches("^(67|que|q|eh|ata|aham|ok|blz|ss|nn|sim|nao|mds|affs|eita|uai|oxe|socorro)\\??$")) return null;
         if(isSelfQuestion(raw)) return null;
@@ -16083,6 +16085,11 @@ public class MainActivity extends Activity {
         }
         String simsimiCmd=simsimiCommandReply(raw);
         if(simsimiCmd!=null) return simsimiCmd;
+        // Opiniao/conversa: Markov monta, sem resposta pronta do self.
+        if(com.pedroca.yoio.motor.Motor.ehOpiniao(raw)){
+            String opiniao=motorYio1.montarOpiniao(raw);
+            if(opiniao!=null) return opiniao;
+        }
         String self=selfReply(raw);
         if(self!=null) return self;
         if(t.equals("67")) return "67.";
@@ -16123,7 +16130,8 @@ public class MainActivity extends Activity {
                 ||t.startsWith("significado de ")||t.startsWith("corrige")||t.startsWith("como se fala")||t.equals("ocorridos")||t.equals("funcoes")||t.equals("comandos")||t.equals("tecnologia")||t.equals("memoria")
                 ||t.startsWith("analogia de ")||t.startsWith("descreve ")||t.contains("como voce pensa")
                 ||t.matches(".*\\b(qual meu nome|o que eu gosto|do que eu gosto|onde eu moro|onde moro)\\b.*")
-                ||pedeMontagem(raw))) return motorLocal;
+                ||pedeMontagem(raw)
+                ||com.pedroca.yoio.motor.Motor.ehOpiniao(raw))) return motorLocal;
         String privDict=privateDictReply(raw);
         if(privDict!=null) return privDict;
         String longUser=longUserTextReply(raw);
