@@ -1,0 +1,13 @@
+yoio is a Brazilian, open-source (MIT) chatbot built entirely with rules —
+no AI, no language models.
+
+It learns from conversation, builds its own sentences with a Markov engine
+(YIO-2, model Yoio 3.0 Hummingbird), searches public sources internally
+(web, Wikipedia, IBGE, GitHub and more) and answers in Portuguese, in its
+own way.
+
+Features: saved conversations, behavior customization, switchable icons,
+bot memory, offline queue and dictionary, and optional username login.
+
+Website: https://yoio.is-a.software
+Source: https://github.com/bitchballout/yoio-bot

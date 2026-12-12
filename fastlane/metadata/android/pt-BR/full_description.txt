@@ -1,0 +1,14 @@
+O yoio é um chatbot brasileiro, open source (MIT), feito inteiramente com
+regras — sem IA e sem modelo de linguagem.
+
+Ele aprende com a conversa, monta as próprias frases com um motor de Markov
+(YIO-2, modelo Yoio 3.0 Hummingbird), pesquisa por dentro em fontes públicas
+(web, Wikipédia, IBGE, GitHub e outras) e responde em português, com o
+jeito dele.
+
+Recursos: conversas salvas, personalização do comportamento, ícones
+trocáveis, memória do bot, modo offline com fila e dicionário, e login
+opcional por nome de usuário.
+
+Site: https://yoio.is-a.software
+Código: https://github.com/bitchballout/yoio-bot
