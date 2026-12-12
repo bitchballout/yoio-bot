@@ -1,6 +1,7 @@
 package com.pedroca.yoio;
 
 import android.app.Activity;
+import com.pedroca.yoio.motor.Motor;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -66,6 +67,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class MainActivity extends Activity {
+    final Motor motorYio1=new Motor();
     static class Img { String url; String caption; String link=""; Img(String u,String c){url=u==null?"":u;caption=c==null?"":c;} Img(String u,String c,String l){url=u==null?"":u;caption=c==null?"":c;link=l==null?"":l;} }
     // Pedro: nao citar links nem listar fontes nas mensagens. Ele le
     // as fontes por dentro, aprende com elas e responde resumido.
@@ -199,7 +201,7 @@ public class MainActivity extends Activity {
     int drawerToken=0;
     boolean whatsNewShownThisSession=false;
     AlertDialog whatsNewDialog=null;
-    static final int WHATS_NEW_VERSION=41;
+    static final int WHATS_NEW_VERSION=42;
     final Runnable reminderRunnable=new Runnable(){public void run(){ checkReminders(); }};
     final java.util.concurrent.ExecutorService answerExecutor=
         java.util.concurrent.Executors.newSingleThreadExecutor(new java.util.concurrent.ThreadFactory(){
@@ -317,6 +319,7 @@ public class MainActivity extends Activity {
         TextView sub=tv("Versão "+version+" · modelo Yoio 2.5 Experient · motor YIO-1",13,muted(),false);
         sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(4),0,dp(12)); box.addView(sub);
         String[] items={
+            "Motor YIO-1 integrado no APK: as classes do repositório yoio-motor agora rodam dentro do app.",
             "Pesquisa nova no motor: “dados população” (IBGE), “pypi requests” (pacote Python), “docs fetch” (documentação MDN), “npm react” e “github yoio”.",
             "Motor melhorado: reação curta não pesquisa mais à toa (67, que, mds), “mais/continua/por quê?” usa o último assunto, ele entende triste/cansado/ansioso, escolhe em “X ou Y” usando seus gostos e corrige mais palavras novas.",
             "Ele aprendeu um pacote novo de palavras e significados: username, hero image, link mágico, fomo, ghosting, lore, plot twist, glitch, aesthetic, euem e muito mais. Manda “significado de lore”.",
@@ -15852,6 +15855,10 @@ public class MainActivity extends Activity {
             if(likes.contains(norm(b))) return b+", porque combina com o que você já me contou que gosta.";
             return (Math.abs((a+b).hashCode())%2==0?a:b)+". sem pensar muito: "+a+" é mais direto, "+b+" é mais diferente.";
         }
+        String motorLocal=motorYio1.responderLocal(raw);
+        if(motorLocal!=null&&(t.equals("67")||t.matches("^(que|q|ata|aham|ok|blz|ss|nn|sim|nao|mds|eita|uai|oxe|socorro)\\??$")
+                ||t.contains("to triste")||t.contains("to cansado")||t.contains("to ansioso")
+                ||t.contains("amei")||t.contains("nao gostei"))) return motorLocal;
         String privDict=privateDictReply(raw);
         if(privDict!=null) return privDict;
         String longUser=longUserTextReply(raw);
