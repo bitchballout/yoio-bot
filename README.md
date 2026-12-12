@@ -2,7 +2,7 @@
 
 Bot semi-inteligente, eu acho... Um bot de regras, sem IA/LLM.
 
-- Modelo: **Yoio 2.5 Experient**
+- Modelo: **Yoio 3.0 Hummingbird (Beija-Flor)**
 - Motor: **YIO-1** (repositório `yoio-motor`)
 - App Android nativo em Java, sem WebView no app principal
 - Login por username, com link mágico opcional (Clerk)
