@@ -72,6 +72,14 @@ public sources internally and answers in Portuguese. Website:
 [yoio.is-a.software](https://yoio.is-a.software). Contributions welcome —
 see [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Instalar / lojas
+
+- **APK direto:** [releases do GitHub](https://github.com/bitchballout/yoio-bot/releases) (`yoio.apk`, assinado).
+- **Obtainium:** [adicionar com 1 toque](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.pedroca.yoio%22%2C%22url%22%3A%22https%3A//github.com/bitchballout/yoio-bot%22%2C%22author%22%3A%22bitchballout%22%2C%22name%22%3A%22yoio%22%7D) — atualiza direto das releases.
+- **Komi Store:** sem envio manual; repo público com APK na release mais recente, aparece pela busca dela.
+- **F-Droid:** pedido de inclusão aberto (RFP #5006), aguardando revisão.
+- **OpenAPK:** pedido de listagem aberto, aguardando.
+
 ## Compilação
 
 Requer Android SDK (build-tools e `android.jar`) e JDK.
