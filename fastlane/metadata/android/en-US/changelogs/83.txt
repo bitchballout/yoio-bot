@@ -1,0 +1,1 @@
+Version 10.0: YIO-2 engine open, Markov building text, poems, stories and opinions (good or bad), long context and no-guess QnA. Yoio 3.0 Hummingbird model, no AI.

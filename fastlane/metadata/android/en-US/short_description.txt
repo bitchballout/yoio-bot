@@ -1,1 +1,1 @@
-Brazilian rule-based chatbot, no AI: builds its own replies.
+Brazilian rule-based chatbot, no AI: builds its own replies

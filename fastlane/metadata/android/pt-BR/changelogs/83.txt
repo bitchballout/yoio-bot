@@ -1,0 +1,1 @@
+Versão 10.0: motor YIO-2 aberto, Markov montando texto, poema, história e opinião (bom ou ruim), contexto longo e QnA sem chutar. Modelo Yoio 3.0 Hummingbird, sem IA.
