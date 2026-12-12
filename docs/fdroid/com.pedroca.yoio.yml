@@ -1,0 +1,30 @@
+Categories:
+  - Internet
+License: MIT
+AuthorName: Pedroca
+WebSite: https://yoio.is-a.software
+SourceCode: https://github.com/bitchballout/yoio-bot
+IssueTracker: https://github.com/bitchballout/yoio-bot/issues
+Changelog: https://yoio.is-a.software/changelog
+
+AntiFeatures:
+  NonFreeNet:
+    en-US: Optional magic-link login uses the proprietary Clerk/Auth0 services, and
+      answers may query public search APIs (Wikipedia, Wikidata, DuckDuckGo and
+      others). The chatbot itself runs locally with rules, no AI.
+
+RepoType: git
+Repo: https://github.com/bitchballout/yoio-bot.git
+
+Builds:
+  - versionName: '10.0'
+    versionCode: 83
+    commit: 199b01dc139130383fae4a45c783a93c71b14dda
+    build:
+      - ANDROID_HOME=$$SDK$$ bash build-fdroid.sh
+    output: yoio-unsigned.apk
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: '10.0'
+CurrentVersionCode: 83
