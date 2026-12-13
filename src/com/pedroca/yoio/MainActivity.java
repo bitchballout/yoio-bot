@@ -112,7 +112,11 @@ public class MainActivity extends Activity {
                 }
         }catch(Throwable ignored){}
     }
+    long ultimoSalvarMotor=0;
     void salvarMemoriaMotor(){
+        long agora=System.currentTimeMillis();
+        if(agora-ultimoSalvarMotor<10000) return; // coalesce: no max 1x/10s
+        ultimoSalvarMotor=agora;
         try{ String corpus=motorYio1.montador.serializar();
             if(corpus.length()>300000) corpus=corpus.substring(corpus.length()-300000);
             prefs.edit().putString("motor:memoria",motorYio1.memoria.serializar())
@@ -281,7 +285,8 @@ public class MainActivity extends Activity {
     int drawerToken=0;
     boolean whatsNewShownThisSession=false;
     AlertDialog whatsNewDialog=null;
-    static final int WHATS_NEW_VERSION=83;
+    static final int WHATS_NEW_VERSION=84;
+    String pais=""; String idioma="pt"; boolean paisFromSettings=false;
     final Runnable reminderRunnable=new Runnable(){public void run(){ checkReminders(); }};
     long answerSeqCounter=0; long answerDeliverSeq=1;
     final java.util.Map<Long,Runnable> answerPending=new java.util.HashMap<Long,Runnable>();
@@ -409,6 +414,7 @@ public class MainActivity extends Activity {
         TextView sub=tv("Versão "+version+" · modelo Yoio 3.0 Hummingbird (Beija-Flor) · motor YIO-2",13,muted(),false);
         sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(4),0,dp(12)); box.addView(sub);
         String[] items={
+            "10.1: página de país na primeira abertura (BR e EUA em botões circulares, Search pra qualquer outro país do mundo), vários idiomas na tela de entrada, ele fala e pesquisa na língua do país do usuário, e botão Gerar senha com números aleatórios do random.org — senha própria de 8 dígitos, gerada na hora. Troca de país/idioma fica nas Configurações.",
             "YIO-2 aberto na 10.0 ✨ nova geração do motor de regras por trás do Yoio 3.0 Hummingbird: Markov pra tudo (monta texto, poema e história, escolhe texto e monta opinião falando se acha bom ou ruim), contexto longo, QnA sem chutar, memória de fatos e decisão por confiança — sem IA, sem LLM e sem resposta pronta ensaiada.",
             "Opinião com avaliação montada: pergunta “você acha que IA é bom?” e agora ele monta a frase falando se acha bom ou ruim — a avaliação sai do que ele aprendeu (conversa, dicionário, memória e gostos), varia e não é resposta pronta ensaiada.",
             "Markov também na opinião: pergunta tipo “você acha que IA é bom?” agora ele monta a resposta palavra por palavra do dicionário, da memória e da conversa — sem pesquisar, sem IA e sem resposta pronta ensaiada. Fato continua pesquisando pra não inventar.",
@@ -498,6 +504,7 @@ public class MainActivity extends Activity {
         prefs=getSharedPreferences("yoio_native",MODE_PRIVATE);
         carregarMemoriaMotor();
         sanitizePrefsTypes();
+        pais=prefs.getString("pais",""); idioma=prefs.getString("idioma","pt");
         dark=prefs.getBoolean("dark",false);
         adblockOn=prefs.getBoolean("adblock",true);
         email=prefs.getString("email","");
@@ -506,7 +513,8 @@ public class MainActivity extends Activity {
             new Thread(new Runnable(){public void run(){ try{ trainBrainWeights(); }catch(Throwable ignored){} }}).start();
         }
         if(handleAuth0Intent(getIntent())){ checkReminders(); return; }
-        if(email.length()==0) showLogin(); else showMain();
+        if(pais.length()==0) showCountry(false);
+        else if(email.length()==0) showLogin(); else showMain();
         checkReminders();
     }
 
@@ -592,7 +600,7 @@ public class MainActivity extends Activity {
                         .putString("auth0:refresh_token",tok.optString("refresh_token",""))
                         .remove("auth0:verifier").remove("auth0:state").apply();
                     handler.post(new Runnable(){public void run(){
-                        email=mail; prefs.edit().putString("email",email).apply(); showMain();
+                        email=mail; prefs.edit().putString("email",email).apply(); if(pais.length()==0) showCountry(false); else showMain();
                         Toast.makeText(MainActivity.this,"Entrou pelo link mágico.",Toast.LENGTH_SHORT).show();
                     }});
                 }catch(final Exception ex){
@@ -615,14 +623,14 @@ public class MainActivity extends Activity {
     }
     @Override protected void onNewIntent(Intent intent){
         super.onNewIntent(intent); setIntent(intent);
-        if(!handleAuth0Intent(intent)&&email.length()==0) showLogin();
+        if(!handleAuth0Intent(intent)&&email.length()==0){ if(pais.length()==0) showCountry(false); else showLogin(); }
     }
 
     // ---- Clerk Magic Link (login em WebView, app principal nativo) ----
     public class ClerkBridge {
         @android.webkit.JavascriptInterface public void onClerkEmail(final String mail){
             handler.post(new Runnable(){public void run(){
-                email=mail; prefs.edit().putString("email",email).apply(); showMain();
+                email=mail; prefs.edit().putString("email",email).apply(); if(pais.length()==0) showCountry(false); else showMain();
                 Toast.makeText(MainActivity.this,"Entrou pelo link mágico.",Toast.LENGTH_SHORT).show();
             }});
         }
@@ -651,46 +659,317 @@ public class MainActivity extends Activity {
         setContentView(wv);
     }
 
+
+    // ---- País / idiomas (10.1): BR e EUA em botões circulares,
+    // Search aceita QUALQUER país digitado (nunca bloqueia). ----
+    String idiomaAtual(){
+        String i=prefs==null?idioma:prefs.getString("idioma",idioma);
+        return (i==null||i.length()==0)?"pt":i;
+    }
+
+    String regiaoPais(){
+        String n=norm(pais);
+        String[][] m={{"BR","brasil|brazil|br"},{"PT","portugal|pt"},{"US","eua|usa|estados unidos|united states|america|us"},
+            {"MX","mexico|mx"},{"ES","espanha|spain|espana|es"},{"AR","argentina|ar"},{"CO","colombia|co"},{"CL","chile|cl"},
+            {"PE","peru|pe"},{"FR","franca|france|fr"},{"BE","belgica|belgium|be"},{"DE","alemanha|germany|deutschland|de"},
+            {"AT","austria|at"},{"IT","italia|italy|it"},{"JP","japao|japan|jp"},{"KR","coreia|korea|coreia do sul|south korea|kr"},
+            {"CN","china|cn"},{"TW","taiwan|tw"},{"RU","russia|ru"},{"UA","ucrania|ukraine|ua"},{"SA","arabia saudita|saudi arabia|sa"},
+            {"EG","egito|egypt|eg"},{"AE","emirados arabes|united arab emirates|uae|dubai|ae"},{"IN","india|in"},
+            {"GB","inglaterra|england|reino unido|united kingdom|uk|gb"},{"CA","canada|ca"},{"AU","australia|au"}};
+        for(String[] e:m) for(String nome:e[1].split("\\|")) if(n.equals(nome)) return e[0];
+        String i=idiomaAtual();
+        if(i.equals("pt"))return "BR"; if(i.equals("en"))return "US"; if(i.equals("es"))return "ES";
+        if(i.equals("fr"))return "FR"; if(i.equals("de"))return "DE"; if(i.equals("it"))return "IT";
+        if(i.equals("ja"))return "JP"; if(i.equals("ko"))return "KR"; if(i.equals("zh"))return "CN";
+        if(i.equals("ru"))return "RU"; if(i.equals("ar"))return "SA"; if(i.equals("hi"))return "IN";
+        return "US";
+    }
+    String hlLocale(){
+        String i=idiomaAtual();
+        if(i.equals("pt")) return "pt-BR";
+        if(i.equals("en")) return "en-US";
+        if(i.equals("zh")) return "zh-CN";
+        return i+"-"+regiaoPais();
+    }
+    String klDdg(){ return regiaoPais().toLowerCase(Locale.US)+"-"+idiomaAtual(); }
+    String[] wikiLangs(){
+        java.util.List<String> l=new ArrayList<String>();
+        l.add(idiomaAtual()); if(!l.contains("pt"))l.add("pt"); if(!l.contains("en"))l.add("en");
+        return l.toArray(new String[0]);
+    }
+    // Resposta final na língua do usuário: MyMemory pt->idioma,
+    // em pedaços, protegendo links; falha = texto original.
+    // pt-BR passa direto, idêntico ao de antes.
+    String traduzirRespostaFinal(String ans,String userText){
+        try{
+            String alvo=idiomaAtual();
+            if(ans==null||alvo.equals("pt")) return ans;
+            if(userText!=null&&userText.trim().startsWith("!")) return ans; // comando, ex. !zoar
+            if(ans.trim().equals("euem")) return ans;
+            if(!temInternet()) return ans;
+            // protege URLs/e-mails com marcadores
+            java.util.List<String> protegidos=new ArrayList<String>();
+            Matcher m=Pattern.compile("https?://\\S+|[\\w.+-]+@[\\w-]+\\.[\\w.-]+").matcher(ans);
+            StringBuffer sb=new StringBuffer();
+            while(m.find()){
+                protegidos.add(m.group());
+                m.appendReplacement(sb,"\\uE000"+(protegidos.size()-1)+"\\uE001");
+            }
+            m.appendTail(sb);
+            String texto=sb.toString();
+            String resto="";
+            if(texto.length()>2400){ resto=texto.substring(2400); texto=texto.substring(0,2400); }
+            // pedaços de até ~400 chars por frase/linha
+            java.util.List<String> pedacos=new ArrayList<String>();
+            StringBuilder atual=new StringBuilder();
+            for(String parte:texto.split("(?<=[.!?\\n])\\s+")){
+                if(atual.length()+parte.length()>400&&atual.length()>0){
+                    pedacos.add(atual.toString()); atual=new StringBuilder();
+                }
+                if(atual.length()>0) atual.append(" ");
+                atual.append(parte);
+            }
+            if(atual.length()>0) pedacos.add(atual.toString());
+            StringBuilder out=new StringBuilder();
+            for(String pedaco:pedacos){
+                if(pedaco.trim().length()==0) continue;
+                String tr=null;
+                String body=httpGet("https://api.mymemory.translated.net/get?q="+encUrl(pedaco)
+                    +"&langpair=pt%7C"+alvo);
+                if(body!=null){
+                    JSONObject root=new JSONObject(body);
+                    String t=root.optJSONObject("responseData")==null?""
+                        :root.getJSONObject("responseData").optString("translatedText","");
+                    if(root.optInt("responseStatus",0)==200&&t.length()>0
+                            &&!t.contains("MYMEMORY WARNING")) tr=decodeHtmlEntities(t);
+                }
+                if(tr==null) return ans; // falhou: original inteiro, sem meio-termo
+                if(out.length()>0) out.append(" ");
+                out.append(tr);
+            }
+            String resultado=out.toString()+(resto.length()>0?"\n"+resto:"");
+            for(int i=0;i<protegidos.size();i++)
+                resultado=resultado.replace("\uE000"+i+"\uE001",protegidos.get(i));
+            return resultado.length()>0?resultado:ans;
+        }catch(Throwable t){ return ans; }
+    }
+    // ordem: pt en es fr de it ja ko zh ru ar hi
+    String tr(String key){
+        String[] v=null;
+        if("country_title".equals(key)) v=new String[]{"De qual país você é?","Which country are you from?","¿De qué país eres?","De quel pays viens-tu ?","Aus welchem Land kommst du?","Di che paese sei?","どこの国から来ましたか？","어느 나라에서 오셨나요?","你来自哪个国家？","Вы из какой страны?","من أي بلد أنت؟","आप किस देश से हैं?"};
+        else if("country_sub".equals(key)) v=new String[]{"Escolhe um atalho ou busca qualquer país do mundo no Search.","Pick a shortcut or search any country in the world.","Elige un atajo o busca cualquier país del mundo.","Choisis un raccourci ou cherche n'importe quel pays.","Wähle eine Abkürzung oder suche ein beliebiges Land.","Scegli una scorciatoia o cerca qualsiasi paese del mondo.","ショートカットを選ぶか、世界の国を検索してね。","바로가기를 고르거나 전 세계 나라를 검색하세요.","选择快捷方式，或搜索世界上任何国家。","Выберите ярлык или найдите любую страну мира.","اختر اختصارًا أو ابحث عن أي بلد في العالم.","शॉर्टकट चुनें या दुनिया का कोई भी देश खोजें।"};
+        else if("country_hint".equals(key)) v=new String[]{"Digita seu país (qualquer um)","Type your country (any country)","Escribe tu país (cualquiera)","Écris ton pays (n'importe lequel)","Gib dein Land ein (jedes Land)","Scrivi il tuo paese (qualsiasi)","国名を入力（どの国でもOK）","나라 이름을 입력하세요 (어느 나라든)","输入你的国家（任何国家）","Введите свою страну (любую)","اكتب بلدك (أي بلد)","अपना देश लिखें (कोई भी देश)"};
+        else if("confirm".equals(key)) v=new String[]{"Confirmar","Confirm","Confirmar","Confirmer","Bestätigen","Conferma","確認","확인","确认","Подтвердить","تأكيد","पुष्टि करें"};
+        else if("country_empty".equals(key)) v=new String[]{"Digita um país aí.","Type a country.","Escribe un país.","Écris un pays.","Gib ein Land ein.","Scrivi un paese.","国名を入力してね。","나라를 입력하세요.","请输入国家。","Введите страну.","اكتب بلدًا.","देश लिखें।"};
+        else if("login_sub".equals(key)) v=new String[]{"um bot semi-inteligência, eu acho...","a semi-intelligence bot, I guess...","un bot semi-inteligente, creo...","un bot semi-intelligent, je crois...","ein halb-intelligenter Bot, glaube ich...","un bot semi-intelligente, credo...","半分賢いボット、たぶん...","반쯤 똑똑한 봇, 아마도...","一个半智能机器人，我猜...","полуумный бот, наверное...","روبوت نصف ذكي، أظن...","आधा-स्मार्ट बॉट, शायद..."};
+        else if("username".equals(key)) v=new String[]{"Username","Username","Usuario","Nom d'utilisateur","Benutzername","Nome utente","ユーザー名","사용자 이름","用户名","Имя пользователя","اسم المستخدم","यूज़रनेम"};
+        else if("password_hint".equals(key)) v=new String[]{"Senha (conta real no banco)","Password (real account)","Contraseña (cuenta real)","Mot de passe (vrai compte)","Passwort (echtes Konto)","Password (account vero)","パスワード（本物のアカウント）","비밀번호 (실제 계정)","密码（真实账户）","Пароль (настоящий аккаунт)","كلمة المرور (حساب حقيقي)","पासवर्ड (असली खाता)"};
+        else if("generate".equals(key)) v=new String[]{"🎲 Gerar senha","🎲 Generate password","🎲 Generar contraseña","🎲 Générer un mot de passe","🎲 Passwort generieren","🎲 Genera password","🎲 パスワード生成","🎲 비밀번호 생성","🎲 生成密码","🎲 Сгенерировать пароль","🎲 إنشاء كلمة مرور","🎲 पासवर्ड बनाएं"};
+        else if("generating".equals(key)) v=new String[]{"Gerando...","Generating...","Generando...","Génération...","Generiere...","Generazione...","生成中...","생성 중...","生成中...","Генерация...","جارٍ الإنشاء...","बन रहा है..."};
+        else if("gen_title".equals(key)) v=new String[]{"Sua senha gerada","Your generated password","Tu contraseña generada","Ton mot de passe généré","Dein generiertes Passwort","La tua password generata","生成されたパスワード","생성된 비밀번호","你生成的密码","Ваш сгенерированный пароль","كلمة المرور التي تم إنشاؤها","आपका बनाया पासवर्ड"};
+        else if("gen_msg".equals(key)) v=new String[]{"Guarda essa senha, ela é só sua:\n\n%s\n\nEla já foi colocada no campo de senha. Não compartilha com ninguém.","Keep this password safe, it is only yours:\n\n%s\n\nIt is already in the password field. Do not share it.","Guarda esta contraseña, es solo tuya:\n\n%s\n\nYa está en el campo de contraseña. No la compartas.","Garde ce mot de passe, il n'est qu'à toi :\n\n%s\n\nIl est déjà dans le champ. Ne le partage pas.","Bewahre dieses Passwort gut auf, es gehört nur dir:\n\n%s\n\nEs steht schon im Passwortfeld. Teile es mit niemandem.","Conserva questa password, è solo tua:\n\n%s\n\nÈ già nel campo password. Non condividerla.","このパスワードを大切に保管してね：\n\n%s\n\nパスワード欄に入力済み。誰にも教えないで。","이 비밀번호를 잘 보관하세요:\n\n%s\n\n비밀번호 칸에 이미 입력됐어요. 공유하지 마세요.","保管好这个密码，它只属于你：\n\n%s\n\n已填入密码框。不要分享给任何人。","Сохраните этот пароль, он только ваш:\n\n%s\n\nОн уже в поле пароля. Никому не сообщайте.","احتفظ بكلمة المرور هذه، فهي لك وحدك:\n\n%s\n\nتم وضعها في حقل كلمة المرور. لا تشاركها.","इस पासवर्ड को संभालकर रखें, यह सिर्फ़ आपका है:\n\n%s\n\nयह पासवर्ड फ़ील्ड में भर दिया गया है। किसी से साझा न करें।"};
+        else if("gen_local".equals(key)) v=new String[]{"(sem internet: gerei aqui no aparelho mesmo)","(offline: generated right here on your device)","(sin internet: generada en tu dispositivo)","(hors ligne : généré sur ton appareil)","(offline: direkt auf deinem Gerät generiert)","(offline: generata sul tuo dispositivo)","（オフライン：端末で生成したよ）","(오프라인: 기기에서 생성했어요)","（离线：在你的设备上生成的）","(офлайн: сгенерировано на устройстве)","(دون إنترنت: تم إنشاؤها على جهازك)","(ऑफ़लाइन: आपके डिवाइस पर बनाया गया)"};
+        else if("continue".equals(key)) v=new String[]{"Continuar","Continue","Continuar","Continuer","Weiter","Continua","続ける","계속","继续","Продолжить","متابعة","जारी रखें"};
+        else if("email_opt".equals(key)) v=new String[]{"E-mail (opcional)","E-mail (optional)","Correo (opcional)","E-mail (optionnel)","E-Mail (optional)","E-mail (opzionale)","メール（任意）","이메일 (선택)","邮箱（可选）","E-mail (необязательно)","البريد الإلكتروني (اختياري)","ईमेल (वैकल्पिक)"};
+        else if("magic".equals(key)) v=new String[]{"Entrar com link mágico","Sign in with magic link","Entrar con enlace mágico","Entrer avec un lien magique","Mit Magic Link anmelden","Entra con link magico","マジックリンクでログイン","매직 링크로 로그인","用魔法链接登录","Войти по волшебной ссылке","الدخول برابط سحري","मैजिक लिंक से लॉग इन करें"};
+        else if("login_note".equals(key)) v=new String[]{"Conta real no banco: username + senha. Link mágico é opcional, pelo Clerk.","Real account: username + password. Magic link is optional, via Clerk.","Cuenta real: usuario + contraseña. El enlace mágico es opcional, por Clerk.","Vrai compte : nom d'utilisateur + mot de passe. Lien magique optionnel, via Clerk.","Echtes Konto: Benutzername + Passwort. Magic Link optional, über Clerk.","Account vero: nome utente + password. Link magico opzionale, via Clerk.","本物のアカウント：ユーザー名＋パスワード。マジックリンクは任意（Clerk）。","실제 계정: 사용자 이름 + 비밀번호. 매직 링크는 선택(Clerk).","真实账户：用户名 + 密码。魔法链接可选（Clerk）。","Настоящий аккаунт: имя пользователя + пароль. Волшебная ссылка необязательна (Clerk).","حساب حقيقي: اسم المستخدم + كلمة المرور. الرابط السحري اختياري عبر Clerk.","असली खाता: यूज़रनेम + पासवर्ड। मैजिक लिंक वैकल्पिक है (Clerk)।"};
+        else if("err_user".equals(key)) v=new String[]{"Username inválido: letras, números, ponto, hífen ou _.","Invalid username: letters, numbers, dot, hyphen or _.","Usuario inválido: letras, números, punto, guión o _.","Nom d'utilisateur invalide : lettres, chiffres, point, tiret ou _.","Ungültiger Benutzername: Buchstaben, Zahlen, Punkt, Bindestrich oder _.","Nome utente non valido: lettere, numeri, punto, trattino o _.","ユーザー名が無効：英数字、ドット、ハイフン、_ のみ。","잘못된 사용자 이름: 문자, 숫자, 점, 하이픈, _ 만 가능.","用户名无效：只能用字母、数字、点、连字符或 _。","Недопустимое имя пользователя: буквы, цифры, точка, дефис или _.","اسم مستخدم غير صالح: أحرف وأرقام ونقطة وشرطة أو _.","अमान्य यूज़रनेम: अक्षर, अंक, डॉट, हाइफ़न या _।"};
+        else if("err_passmin".equals(key)) v=new String[]{"Senha da conta real: mínimo 4 caracteres.","Password: at least 4 characters.","Contraseña: mínimo 4 caracteres.","Mot de passe : 4 caractères minimum.","Passwort: mindestens 4 Zeichen.","Password: minimo 4 caratteri.","パスワードは4文字以上。","비밀번호는 최소 4자.","密码至少 4 个字符。","Пароль: минимум 4 символа.","كلمة المرور: 4 أحرف على الأقل.","पासवर्ड: कम से कम 4 अक्षर।"};
+        else if("checking".equals(key)) v=new String[]{"Conferindo conta no banco...","Checking your account...","Comprobando tu cuenta...","Vérification du compte...","Konto wird geprüft...","Controllo account...","アカウント確認中...","계정 확인 중...","正在核对账户...","Проверка аккаунта...","جارٍ التحقق من الحساب...","खाता जांचा जा रहा है..."};
+        else if("err_wrong".equals(key)) v=new String[]{"Senha errada pra esse username.","Wrong password for that username.","Contraseña incorrecta para ese usuario.","Mot de passe incorrect pour ce nom d'utilisateur.","Falsches Passwort für diesen Benutzernamen.","Password errata per questo nome utente.","そのユーザー名のパスワードが違うよ。","그 사용자 이름의 비밀번호가 틀렸어요.","该用户名的密码不正确。","Неверный пароль для этого имени пользователя.","كلمة مرور خاطئة لاسم المستخدم هذا.","इस यूज़रनेम का पासवर्ड गलत है।"};
+        else if("err_conn".equals(key)) v=new String[]{"Sem conexão com o banco de contas.","No connection to the account server.","Sin conexión con el servidor de cuentas.","Pas de connexion au serveur de comptes.","Keine Verbindung zum Konto-Server.","Nessuna connessione al server degli account.","アカウントサーバーに接続できないよ。","계정 서버에 연결할 수 없어요.","无法连接账户服务器。","Нет соединения с сервером аккаунтов.","لا اتصال بخادم الحسابات.","खाता सर्वर से कनेक्शन नहीं है।"};
+        else if("err_email".equals(key)) v=new String[]{"Informe um e-mail válido pro link mágico.","Enter a valid e-mail for the magic link.","Escribe un correo válido para el enlace mágico.","Entre un e-mail valide pour le lien magique.","Gib eine gültige E-Mail für den Magic Link ein.","Inserisci un e-mail valida per il link magico.","マジックリンク用に有効なメールを入力してね。","매직 링크용 유효한 이메일을 입력하세요.","请输入有效的邮箱以获取魔法链接。","Введите действительный e-mail для волшебной ссылки.","أدخل بريدًا إلكترونيًا صالحًا للرابط السحري.","मैजिक लिंक के लिए सही ईमेल डालें।"};
+        else if("settings".equals(key)) v=new String[]{"Configurações","Settings","Ajustes","Réglages","Einstellungen","Impostazioni","設定","설정","设置","Настройки","الإعدادات","सेटिंग्स"};
+        else if("chats".equals(key)) v=new String[]{"Conversas","Chats","Conversaciones","Conversations","Chats","Conversazioni","会話","대화","对话","Чаты","المحادثات","चैट"};
+        else if("new_chat".equals(key)) v=new String[]{"+  Nova conversa","+  New chat","+  Nueva conversación","+  Nouvelle conversation","+  Neuer Chat","+  Nuova conversazione","+  新しい会話","+  새 대화","+  新对话","+  Новый чат","+  محادثة جديدة","+  नई चैट"};
+        else if("message".equals(key)) v=new String[]{"Mensagem","Message","Mensaje","Message","Nachricht","Messaggio","メッセージ","메시지","消息","Сообщение","رسالة","संदेश"};
+        else if("greeting".equals(key)) v=new String[]{"Como posso ajudar você?","How can I help you?","¿Cómo puedo ayudarte?","Comment puis-je t'aider ?","Wie kann ich dir helfen?","Come posso aiutarti?","どう手伝える？","어떻게 도와드릴까요?","我能帮你什么？","Чем могу помочь?","كيف يمكنني مساعدتك؟","मैं आपकी कैसे मदद कर सकता हूँ?"};
+        else if("country_setting".equals(key)) v=new String[]{"País / idioma","Country / language","País / idioma","Pays / langue","Land / Sprache","Paese / lingua","国 / 言語","국가 / 언어","国家 / 语言","Страна / язык","البلد / اللغة","देश / भाषा"};
+        if(v==null) return key;
+        String[] langs={"pt","en","es","fr","de","it","ja","ko","zh","ru","ar","hi"};
+        String cur=idiomaAtual();
+        for(int i=0;i<langs.length;i++) if(langs[i].equals(cur)) return v[i];
+        return v[1];
+    }
+    // Nome do país (pt/en/local) -> idioma. Lista ampla; país fora
+    // da lista NÃO é rejeitado: salva como digitado e usa inglês.
+    String idiomaDoPais(String raw){
+        String n=norm(raw);
+        String[][] grupos={
+            {"pt","brasil|brazil|portugal|angola|mocambique|mozambique|cabo verde|cape verde|guine bissau|guinea bissau|sao tome|timor leste|east timor|macau"},
+            {"en","eua|usa|estados unidos|united states|united states of america|america|inglaterra|england|reino unido|united kingdom|uk|gra bretanha|great britain|escocia|scotland|gales|wales|irlanda|ireland|canada|australia|nova zelandia|new zealand|africa do sul|south africa|nigeria|quenia|kenya|gana|ghana|jamaica|trinidad|bahamas|barbados|belize|guyana|guiana|liberia|uganda|tanzania|zambia|zimbabwe|botsuana|botswana|namibia|malta|singapura|singapore|filipinas|philippines"},
+            {"es","espanha|spain|espana|mexico|argentina|colombia|chile|peru|venezuela|equador|ecuador|bolivia|paraguai|paraguay|uruguai|uruguay|cuba|republica dominicana|dominican republic|guatemala|honduras|el salvador|nicaragua|costa rica|panama|porto rico|puerto rico|guine equatorial|equatorial guinea"},
+            {"fr","franca|france|belgica|belgium|suica|switzerland|senegal|costa do marfim|ivory coast|camaroes|cameroon|mali|burkina faso|niger|chade|chad|madagascar|haiti|monaco|luxemburgo|luxembourg|argelia|algeria|marrocos|morocco|tunisia|congo|gabao|gabon|benin|togo|guine|guinea|ruanda|rwanda|burundi|djibuti|djibouti|mauritania|comores|comoros|seychelles"},
+            {"de","alemanha|germany|deutschland|austria|liechtenstein|namibia alema"},
+            {"it","italia|italy|italia|san marino|vaticano|vatican"},
+            {"ja","japao|japan|nihon|nippon"},
+            {"ko","coreia|korea|coreia do sul|south korea|coreia do norte|north korea"},
+            {"zh","china|taiwan|hong kong|macau china"},
+            {"ru","russia|bielorrussia|belarus|belarus|ucrania|ukraine|cazaquistao|kazakhstan|quirguistao|kyrgyzstan|tajiquistao|tajikistan|uzbequistao|uzbekistan|moldavia|moldova"},
+            {"ar","arabia saudita|saudi arabia|egito|egypt|iraque|iraq|jordania|jordan|libano|lebanon|siria|syria|iemen|yemen|oma|oman|catar|qatar|kuwait|bahrein|bahrain|emirados arabes|united arab emirates|uae|dubai|palestina|palestine|sudao|sudan|libia|libya"},
+            {"hi","india|bharat|nepal"}
+        };
+        for(String[] g:grupos){
+            for(String nome:g[1].split("\\|")) if(n.equals(nome)) return g[0];
+        }
+        // códigos curtos comuns
+        if(n.equals("br")) return "pt";
+        if(n.equals("us")) return "en";
+        if(n.equals("pt")) return "pt";
+        if(n.equals("es")) return "es";
+        if(n.equals("fr")) return "fr";
+        if(n.equals("de")) return "de";
+        if(n.equals("it")) return "it";
+        if(n.equals("jp")) return "ja";
+        if(n.equals("kr")) return "ko";
+        if(n.equals("cn")) return "zh";
+        if(n.equals("ru")) return "ru";
+        if(n.equals("in")) return "hi";
+        return "en"; // qualquer outro país: inglês, sem bloquear
+    }
+    void salvarPais(String nomePais){
+        pais=nomePais.trim();
+        idioma=idiomaDoPais(pais);
+        prefs.edit().putString("pais",pais).putString("idioma",idioma).apply();
+        if(paisFromSettings){ paisFromSettings=false; showSettings(); }
+        else if(email.length()==0) showLogin(); else showMain();
+    }
+    void showCountry(final boolean fromSettings){
+        paisFromSettings=fromSettings;
+        screen="country"; applyBars();
+        LinearLayout page=new LinearLayout(this); page.setOrientation(LinearLayout.VERTICAL);
+        page.setBackgroundColor(bg()); page.setGravity(Gravity.CENTER_HORIZONTAL);
+        page.setPadding(dp(28),dp(56),dp(28),dp(28));
+        page.addView(centeredAvatarRow(80,0,16));
+        TextView title=tv(tr("country_title"),30,textC(),true); title.setGravity(Gravity.CENTER);
+        page.addView(title);
+        TextView sub=tv(tr("country_sub"),15,muted(),false); sub.setGravity(Gravity.CENTER);
+        sub.setPadding(dp(6),dp(10),dp(6),dp(30)); page.addView(sub);
+        final LinearLayout shortcuts=new LinearLayout(this);
+        shortcuts.setOrientation(LinearLayout.HORIZONTAL); shortcuts.setGravity(Gravity.CENTER);
+        String[][] atalhos={{"🇧🇷\nBR","Brasil"},{"🇺🇸\nEUA","EUA"}};
+        for(final String[] a:atalhos){
+            TextView circle=tv(a[0],24,Color.WHITE,true); circle.setGravity(Gravity.CENTER);
+            circle.setBackground(round(accent(),999));
+            circle.setContentDescription(a[1]);
+            LinearLayout.LayoutParams cp=lp(dp(104),dp(104));
+            cp.setMargins(dp(14),0,dp(14),0); shortcuts.addView(circle,cp);
+            circle.setOnClickListener(new View.OnClickListener(){public void onClick(View v){ salvarPais(a[1]); }});
+        }
+        page.addView(shortcuts,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
+        final TextView searchBtn=tv("🔎 Search",17,textC(),true); searchBtn.setGravity(Gravity.CENTER);
+        searchBtn.setBackground(round(tonal(),28)); searchBtn.setPadding(0,dp(15),0,dp(15));
+        LinearLayout.LayoutParams sbp=lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
+        sbp.setMargins(0,dp(28),0,0); page.addView(searchBtn,sbp);
+        // Search: botões somem, aparece input de qualquer país + confirmar
+        final LinearLayout searchBox=new LinearLayout(this);
+        searchBox.setOrientation(LinearLayout.VERTICAL); searchBox.setVisibility(View.GONE);
+        final EditText input=new EditText(this); input.setHint(tr("country_hint"));
+        input.setTextColor(textC()); input.setHintTextColor(muted());
+        input.setInputType(InputType.TYPE_CLASS_TEXT);
+        input.setBackground(strokeRound(surface(),dark?Color.rgb(80,85,80):Color.rgb(210,215,210),16));
+        input.setPadding(dp(18),dp(16),dp(18),dp(16)); input.setTextSize(17);
+        searchBox.addView(input,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
+        final TextView err=tv("",14,Color.rgb(190,40,40),false);
+        err.setPadding(0,dp(8),0,dp(8)); searchBox.addView(err);
+        TextView confirm=tv(tr("confirm"),17,Color.WHITE,true); confirm.setGravity(Gravity.CENTER);
+        confirm.setBackground(round(accent(),28)); confirm.setPadding(0,dp(15),0,dp(15));
+        searchBox.addView(confirm,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
+        LinearLayout.LayoutParams bx=lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
+        bx.setMargins(0,dp(8),0,0); page.addView(searchBox,bx);
+        searchBtn.setOnClickListener(new View.OnClickListener(){public void onClick(View v){
+            shortcuts.setVisibility(View.GONE); searchBtn.setVisibility(View.GONE);
+            searchBox.setVisibility(View.VISIBLE); input.requestFocus();
+        }});
+        confirm.setOnClickListener(new View.OnClickListener(){public void onClick(View v){
+            String nome=input.getText().toString().trim();
+            if(nome.length()==0){ err.setText(tr("country_empty")); return; }
+            salvarPais(nome); // qualquer país é aceito, nunca rejeita
+        }});
+        ScrollView sc=new ScrollView(this); sc.addView(page); setContentView(sc);
+    }
+    // Senha própria de 8 dígitos via random.org; offline = SecureRandom.
+    // Nunca loga a senha.
+    void gerarSenhaRandomOrg(final EditText pass,final TextView genBtn){
+        genBtn.setText(tr("generating")); genBtn.setEnabled(false);
+        new Thread(new Runnable(){public void run(){
+            String senha=null; boolean local=false;
+            try{
+                HttpURLConnection c=(HttpURLConnection)new URL(
+                    "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
+                c.setConnectTimeout(4000); c.setReadTimeout(5000);
+                c.setRequestProperty("User-Agent","yoio/10.1 (Android)");
+                if(c.getResponseCode()>=200&&c.getResponseCode()<300){
+                    String resp=readAll(c);
+                    String digitos=resp.replaceAll("[^0-9]","");
+                    if(digitos.length()>=8) senha=digitos.substring(0,8);
+                }
+                c.disconnect();
+            }catch(Throwable ignored){}
+            if(senha==null){
+                local=true;
+                java.security.SecureRandom sr=new java.security.SecureRandom();
+                StringBuilder sb=new StringBuilder();
+                for(int i=0;i<8;i++) sb.append(sr.nextInt(10));
+                senha=sb.toString();
+            }
+            final String pronta=senha; final boolean foiLocal=local;
+            handler.post(new Runnable(){public void run(){
+                genBtn.setText(tr("generate")); genBtn.setEnabled(true);
+                pass.setText(pronta);
+                String msg=String.format(tr("gen_msg"),pronta);
+                if(foiLocal) msg=msg+"\n\n"+tr("gen_local");
+                dialogBuilder().setTitle(tr("gen_title")).setMessage(msg)
+                    .setPositiveButton("OK",null).show();
+            }});
+        }}).start();
+    }
+
     void showLogin(){
         screen="login";
         applyBars();
         LinearLayout page=new LinearLayout(this); page.setOrientation(LinearLayout.VERTICAL);
         page.setPadding(dp(28),dp(330),dp(28),dp(28));
         TextView title=tv("yoio",44,textC(),true); title.setGravity(Gravity.CENTER); page.addView(title);
-        TextView sub=tv("um bot semi-inteligência, eu acho...",18,textC(),false);
+        TextView sub=tv(tr("login_sub"),18,textC(),false);
         sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(8),0,dp(26)); page.addView(sub);
-        final EditText user=new EditText(this); user.setHint("Username"); user.setTextColor(textC());
+        final EditText user=new EditText(this); user.setHint(tr("username")); user.setTextColor(textC());
         user.setHintTextColor(muted()); user.setInputType(InputType.TYPE_CLASS_TEXT);
         user.setBackground(strokeRound(surface(),dark?Color.rgb(80,85,80):Color.rgb(210,215,210),16));
         user.setPadding(dp(18),dp(16),dp(18),dp(16)); user.setTextSize(17);
         page.addView(user,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
-        final EditText pass=new EditText(this); pass.setHint("Senha (conta real no banco)"); pass.setTextColor(textC());
+        final EditText pass=new EditText(this); pass.setHint(tr("password_hint")); pass.setTextColor(textC());
         pass.setHintTextColor(muted()); pass.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);
         pass.setBackground(strokeRound(surface(),dark?Color.rgb(80,85,80):Color.rgb(210,215,210),16));
         pass.setPadding(dp(18),dp(16),dp(18),dp(16)); pass.setTextSize(17);
         LinearLayout.LayoutParams pp=lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
         pp.setMargins(0,dp(12),0,0); page.addView(pass,pp);
+        final TextView genBtn=tv(tr("generate"),16,textC(),true); genBtn.setGravity(Gravity.CENTER);
+        genBtn.setBackground(round(tonal(),28)); genBtn.setPadding(0,dp(13),0,dp(13));
+        LinearLayout.LayoutParams gp=lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
+        gp.setMargins(0,dp(12),0,0); page.addView(genBtn,gp);
+        genBtn.setOnClickListener(new View.OnClickListener(){public void onClick(View v){ gerarSenhaRandomOrg(pass,genBtn); }});
         final TextView error=tv("",14,Color.rgb(190,40,40),false); error.setPadding(0,dp(10),0,dp(10)); page.addView(error);
-        TextView btn=tv("Continuar",17,Color.WHITE,true); btn.setGravity(Gravity.CENTER);
+        TextView btn=tv(tr("continue"),17,Color.WHITE,true); btn.setGravity(Gravity.CENTER);
         btn.setBackground(round(accent(),28)); btn.setPadding(0,dp(16),0,dp(16));
         page.addView(btn,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
-        final EditText mail=new EditText(this); mail.setHint("E-mail (opcional)"); mail.setTextColor(textC());
+        final EditText mail=new EditText(this); mail.setHint(tr("email_opt")); mail.setTextColor(textC());
         mail.setHintTextColor(muted()); mail.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
         mail.setBackground(strokeRound(surface(),dark?Color.rgb(80,85,80):Color.rgb(210,215,210),16));
         mail.setPadding(dp(18),dp(16),dp(18),dp(16)); mail.setTextSize(17);
         LinearLayout.LayoutParams mp=lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
         mp.setMargins(0,dp(26),0,dp(12)); page.addView(mail,mp);
-        TextView magic=tv("Entrar com link mágico",16,textC(),true); magic.setGravity(Gravity.CENTER);
+        TextView magic=tv(tr("magic"),16,textC(),true); magic.setGravity(Gravity.CENTER);
         magic.setBackground(round(tonal(),28)); magic.setPadding(0,dp(15),0,dp(15));
         page.addView(magic,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
-        TextView note=tv("Conta real no banco: username + senha. Link mágico é opcional, pelo Clerk.",13,muted(),false);
+        TextView note=tv(tr("login_note"),13,muted(),false);
         note.setPadding(0,dp(20),0,0); page.addView(note);
         btn.setOnClickListener(new View.OnClickListener(){public void onClick(View v){
             String u=user.getText().toString().trim().replaceFirst("^@","");
-            if(!Pattern.matches("^[A-Za-z0-9_.-]{2,30}$",u)){error.setText("Username inválido: letras, números, ponto, hífen ou _.");return;}
+            if(!Pattern.matches("^[A-Za-z0-9_.-]{2,30}$",u)){error.setText(tr("err_user"));return;}
             final String senha=pass.getText().toString();
-            if(senha.length()<4){error.setText("Senha da conta real: mínimo 4 caracteres.");return;}
-            error.setText("Conferindo conta no banco...");
+            if(senha.length()<4){error.setText(tr("err_passmin"));return;}
+            error.setText(tr("checking"));
             new Thread(new Runnable(){public void run(){
                 try{
                     java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL("https://www.yoio.giize.com/api/contas").openConnection();
@@ -699,17 +978,17 @@ public class MainActivity extends Activity {
                     c.getOutputStream().write(body.getBytes("UTF-8"));
                     final int code=c.getResponseCode();
                     handler.post(new Runnable(){public void run(){
-                        if(code==200){ email="@"+u; prefs.edit().putString("username",u).putString("email",email).apply(); showMain(); }
-                        else error.setText("Senha errada pra esse username.");
+                        if(code==200){ email="@"+u; prefs.edit().putString("username",u).putString("email",email).apply(); if(pais.length()==0) showCountry(false); else showMain(); }
+                        else error.setText(tr("err_wrong"));
                     }});
                 }catch(Throwable t){
-                    handler.post(new Runnable(){public void run(){ error.setText("Sem conexão com o banco de contas."); }});
+                    handler.post(new Runnable(){public void run(){ error.setText(tr("err_conn")); }});
                 }
             }}).start();
         }});
         magic.setOnClickListener(new View.OnClickListener(){public void onClick(View v){
             String e=mail.getText().toString().trim().toLowerCase(Locale.US);
-            if(!Pattern.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",e)){error.setText("Informe um e-mail válido pro link mágico.");return;}
+            if(!Pattern.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",e)){error.setText(tr("err_email"));return;}
             showClerkLogin(e);
         }});
         FrameLayout hero=new FrameLayout(this);
@@ -807,7 +1086,7 @@ public class MainActivity extends Activity {
         comp.setGravity(Gravity.CENTER_VERTICAL);
         comp.setBackground(strokeRound(surface(),dark?Color.rgb(75,80,75):Color.rgb(225,228,225),30));
         comp.setPadding(dp(8),dp(6),dp(8),dp(6));
-        composer=new EditText(this); composer.setHint("Mensagem"); composer.setTextColor(textC());
+        composer=new EditText(this); composer.setHint(tr("message")); composer.setTextColor(textC());
         composer.setHintTextColor(muted()); composer.setBackgroundColor(Color.TRANSPARENT); composer.setTextSize(chatFontSize());
         composer.setMaxLines(8);
         comp.addView(composer,lp(0,ViewGroup.LayoutParams.WRAP_CONTENT,1));
@@ -839,9 +1118,9 @@ public class MainActivity extends Activity {
         drawer.setElevation(dp(12));
 
         drawer.addView(centeredAvatarRow(72,0,12));
-        TextView chatsTitle=tv("Conversas",20,textC(),true); drawer.addView(chatsTitle);
+        TextView chatsTitle=tv(tr("chats"),20,textC(),true); drawer.addView(chatsTitle);
         TextView account=tv(email,13,muted(),false); account.setPadding(0,dp(4),0,dp(16)); drawer.addView(account);
-        TextView newBtn=tv("+  Nova conversa",16,textC(),true); newBtn.setBackground(round(tonal(),24));
+        TextView newBtn=tv(tr("new_chat"),16,textC(),true); newBtn.setBackground(round(tonal(),24));
         newBtn.setPadding(dp(16),dp(13),dp(16),dp(13)); drawer.addView(newBtn);
         newBtn.setOnClickListener(new View.OnClickListener(){public void onClick(View v){newChat(true);renderMessages();closeDrawer();}});
 
@@ -849,7 +1128,7 @@ public class MainActivity extends Activity {
         chatList=new LinearLayout(this); chatList.setOrientation(LinearLayout.VERTICAL); chatList.setPadding(0,dp(14),0,dp(14));
         ds.addView(chatList);
         drawer.addView(ds,lp(ViewGroup.LayoutParams.MATCH_PARENT,0,1));
-        TextView settingsBtn=tv("⚙  Configurações",16,textC(),true);
+        TextView settingsBtn=tv("⚙  "+tr("settings"),16,textC(),true);
         settingsBtn.setBackground(round(surface(),24));
         settingsBtn.setPadding(dp(16),dp(14),dp(16),dp(14));
         drawer.addView(settingsBtn,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -970,10 +1249,10 @@ public class MainActivity extends Activity {
             catch(Throwable ignored){}
             final String r=remota==null?null:remota.trim();
             handler.post(new Runnable(){public void run(){
-                if(r==null) infoDialog("Atualização","Não consegui verificar agora (sem internet?). Você está na 10.0.");
-                else if(r.equals("10.0")) infoDialog("Atualização","Tá certinho ✅ você está na versão mais nova: 10.0");
+                if(r==null) infoDialog("Atualização","Não consegui verificar agora (sem internet?). Você está na 10.1.");
+                else if(r.equals("10.1")||r.compareTo("10.1")<0) infoDialog("Atualização","Tá certinho ✅ você está na versão mais nova: 10.1");
                 else dialogBuilder().setTitle("Atualização")
-                    .setMessage("Você está desatualizado: sua versão é 10.0, a mais nova é "+r+".")
+                    .setMessage("Você está desatualizado: sua versão é 10.1, a mais nova é "+r+".")
                     .setPositiveButton("Atualizar agora",new android.content.DialogInterface.OnClickListener(){
                         public void onClick(android.content.DialogInterface d,int w){
                             try{ startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
@@ -992,7 +1271,7 @@ public class MainActivity extends Activity {
         LinearLayout upd=new LinearLayout(this); upd.setOrientation(LinearLayout.VERTICAL);
         upd.setBackground(round(0xff2e7d32,28)); upd.setPadding(dp(18),dp(16),dp(18),dp(16));
         upd.addView(tv("Atualização do yoio",18,0xffffffff,true));
-        TextView updSub=tv("Você está na 10.0 · atualiza aqui dentro mesmo",14,0xffffffff,false);
+        TextView updSub=tv("Você está na 10.1 · atualiza aqui dentro mesmo",14,0xffffffff,false);
         updSub.setPadding(0,dp(4),0,dp(10)); upd.addView(updSub);
         TextView updBtn=tv("Verificar e atualizar",15,0xffffffff,true);
         updBtn.setBackground(round(0x33000000,20)); updBtn.setPadding(dp(16),dp(10),dp(16),dp(10));
@@ -1001,8 +1280,10 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams updP=lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
         updP.setMargins(0,dp(6),0,dp(10)); box.addView(upd,updP);
         updBtn.setOnClickListener(new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
-        settingRow(box,"Verificar atualização","Você está na 10.0 · toque para ver se está certinho ou desatualizado",
+        settingRow(box,"Verificar atualização","Você está na 10.1 · toque para ver se está certinho ou desatualizado",
             new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
+        settingRow(box,tr("country_setting"),(pais.length()>0?pais+" · ":"")+idiomaAtual().toUpperCase(Locale.US),
+            new View.OnClickListener(){public void onClick(View v){showCountry(true);}});
         settingRow(box,"Ícones","Pasta icones: 3D, neon, clássico, escuro e Material You",
             new View.OnClickListener(){public void onClick(View v){showIcones();}});
         settingRow(box,"Novidades","O que mudou nesta versão do yoio",
@@ -1410,13 +1691,13 @@ public class MainActivity extends Activity {
             final Runnable[] typer=new Runnable[1];
             typer[0]=new Runnable(){public void run(){
                 if(steps.getParent()==null) return;
-                shown[0]=Math.min(full.length(),shown[0]+4);
+                shown[0]=Math.min(full.length(),shown[0]+14);
                 steps.setText(full.substring(0,shown[0]));
-                if(shown[0]<full.length()) handler.postDelayed(typer[0],40);
+                if(shown[0]<full.length()) handler.postDelayed(typer[0],25);
                 scrollToBottom();
             }};
             jobs.add(typer[0]);
-            handler.postDelayed(typer[0],120);
+            handler.postDelayed(typer[0],30);
         }
         typing.setTag(jobs);
         scrollToBottom();
@@ -1441,7 +1722,7 @@ public class MainActivity extends Activity {
         messagesBox.removeAllViews();
         if(current.msgs.isEmpty()){
             messagesBox.addView(centeredAvatarRow(104,72,8));
-            TextView hello=tv(botName().equals("yoio")?"Como posso ajudar você?":"Sou "+botName()+". Como posso ajudar você?",26,textC(),true);
+            TextView hello=tv(botName().equals("yoio")?tr("greeting"):botName()+" · "+tr("greeting"),26,textC(),true);
             hello.setGravity(Gravity.CENTER); hello.setPadding(dp(12),dp(12),dp(12),dp(12));
             messagesBox.addView(hello,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
         }
@@ -1979,6 +2260,7 @@ public class MainActivity extends Activity {
         if("personalization".equals(screen)||"about".equals(screen)||"account".equals(screen)){
             showSettings(); return;
         }
+        if("country".equals(screen)&&paisFromSettings){ showSettings(); return; }
         if("settings".equals(screen)){ showMain(); return; }
         super.onBackPressed();
     }
@@ -3036,7 +3318,7 @@ public class MainActivity extends Activity {
         final TextView processing=showTyping(plannedQuery!=null,effectiveText);
         final long thinkStart=System.currentTimeMillis();
         final long thinkMin=cfgBool("typing",true)&&cfgBool("thinking",true)
-            ?1500L+random.nextInt(2000):0L;
+            ?250L+random.nextInt(350):0L;
         final Chat target=current;
         final long answerSeq=++answerSeqCounter;
         answerExecutor.execute(new Runnable(){public void run(){
@@ -3055,6 +3337,8 @@ public class MainActivity extends Activity {
             }finally{ pendingImages.remove(); pendingCards.remove(); }
             if(ans==null||ans.trim().length()==0) ans=brainReply(effectiveText); if(ans==null) ans=montarFallback(effectiveText); if(ans==null) ans=antiGenerate(effectiveText,1,2);
             ans=applyPersonalization(ans);
+            final String ansOriginal=ans;
+            ans=traduzirRespostaFinal(ans,effectiveText);
             if(!cfgBool("images",true)) imgs=new ArrayList<Img>();
             final String answer=ans;
             final boolean ruleBased=rb;
@@ -3068,8 +3352,8 @@ public class MainActivity extends Activity {
                 Msg reply=new Msg(false,answer); reply.images.addAll(answerImages);
                 reply.cards.addAll(answerCards);
                 target.msgs.add(reply); saveChats();
-                rememberContext(text,answer);
-                try{ prefs.edit().putString("cache:"+norm(text),answer).apply(); }catch(Throwable ignored){}
+                rememberContext(text,ansOriginal);
+                try{ prefs.edit().putString("cache:"+norm(text),ansOriginal).apply(); }catch(Throwable ignored){}
                 if(current==target){addBubble(reply); scrollToBottom();}
                 renderChatList();
                 scheduleAutonomousFollowUp(target,text,answer);
@@ -3084,10 +3368,20 @@ public class MainActivity extends Activity {
     }
 
     // ---- Rule bot: AIML / RiveScript style, formal and responsible ----
+    static final java.util.regex.Pattern NORM_MARCA=java.util.regex.Pattern.compile("\\p{M}");
+    static final java.util.regex.Pattern NORM_PONTO=java.util.regex.Pattern.compile("[?!.,]");
+    static final java.util.regex.Pattern NORM_ESPACO=java.util.regex.Pattern.compile("\\s+");
+    final java.util.Map<String,String> normCache=new java.util.HashMap<String,String>();
     String norm(String s){
         if(s==null) return "";
+        String cached=normCache.get(s);
+        if(cached!=null) return cached;
         String n=java.text.Normalizer.normalize(s.toLowerCase(Locale.US),java.text.Normalizer.Form.NFD);
-        return n.replaceAll("\\p{M}","").replaceAll("[?!.,]"," ").replaceAll("\\s+"," ").trim();
+        String out=NORM_ESPACO.matcher(NORM_PONTO.matcher(
+            NORM_MARCA.matcher(n).replaceAll("")).replaceAll(" ")).replaceAll(" ").trim();
+        if(normCache.size()>6000) normCache.clear();
+        if(s.length()<=220) normCache.put(s,out);
+        return out;
     }
 
     // ---- Bot memory (persisted locally) ----
@@ -4043,7 +4337,7 @@ public class MainActivity extends Activity {
             ||low.contains(".wikipedia.org")||low.contains("wikimedia.org");
     }
     String googleImagesUrl(String q){ return "https://www.google.com/search?tbm=isch&q="+encUrl(q); }
-    String duckImagesUrl(String q){ return "https://duckduckgo.com/?q="+encUrl(q)+"&iax=images&ia=images"; }
+    String duckImagesUrl(String q){ return "https://duckduckgo.com/?q="+encUrl(q)+"&kl="+klDdg()+"&iax=images&ia=images"; }
     // Inline thumbnails only from sources that allow direct fetch:
     // Openverse (licensed, license labelled when known) and, when it
     // answers without a challenge, DuckDuckGo Images thumbnails
@@ -4236,7 +4530,7 @@ public class MainActivity extends Activity {
                 String html=httpGetHtml(duckImagesUrl(imgQuery),fin);
                 Matcher vm=html==null?null:Pattern.compile("vqd=([0-9][0-9\\-]*)").matcher(html);
                 if(vm!=null&&vm.find()){
-                    String body=httpGet("https://duckduckgo.com/i.js?l=pt-br&o=json&q="+encUrl(imgQuery)
+                    String body=httpGet("https://duckduckgo.com/i.js?l="+hlLocale().toLowerCase(Locale.US)+"&o=json&q="+encUrl(imgQuery)
                         +"&vqd="+vm.group(1)+"&f=,,,&p=1");
                     if(body!=null&&body.contains("\"results\"")){
                         JSONArray results=new JSONObject(body).optJSONArray("results");
@@ -5358,7 +5652,7 @@ public class MainActivity extends Activity {
             query=entityPhrase(query);
         try{
             String searchBody=httpGet("https://www.wikidata.org/w/api.php?action=wbsearchentities&search="
-                +encUrl(query)+"&language=pt&uselang=pt&type=item&limit=5&format=json");
+                +encUrl(query)+"&language="+idiomaAtual()+"&uselang="+idiomaAtual()+"&type=item&limit=5&format=json");
             if(searchBody==null) return null;
             JSONArray found=new JSONObject(searchBody).optJSONArray("search");
             if(found==null||found.length()==0) return null;
@@ -5517,7 +5811,7 @@ public class MainActivity extends Activity {
         String strict=strictEntityPhrase(q);
         if(strict!=null) entity=strict;
         JSONObject o=null; String langUsed="pt";
-        String[] langs={"pt","en"};
+        String[] langs=wikiLangs();
         for(String lang:langs){
             JSONObject cand=wikiSummaryJson(lang,entity);
             if(cand!=null&&!"disambiguation".equals(cand.optString("type",""))
@@ -5651,7 +5945,7 @@ public class MainActivity extends Activity {
                 c.setConnectTimeout(2500); c.setReadTimeout(3500);
                 c.setRequestProperty("User-Agent","Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36");
                 c.setRequestProperty("Accept","text/html,application/xhtml+xml,*/*");
-                c.setRequestProperty("Accept-Language","pt-BR,pt;q=0.9,en;q=0.7");
+                c.setRequestProperty("Accept-Language",hlLocale()+","+idiomaAtual()+";q=0.9,en;q=0.7");
                 int code=c.getResponseCode();
                 if(code==301||code==302||code==303||code==307||code==308){
                     String loc=c.getHeaderField("Location");
@@ -6611,7 +6905,7 @@ public class MainActivity extends Activity {
         if(padrao) city="sao paulo";
         try{
             String geo=httpGet("https://geocoding-api.open-meteo.com/v1/search?name="+encUrl(city)
-                +"&count=1&language=pt&format=json");
+                +"&count=1&language="+idiomaAtual()+"&format=json");
             JSONArray results=geo==null?null:new JSONObject(geo).optJSONArray("results");
             if(results==null||results.length()==0)
                 return "Não encontrei a cidade \""+city+"\" para o clima detalhado.";
@@ -6790,7 +7084,7 @@ public class MainActivity extends Activity {
         boolean padrao=city.length()==0;
         if(padrao) city="sao paulo";
         try{
-            String geo=httpGet("https://geocoding-api.open-meteo.com/v1/search?name="+encUrl(city)+"&count=1&language=pt&format=json");
+            String geo=httpGet("https://geocoding-api.open-meteo.com/v1/search?name="+encUrl(city)+"&count=1&language="+idiomaAtual()+"&format=json");
             if(geo==null) return "Não consegui consultar o clima agora. Verifique a conexão e tente \"tempo em São Paulo\".";
             JSONArray results=new JSONObject(geo).optJSONArray("results");
             if(results==null||results.length()==0) return "Não encontrei a cidade \""+city+"\" na Open-Meteo. Tente o nome completo da cidade.";
@@ -6864,7 +7158,7 @@ public class MainActivity extends Activity {
     }
     DictEntry wiktionaryEntry(String w){
         try{
-            String body=httpGet("https://pt.wiktionary.org/w/api.php?action=query&prop=extracts&explaintext=1&redirects=1&titles="
+            String body=httpGet("https://"+idiomaAtual()+".wiktionary.org/w/api.php?action=query&prop=extracts&explaintext=1&redirects=1&titles="
                 +encUrl(w)+"&format=json");
             if(body==null) return null;
             JSONObject pages=new JSONObject(body).optJSONObject("query")==null?null
@@ -6877,7 +7171,7 @@ public class MainActivity extends Activity {
                 if(extract.length()==0) continue;
                 DictEntry e=new DictEntry();
                 e.word=page.optString("title",w);
-                e.source="Wikcionário — https://pt.wiktionary.org/wiki/"+encUrl(e.word.replace(' ','_'));
+                e.source="Wikcionário — https://"+idiomaAtual()+".wiktionary.org/wiki/"+encUrl(e.word.replace(' ','_'));
                 String section="";
                 boolean inPortuguese=false, seenClass=false, inFirstClass=false;
                 for(String rawLine:extract.split("\n")){
@@ -7963,7 +8257,7 @@ public class MainActivity extends Activity {
             DictEntry e=wiktionaryEntry(w);
             if(e!=null) return "Escreve-se: "+e.word+".\nFonte: "+e.source;
             try{
-                String os=httpGet("https://pt.wiktionary.org/w/api.php?action=opensearch&search="+encUrl(w)+"&limit=5&format=json");
+                String os=httpGet("https://"+idiomaAtual()+".wiktionary.org/w/api.php?action=opensearch&search="+encUrl(w)+"&limit=5&format=json");
                 if(os!=null){
                     JSONArray titles=new JSONArray(os).optJSONArray(1);
                     if(titles!=null&&titles.length()>0){
@@ -8123,7 +8417,7 @@ public class MainActivity extends Activity {
     String placeAnswer(String q){
         try{
             String body=httpGet("https://nominatim.openstreetmap.org/search?q="+encUrl(q)
-                +"&format=jsonv2&limit=1&accept-language=pt-BR");
+                +"&format=jsonv2&limit=1&accept-language="+hlLocale());
             if(body!=null&&body.trim().startsWith("[")){
                 JSONArray arr=new JSONArray(body);
                 if(arr.length()>0){
@@ -8175,7 +8469,7 @@ public class MainActivity extends Activity {
         boolean padrao=city.length()==0;
         if(padrao) city="sao paulo";
         try{
-            String geo=httpGet("https://geocoding-api.open-meteo.com/v1/search?name="+encUrl(city)+"&count=1&language=pt&format=json");
+            String geo=httpGet("https://geocoding-api.open-meteo.com/v1/search?name="+encUrl(city)+"&count=1&language="+idiomaAtual()+"&format=json");
             if(geo==null) return "Não consegui consultar a qualidade do ar agora.";
             JSONArray results=new JSONObject(geo).optJSONArray("results");
             if(results==null||results.length()==0) return "Não encontrei a cidade \""+city+"\" na Open-Meteo.";
@@ -8391,7 +8685,7 @@ public class MainActivity extends Activity {
         return stripHtml(v).replaceAll("\\s+"," ").trim();
     }
     String newsAnswer(String q){
-        String term=q!=null&&q.trim().length()>0?q.trim():"Brasil";
+        String term=q!=null&&q.trim().length()>0?q.trim():(pais.length()>0?pais:"Brasil");
         final java.util.List<String[]> items=new ArrayList<String[]>(); // title,url,source,date
         // Fontes de noticia em paralelo: Google News, IBGE e BBC ao
         // mesmo tempo, com orcamento curto; fonte lenta nao trava.
@@ -8403,7 +8697,8 @@ public class MainActivity extends Activity {
             new Thread(new Runnable(){public void run(){
                 try{
                     String xml=httpGet("https://news.google.com/rss/search?q="+encUrl(termF)
-                        +"&hl=pt-BR&gl=BR&ceid=BR:pt-419");
+                        +"&hl="+hlLocale()+"&gl="+regiaoPais()+"&ceid="+regiaoPais()+":"
+                        +(idiomaAtual().equals("pt")?"pt-419":idiomaAtual()));
                     if(xml!=null){
                         Matcher im=Pattern.compile("(?s)<item>(.*?)</item>").matcher(xml);
                         while(im.find()&&googleItems.size()<8){
@@ -9018,7 +9313,7 @@ public class MainActivity extends Activity {
         if(kind.equals("waves")){
             double lat=-23.96, lon=-46.33; String place="Santos";
             if(q.trim().length()>0){
-                JSONObject g=jsonObj("https://geocoding-api.open-meteo.com/v1/search?name="+encUrl(q)+"&count=1&language=pt");
+                JSONObject g=jsonObj("https://geocoding-api.open-meteo.com/v1/search?name="+encUrl(q)+"&count=1&language="+idiomaAtual());
                 JSONArray gr=g==null?null:g.optJSONArray("results");
                 if(gr!=null&&gr.length()>0){ lat=gr.getJSONObject(0).optDouble("latitude"); lon=gr.getJSONObject(0).optDouble("longitude"); place=gr.getJSONObject(0).optString("name",q); }
             }
@@ -9998,7 +10293,7 @@ public class MainActivity extends Activity {
     double[] geocodeCity(String city){
         try{
             String geo=httpGet("https://geocoding-api.open-meteo.com/v1/search?name="+encUrl(city)
-                +"&count=1&language=pt&format=json");
+                +"&count=1&language="+idiomaAtual()+"&format=json");
             if(geo==null) return null;
             JSONArray results=new JSONObject(geo).optJSONArray("results");
             if(results==null||results.length()==0) return null;
@@ -10893,7 +11188,7 @@ public class MainActivity extends Activity {
             c.setConnectTimeout(2000); c.setReadTimeout(3000);
             c.setRequestProperty("User-Agent","Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36");
             c.setRequestProperty("Accept","text/html,application/xhtml+xml,application/json,*/*");
-            c.setRequestProperty("Accept-Language","pt-BR,pt;q=0.9,en;q=0.6");
+            c.setRequestProperty("Accept-Language",hlLocale()+","+idiomaAtual()+";q=0.9,en;q=0.6");
             if(extraHeaderName!=null) c.setRequestProperty(extraHeaderName,extraHeaderValue);
             int code=c.getResponseCode();
             if(code<200||code>=300) return null;
@@ -10990,7 +11285,7 @@ public class MainActivity extends Activity {
         out.add(new WebResult(title,url,snippet,source,score));
     }
     void bingSearch(String q,java.util.List<WebResult> out){
-        String html=httpGetBrowser("https://www.bing.com/search?q="+encUrl(q)+"&setlang=pt-BR&cc=BR",null,null);
+        String html=httpGetBrowser("https://www.bing.com/search?q="+encUrl(q)+"&setlang="+hlLocale()+"&cc="+regiaoPais(),null,null);
         if(html==null) return;
         String[] parts=html.split("<li class=\"b_algo\"");
         for(int i=1;i<parts.length;i++){
@@ -11001,7 +11296,7 @@ public class MainActivity extends Activity {
         }
     }
     void ddgLiteSearch(String q,java.util.List<WebResult> out){
-        String html=httpGetBrowser("https://lite.duckduckgo.com/lite/?q="+encUrl(q)+"&kl=br-pt",null,null);
+        String html=httpGetBrowser("https://lite.duckduckgo.com/lite/?q="+encUrl(q)+"&kl="+klDdg(),null,null);
         if(html==null||!html.contains("result-link")) return; // desafio/limite: não burla
         Matcher links=Pattern.compile("<a[^>]+class='result-link'[^>]+href='([^']+)'[^>]*>(.*?)</a>",Pattern.DOTALL).matcher(html);
         Matcher snips=Pattern.compile("<td class='result-snippet'>(.*?)</td>",Pattern.DOTALL).matcher(html);
@@ -11063,7 +11358,7 @@ public class MainActivity extends Activity {
 
     void wikidataSearchResults(String q,java.util.List<WebResult> out){
         try{
-            String body=httpGet("https://www.wikidata.org/w/api.php?action=wbsearchentities&search="+encUrl(q)+"&language=pt&format=json&limit=4");
+            String body=httpGet("https://www.wikidata.org/w/api.php?action=wbsearchentities&search="+encUrl(q)+"&language="+idiomaAtual()+"&format=json&limit=4");
             if(body==null) return;
             JSONArray arr=new JSONObject(body).optJSONArray("search");
             if(arr==null) return;
@@ -11121,8 +11416,8 @@ public class MainActivity extends Activity {
             new Runnable(){public void run(){bingSearch(variant,out);}},
             new Runnable(){public void run(){ddgLiteSearch(variant,out);}},
             new Runnable(){public void run(){marginaliaSearch(variant,out);}},
-            new Runnable(){public void run(){wikiSearchResults(variant,out,"pt");}},
-            new Runnable(){public void run(){wikiSearchResults(variant,out,"en");}},
+            new Runnable(){public void run(){wikiSearchResults(variant,out,idiomaAtual());}},
+            new Runnable(){public void run(){wikiSearchResults(variant,out,idiomaAtual().equals("pt")?"en":"pt");}},
             new Runnable(){public void run(){ddgInstantResult(variant,out);}},
             new Runnable(){public void run(){wikidataSearchResults(variant,out);}}
         };
@@ -11957,6 +12252,10 @@ public class MainActivity extends Activity {
     java.util.List<String> cutSentencesCache=null; long cutSentencesAt=0;
     java.util.List<String> cutOriginalsCache=null;
     java.util.List<String[]> cutWordsCache=null;
+    Object cutStartsRef=null;
+    java.util.List<String[]> cutStartsCache=null;
+    java.util.Map<String,java.util.List<String[]>> cutKwStartsCache=null;
+    java.util.Map<String,Object[]> cutHitsCache=null;
     java.util.List<String> antiCorpusListCache=null;
     String cutCleanSentence(String s){
         if(s==null) return "";
@@ -12363,15 +12662,31 @@ public class MainActivity extends Activity {
             java.util.List<String> sentences=cutAllSentences();
             if(sentences.isEmpty()) return "";
             String kw=keyword==null?"":norm(keyword);
-            java.util.List<String[]> starts=new ArrayList<String[]>();
-            java.util.List<String[]> kwStarts=new ArrayList<String[]>();
-            for(String sentence:sentences){
-                if(sentence.contains("?")) continue;
-                String[] w=cutWordsOf(sentence);
-                if(w.length<4) continue;
-                String[] st=new String[]{w[0],w[1]};
-                starts.add(st);
-                if(kw.length()>=2&&cutContainsKeyword(w,kw)) kwStarts.add(st);
+            if(cutStartsRef!=sentences||cutStartsCache==null){
+                cutStartsRef=sentences; cutStartsCache=new ArrayList<String[]>();
+                cutKwStartsCache=new java.util.HashMap<String,java.util.List<String[]>>();
+                cutHitsCache=new java.util.HashMap<String,Object[]>();
+                for(int si3=0;si3<sentences.size();si3++){
+                    if(sentences.get(si3).contains("?")) continue;
+                    String[] w=(cutWordsCache!=null&&si3<cutWordsCache.size())
+                        ?cutWordsCache.get(si3):cutWordsOf(sentences.get(si3));
+                    if(w.length<4) continue;
+                    cutStartsCache.add(new String[]{w[0],w[1]});
+                }
+            }
+            java.util.List<String[]> starts=cutStartsCache;
+            java.util.List<String[]> kwStarts=cutKwStartsCache.get(kw);
+            if(kwStarts==null){
+                kwStarts=new ArrayList<String[]>();
+                if(kw.length()>=2) for(int si3=0;si3<sentences.size();si3++){
+                    if(sentences.get(si3).contains("?")) continue;
+                    String[] w=(cutWordsCache!=null&&si3<cutWordsCache.size())
+                        ?cutWordsCache.get(si3):cutWordsOf(sentences.get(si3));
+                    if(w.length>=4&&cutContainsKeyword(w,kw))
+                        kwStarts.add(new String[]{w[0],w[1]});
+                }
+                if(cutKwStartsCache.size()>200) cutKwStartsCache.clear();
+                cutKwStartsCache.put(kw,kwStarts);
             }
             if(starts.isEmpty()) return "";
             String best="";
@@ -12437,23 +12752,39 @@ public class MainActivity extends Activity {
         try{
             String kw=norm(keyword==null?"":keyword);
             if(kw.length()<2) return "";
-            java.util.List<String[]> hits=new ArrayList<String[]>();
-            java.util.List<Integer> positions=new ArrayList<Integer>();
-            java.util.List<String> hitSents=new ArrayList<String>();
             java.util.List<String> allSents=cutAllSentences();
-            for(int si2=0;si2<allSents.size();si2++){
-                String sentence=allSents.get(si2);
-                if(sentence.contains("?")) continue;
-                String[] w=(cutWordsCache!=null&&si2<cutWordsCache.size())
-                    ?cutWordsCache.get(si2):cutWordsOf(sentence);
-                if(w.length<6) continue;
-                for(int i=0;i<w.length;i++){
-                    String nw=norm(w[i]);
-                    if(nw.equals(kw)||cutStem(nw).equals(cutStem(kw))){
-                        if(i<=w.length-3){ hits.add(w); positions.add(i); hitSents.add(sentence); }
-                        break;
+            if(cutStartsRef!=allSents){ cutStartsRef=allSents;
+                cutStartsCache=null; cutKwStartsCache=null;
+                cutHitsCache=new java.util.HashMap<String,Object[]>(); }
+            Object[] cachedHits=cutHitsCache.get(kw);
+            java.util.List<String[]> hits;
+            java.util.List<Integer> positions;
+            java.util.List<String> hitSents;
+            if(cachedHits!=null){
+                hits=(java.util.List<String[]>)cachedHits[0];
+                positions=(java.util.List<Integer>)cachedHits[1];
+                hitSents=(java.util.List<String>)cachedHits[2];
+            }else{
+                hits=new ArrayList<String[]>();
+                positions=new ArrayList<Integer>();
+                hitSents=new ArrayList<String>();
+                String kwStem=cutStem(kw);
+                for(int si2=0;si2<allSents.size();si2++){
+                    String sentence=allSents.get(si2);
+                    if(sentence.contains("?")) continue;
+                    String[] w=(cutWordsCache!=null&&si2<cutWordsCache.size())
+                        ?cutWordsCache.get(si2):cutWordsOf(sentence);
+                    if(w.length<6) continue;
+                    for(int i=0;i<w.length;i++){
+                        String nw=norm(w[i]);
+                        if(nw.equals(kw)||cutStem(nw).equals(kwStem)){
+                            if(i<=w.length-3){ hits.add(w); positions.add(i); hitSents.add(sentence); }
+                            break;
+                        }
                     }
                 }
+                if(cutHitsCache.size()>200) cutHitsCache.clear();
+                cutHitsCache.put(kw,new Object[]{hits,positions,hitSents});
             }
             // Par antigo parecido entra como material, não como cópia.
             if(hits.size()<2) return "";
