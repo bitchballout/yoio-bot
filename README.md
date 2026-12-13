@@ -62,6 +62,7 @@ O **yoio** é um chatbot brasileiro, de código aberto, pessoal, gratuito e não
 | [yoio.is-a.software](https://yoio.is-a.software) | no ar |
 | [yoio.foo.ng](https://yoio.foo.ng) | no ar |
 | [www.yoio.giize.com](https://www.yoio.giize.com) | no ar |
+| [yoio.surge.sh](https://yoio.surge.sh) | no ar |
 
 ## In English
 
