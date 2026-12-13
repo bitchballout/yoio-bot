@@ -285,7 +285,7 @@ public class MainActivity extends Activity {
     int drawerToken=0;
     boolean whatsNewShownThisSession=false;
     AlertDialog whatsNewDialog=null;
-    static final int WHATS_NEW_VERSION=84;
+    static final int WHATS_NEW_VERSION=85;
     String pais=""; String idioma="pt"; boolean paisFromSettings=false;
     final Runnable reminderRunnable=new Runnable(){public void run(){ checkReminders(); }};
     long answerSeqCounter=0; long answerDeliverSeq=1;
@@ -414,6 +414,7 @@ public class MainActivity extends Activity {
         TextView sub=tv("Versão "+version+" · modelo Yoio 3.0 Hummingbird (Beija-Flor) · motor YIO-2",13,muted(),false);
         sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(4),0,dp(12)); box.addView(sub);
         String[] items={
+            "10.2: pop-up da senha atual — ao gerar a senha, aparece a janela: sua senha atual, por favor não revele a ninguém.",
             "10.1: página de país na primeira abertura (BR e EUA em botões circulares, Search pra qualquer outro país do mundo), vários idiomas na tela de entrada, ele fala e pesquisa na língua do país do usuário, e botão Gerar senha com números aleatórios do random.org — senha própria de 8 dígitos, gerada na hora. Troca de país/idioma fica nas Configurações.",
             "YIO-2 aberto na 10.0 ✨ nova geração do motor de regras por trás do Yoio 3.0 Hummingbird: Markov pra tudo (monta texto, poema e história, escolhe texto e monta opinião falando se acha bom ou ruim), contexto longo, QnA sem chutar, memória de fatos e decisão por confiança — sem IA, sem LLM e sem resposta pronta ensaiada.",
             "Opinião com avaliação montada: pergunta “você acha que IA é bom?” e agora ele monta a frase falando se acha bom ou ruim — a avaliação sai do que ele aprendeu (conversa, dicionário, memória e gostos), varia e não é resposta pronta ensaiada.",
@@ -898,7 +899,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/10.1 (Android)");
+                c.setRequestProperty("User-Agent","yoio/10.2 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String resp=readAll(c);
                     String digitos=resp.replaceAll("[^0-9]","");
@@ -1249,10 +1250,10 @@ public class MainActivity extends Activity {
             catch(Throwable ignored){}
             final String r=remota==null?null:remota.trim();
             handler.post(new Runnable(){public void run(){
-                if(r==null) infoDialog("Atualização","Não consegui verificar agora (sem internet?). Você está na 10.1.");
-                else if(r.equals("10.1")||r.compareTo("10.1")<0) infoDialog("Atualização","Tá certinho ✅ você está na versão mais nova: 10.1");
+                if(r==null) infoDialog("Atualização","Não consegui verificar agora (sem internet?). Você está na 10.2.");
+                else if(r.equals("10.2")||r.compareTo("10.2")<0) infoDialog("Atualização","Tá certinho ✅ você está na versão mais nova: 10.2");
                 else dialogBuilder().setTitle("Atualização")
-                    .setMessage("Você está desatualizado: sua versão é 10.1, a mais nova é "+r+".")
+                    .setMessage("Você está desatualizado: sua versão é 10.2, a mais nova é "+r+".")
                     .setPositiveButton("Atualizar agora",new android.content.DialogInterface.OnClickListener(){
                         public void onClick(android.content.DialogInterface d,int w){
                             try{ startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
@@ -1271,7 +1272,7 @@ public class MainActivity extends Activity {
         LinearLayout upd=new LinearLayout(this); upd.setOrientation(LinearLayout.VERTICAL);
         upd.setBackground(round(0xff2e7d32,28)); upd.setPadding(dp(18),dp(16),dp(18),dp(16));
         upd.addView(tv("Atualização do yoio",18,0xffffffff,true));
-        TextView updSub=tv("Você está na 10.1 · atualiza aqui dentro mesmo",14,0xffffffff,false);
+        TextView updSub=tv("Você está na 10.2 · atualiza aqui dentro mesmo",14,0xffffffff,false);
         updSub.setPadding(0,dp(4),0,dp(10)); upd.addView(updSub);
         TextView updBtn=tv("Verificar e atualizar",15,0xffffffff,true);
         updBtn.setBackground(round(0x33000000,20)); updBtn.setPadding(dp(16),dp(10),dp(16),dp(10));
@@ -1280,7 +1281,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams updP=lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
         updP.setMargins(0,dp(6),0,dp(10)); box.addView(upd,updP);
         updBtn.setOnClickListener(new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
-        settingRow(box,"Verificar atualização","Você está na 10.1 · toque para ver se está certinho ou desatualizado",
+        settingRow(box,"Verificar atualização","Você está na 10.2 · toque para ver se está certinho ou desatualizado",
             new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
         settingRow(box,tr("country_setting"),(pais.length()>0?pais+" · ":"")+idiomaAtual().toUpperCase(Locale.US),
             new View.OnClickListener(){public void onClick(View v){showCountry(true);}});
