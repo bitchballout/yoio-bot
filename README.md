@@ -80,6 +80,7 @@ see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 - **APK direto:** [releases do GitHub](https://github.com/bitchballout/yoio-bot/releases) (`yoio.apk`, assinado).
 - **Obtainium:** [adicionar com 1 toque](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.pedroca.yoio%22%2C%22url%22%3A%22https%3A//github.com/bitchballout/yoio-bot%22%2C%22author%22%3A%22bitchballout%22%2C%22name%22%3A%22yoio%22%7D) — atualiza direto das releases.
+- **Neo Store / Droid-ify:** adicione o repositório `https://bitchballout.github.io/yoio-fdroid/repo` nas configurações de repositórios.
 - **F-Droid:** pedido de inclusão aberto (RFP #5006), aguardando revisão.
 - **OpenAPK:** pedido de listagem aberto, aguardando.
 
