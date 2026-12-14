@@ -108,22 +108,18 @@ curta, começo pela palavra dada e combinação de modelos com pesos.
 Frase montada passa por filtro de naturalidade: verbete cru de
 dicionário ("dormi flexão de dormir...") não vaza pra conversa.
 
-## Dialetos do Brasil inteiro (11.1)
+## Leitura de frase (11.2)
 
-**546 expressões regionais de 20 regiões** no dicionário, com
-significado e exemplo: a base
-[mvfsillva/dialetus-service](https://github.com/mvfsillva/dialetus-service)
-(alagoanes, baianes, gauches, mineires, paulistes e mais 15), convertida
-pra TSV + gzip no asset `assets/dialetus.txt.gz` (~19 KB; gerador em
-`tools/gerar-dialetus.py`). A API pública original caiu, então os dados
-vão embutidos no app, sem depender de servidor. `!dialeto` mostra uma
-expressão qualquer, `!dialeto baita` e `significado de oxente` explicam
-com região e exemplo, gíria regional não vai mais pro Wikcionário como
-desconhecida, e os exemplos alimentam o corpus do Markov.
-
-**Licença:** MIT, Copyright (c) 2018 Marcus Silva, com atribuição em
-`assets/dialetus-NOTICE.txt` e o texto completo em
-`assets/dialetus-LICENSE-MIT.txt`.
+Tecnologia nova do motor, sem IA: a classe `Leitura` lê a frase do
+jeito que a pessoa digita — letra alongada (`dormiiiii` vira
+`dormi`, mas `disse` continua `disse`), flexão com troca ortográfica
+(`machuquei` resolve pra `machucar`, `cheguei` pra `chegar`),
+entidade nomeada, negação com escopo (`não dormi` nega o dormir),
+tempo relativo e número por extenso (`vinte e três` = 23). O
+classificador usa esses sinais pra não mandar palavra conhecida pro
+Wikcionário nem pergunta sobre o próprio yoio, hora, pedido
+criativo ou conselho pessoal pra pesquisa web. Dá pra ver com
+`!leitura <frase>`: mostra os sinais e a rota escolhida.
 
 ## Dicionário gigante (11.0)
 

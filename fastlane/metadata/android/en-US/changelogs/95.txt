@@ -1,0 +1,1 @@
+11.2: smarter rule engine — new sentence reading (stretched letters, verb inflection, entities, negation scope, time and spelled-out numbers), fewer pointless web searches, new !leitura command, regional expressions removed. No AI.

@@ -46,8 +46,7 @@ Sair da conta): *"sua senha atual, por favor não releve a ninguém"*.
 
 Estatísticas dos comandos de sorte também ficam em **Configurações →
 Comandos de sorte**.
+| `!leitura <frase>` | Mostra entidade, negação, tempo, número e a rota da frase |
 | `!blocos` | Mostra o tabu de blocos (tipo Scratch) da última frase: intenção, memória e cada palavra com sua classe encaixando |
 | `!blocos <frase>` | Analisa a frase no tabu de blocos |
 | `!blocos monta <tema>` | Gera frase nova encaixando blocos palavra/classe/intenção/memória |
-| `!dialeto` | Mostra uma expressão regional qualquer (546 de 20 regiões, dialetus MIT) |
-| `!dialeto <expressão>` | Explica a expressão com região, significado e exemplo |

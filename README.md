@@ -8,7 +8,7 @@
 
 Um chatbot brasileiro, de código aberto, feito com regras e sem IA, tentando ser comunicativo para o mundo todo.
 
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-11.1-brightgreen)](https://github.com/bitchballout/yoio-bot/releases)
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-11.2-brightgreen)](https://github.com/bitchballout/yoio-bot/releases)
 [![Modelo](https://img.shields.io/badge/modelo-Yoio%203.0%20Hummingbird-blue)](https://yoio.is-a.software/sobre)
 [![Motor](https://img.shields.io/badge/motor-YIO--2-purple)](https://github.com/bitchballout/yoio-motor)
 [![Brasileiro](https://img.shields.io/badge/origem-Brasil-green)](https://yoio.is-a.software)
@@ -23,23 +23,6 @@ Um chatbot brasileiro, de código aberto, feito com regras e sem IA, tentando se
 ---
 
 Homepage oficial: https://yoio.is-a.software/
-
-## Dialetos do Brasil inteiro (11.1)
-
-**546 expressões regionais de 20 regiões** no dicionário, com
-significado e exemplo: a base
-[mvfsillva/dialetus-service](https://github.com/mvfsillva/dialetus-service)
-(alagoanes, baianes, gauches, mineires, paulistes e mais 15), convertida
-pra TSV + gzip no asset `assets/dialetus.txt.gz` (~19 KB; gerador em
-`tools/gerar-dialetus.py`). A API pública original caiu, então os dados
-vão embutidos no app, sem depender de servidor. `!dialeto` mostra uma
-expressão qualquer, `!dialeto baita` e `significado de oxente` explicam
-com região e exemplo, gíria regional não vai mais pro Wikcionário como
-desconhecida, e os exemplos alimentam o corpus do Markov.
-
-**Licença:** MIT, Copyright (c) 2018 Marcus Silva, com atribuição em
-`assets/dialetus-NOTICE.txt` e o texto completo em
-`assets/dialetus-LICENSE-MIT.txt`.
 
 ## Dicionário gigante (11.0)
 
@@ -130,7 +113,7 @@ Quem controla o yoio? **As regras decidem, o Markov monta o texto.** Sem IA.
 O **yoio** é um chatbot brasileiro, de código aberto, pessoal, gratuito e não comercial, construído inteiramente com regras. Não utiliza inteligência artificial nem modelos de linguagem: ele aprende com a conversa, monta as próprias frases com um motor de Markov, pesquisa por dentro e responde com o jeito dele.
 
 - **Modelo:** Yoio 3.0 Hummingbird (Beija-Flor)
-- **Versão atual:** 11.1
+- **Versão atual:** 11.2
 - **Motor:** YIO-2, segunda geração (repositório [yoio-motor](https://github.com/bitchballout/yoio-motor))
 - **Plataforma:** Android nativo em Java, sem WebView no app principal
 - **Conta:** login por nome de usuário, com link mágico opcional
