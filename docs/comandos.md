@@ -52,6 +52,9 @@ Comandos de sorte**.
 | `!bayes <frase>` | Rota da frase por Naive Bayes: posterior pesquisar/conversar e palavras que empurraram |
 | `!hmm <frase>` | Classes dos blocos por HMM + Viterbi, olhando a frase inteira |
 | `!bm25 <frase>` | Frases guardadas mais relevantes (BM25 + radical + bigrama) |
+| `!corrige <palavra>` | Corretor de digitação: Levenshtein + Jaro-Winkler na Trie do dicionário |
+| `!prefixo <inicio>` | Completar prefixo na Trie das 261.956 palavras |
+| `!resumo <texto>` | Frases centrais e palavras-chave do texto (TextRank + MMR) |
 | `!blocos` | Mostra o tabu de blocos (tipo Scratch) da última frase: intenção, memória e cada palavra com sua classe encaixando |
 | `!blocos <frase>` | Analisa a frase no tabu de blocos |
 | `!blocos monta <tema>` | Gera frase nova encaixando blocos palavra/classe/intenção/memória |

@@ -292,7 +292,7 @@ public class MainActivity extends Activity {
     int drawerToken=0;
     boolean whatsNewShownThisSession=false;
     AlertDialog whatsNewDialog=null;
-    static final int WHATS_NEW_VERSION=97;
+    static final int WHATS_NEW_VERSION=98;
     String pais=""; String idioma="pt"; boolean paisFromSettings=false;
     final Runnable reminderRunnable=new Runnable(){public void run(){ checkReminders(); }};
     long answerSeqCounter=0; long answerDeliverSeq=1;
@@ -422,7 +422,7 @@ public class MainActivity extends Activity {
         TextView sub=tv("Versão "+version+" · modelo Yoio 3.0 Hummingbird (Beija-Flor) · motor YIO-2",13,muted(),false);
         sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(4),0,dp(12)); box.addView(sub);
         String[] items={
-            "11.4: mais tecnologia clássica no motor 🧠 Naive Bayes (o do filtro de spam) virou segundo voto da rota: placar apertado ele desempata, e fato com palavra nova tipo “preço do dólar” pesquisa em vez de cair no Wikcionário. HMM + Viterbi etiqueta os blocos olhando a frase inteira (palavra nova ganha classe pelo contexto) e BM25 ganhou radical + bigrama pra achar frase guardada e trecho de pesquisa. Testa !bayes quem ganhou o jogo ontem, !hmm eu sou kawaiizinho fofinho e !bm25 hyperpop neon. Sem IA, só regra e contagem.",
+            "11.5: o dicionário gigante virou Trie 🌳 as 261.956 palavras moram numa árvore de prefixos e ele corrige erro de digitação antes do Wikcionário (Levenshtein + Jaro-Winkler): “vc jgoa muito” e “kawaiiznho” ele entende. Stemming ganhou superlativo, -ança/-ante e futuro, e o resumo da pesquisa (TextRank) agora usa radical e extrai palavras-chave. Testa !corrige kawaiiznho, !prefixo casa e !resumo com um texto grande. Sem IA, só regra e contagem.",
             "11.3: tecnologia de verdade no motor 🧠 TF-IDF agora casa frase por radical (stemming pt-BR tipo RSLP: cantoras/cantando/cantou viram o mesmo radical) e bigrama, Markov virou n-gram interpolado 4/3/2/1 e frase repetida não infla mais a memória. Testa !radical cantoras e !tfidf hyperpop neon. Sem IA, só regra e contagem.",
             "11.2: motor mais esperto 🧠 leitura de frase nova — entende letra alongada (dormiiiii), flexão tipo machuquei/cheguei, entidade, negação com escopo, tempo e número por extenso; pergunta sobre ele, hora, pedido criativo e conselho pessoal não vão mais pra pesquisa à toa. Manda !leitura eu não dormi nada hoje pra ver os sinais e a rota. E limpeza: expressões regionais saíram do dicionário. Sem IA.",
             "11.0: dicionário gigante 📚 agora ele conhece 261.956 palavras do português (lista pythonprobr/palavras, MPL-2.0, filtrada e comprimida no app) — palavra comum não vai mais pro Wikcionário como desconhecida, só palavra de verdade nova. Sem IA.",
@@ -940,7 +940,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/11.4 (Android)");
+                c.setRequestProperty("User-Agent","yoio/11.5 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String digitos=readAll(c).replaceAll("[^0-9]","");
                     if(digitos.length()>=8){ senha=digitos.substring(0,8); via=true; }
@@ -970,7 +970,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/11.4 (Android)");
+                c.setRequestProperty("User-Agent","yoio/11.5 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String resp=readAll(c);
                     String digitos=resp.replaceAll("[^0-9]","");
@@ -1322,10 +1322,10 @@ public class MainActivity extends Activity {
             catch(Throwable ignored){}
             final String r=remota==null?null:remota.trim();
             handler.post(new Runnable(){public void run(){
-                if(r==null) infoDialog("Atualização","Não consegui verificar agora (sem internet?). Você está na 11.4.");
-                else if(r.equals("11.4")||r.compareTo("11.4")<0) infoDialog("Atualização","Tá certinho ✅ você está na versão mais nova: 11.4");
+                if(r==null) infoDialog("Atualização","Não consegui verificar agora (sem internet?). Você está na 11.5.");
+                else if(r.equals("11.5")||r.compareTo("11.5")<0) infoDialog("Atualização","Tá certinho ✅ você está na versão mais nova: 11.5");
                 else dialogBuilder().setTitle("Atualização")
-                    .setMessage("Você está desatualizado: sua versão é 11.4, a mais nova é "+r+".")
+                    .setMessage("Você está desatualizado: sua versão é 11.5, a mais nova é "+r+".")
                     .setPositiveButton("Atualizar agora",new android.content.DialogInterface.OnClickListener(){
                         public void onClick(android.content.DialogInterface d,int w){
                             try{ startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
@@ -1344,7 +1344,7 @@ public class MainActivity extends Activity {
         LinearLayout upd=new LinearLayout(this); upd.setOrientation(LinearLayout.VERTICAL);
         upd.setBackground(round(0xff2e7d32,28)); upd.setPadding(dp(18),dp(16),dp(18),dp(16));
         upd.addView(tv("Atualização do yoio",18,0xffffffff,true));
-        TextView updSub=tv("Você está na 11.4 · atualiza aqui dentro mesmo",14,0xffffffff,false);
+        TextView updSub=tv("Você está na 11.5 · atualiza aqui dentro mesmo",14,0xffffffff,false);
         updSub.setPadding(0,dp(4),0,dp(10)); upd.addView(updSub);
         TextView updBtn=tv("Verificar e atualizar",15,0xffffffff,true);
         updBtn.setBackground(round(0x33000000,20)); updBtn.setPadding(dp(16),dp(10),dp(16),dp(10));
@@ -1353,7 +1353,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams updP=lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
         updP.setMargins(0,dp(6),0,dp(10)); box.addView(upd,updP);
         updBtn.setOnClickListener(new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
-        settingRow(box,"Verificar atualização","Você está na 11.4 · toque para ver se está certinho ou desatualizado",
+        settingRow(box,"Verificar atualização","Você está na 11.5 · toque para ver se está certinho ou desatualizado",
             new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
         settingRow(box,tr("country_setting"),(pais.length()>0?pais+" · ":"")+idiomaAtual().toUpperCase(Locale.US),
             new View.OnClickListener(){public void onClick(View v){showCountry(true);}});
@@ -3318,7 +3318,7 @@ public class MainActivity extends Activity {
             java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                 "https://www.random.org/integers/?num=1&min=0&max=100&col=1&base=10&format=plain&rnd=new").openConnection();
             c.setConnectTimeout(2500); c.setReadTimeout(2500);
-            c.setRequestProperty("User-Agent","yoio/11.4 (Android)");
+            c.setRequestProperty("User-Agent","yoio/11.5 (Android)");
             java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
             String line=br.readLine(); br.close();
             if(line!=null){ int v=Integer.parseInt(line.trim()); if(v>=0&&v<=100) return v; }
@@ -3348,7 +3348,7 @@ public class MainActivity extends Activity {
     String zapStatsText(){
         String[] cmds={"blocos","sozinho","chance","dado","moeda","escolhe","numero","sorteio","ship","sorte","azar","nivel","qi","beleza","crush","senha","status"};
         StringBuilder sb=new StringBuilder();
-        sb.append("Versão 11.4 · Yoio 3.0 Hummingbird · motor YIO-2 (regras, sem IA)\n");
+        sb.append("Versão 11.5 · Yoio 3.0 Hummingbird · motor YIO-2 (regras, sem IA)\n");
         sb.append("Comandos usados: ").append(prefs.getInt("cmd:total",0)).append("\n");
         for(String c:cmds){ int n=prefs.getInt("cmd:"+c,0); if(n>0) sb.append("!").append(c).append(": ").append(n).append("\n"); }
         String hist=prefs.getString("cmd:hist","");
@@ -3395,7 +3395,7 @@ public class MainActivity extends Activity {
                     java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                         "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                     c.setConnectTimeout(2500); c.setReadTimeout(2500);
-                    c.setRequestProperty("User-Agent","yoio/11.4 (Android)");
+                    c.setRequestProperty("User-Agent","yoio/11.5 (Android)");
                     java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
                     String line=br.readLine(); br.close();
                     if(line!=null){ String d=line.replaceAll("[^0-9]",""); if(d.length()==8){ senha=d; via=true; } }
@@ -3523,7 +3523,7 @@ public class MainActivity extends Activity {
         if(n.equals("!comandos")||n.equals("!ajuda")){
             zapReply(text,"status",false,new java.util.function.Function<Integer,String>(){
                 public String apply(Integer pct){
-                    return "comandos de sorte 🐰\n!chance eu passar · qual a chance de chover hoje\n!dado · !dado 20 · !moeda\n!escolhe pizza ou sushi · !numero 1 100\n!sorteio ana, bia, caio · !ship ana + bia\n!sorte !azar !nivel !qi !beleza !crush\n!senha · !status · !zoar tema\n!sozinho liga/desliga — monólogo Markov pesquisando e gerando\n!blocos — tabu de blocos tipo Scratch · !blocos monta musica\n!leitura frase — entidade, negação, tempo, número e rota\n!radical palavra — stemming · !tfidf frase — frases parecidas\n!bayes frase — rota Naive Bayes · !hmm frase — classes HMM/Viterbi · !bm25 frase — mais relevantes";
+                    return "comandos de sorte 🐰\n!chance eu passar · qual a chance de chover hoje\n!dado · !dado 20 · !moeda\n!escolhe pizza ou sushi · !numero 1 100\n!sorteio ana, bia, caio · !ship ana + bia\n!sorte !azar !nivel !qi !beleza !crush\n!senha · !status · !zoar tema\n!sozinho liga/desliga — monólogo Markov pesquisando e gerando\n!blocos — tabu de blocos tipo Scratch · !blocos monta musica\n!leitura frase — entidade, negação, tempo, número e rota\n!radical palavra — stemming · !tfidf frase — frases parecidas\n!bayes frase — rota Naive Bayes · !hmm frase — classes HMM/Viterbi · !bm25 frase — mais relevantes\n!corrige palavra — corretor de digitação · !prefixo inicio — completar na Trie · !resumo texto — TextRank";
                 }});
             return true;
         }

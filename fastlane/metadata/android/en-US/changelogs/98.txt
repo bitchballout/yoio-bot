@@ -1,0 +1,1 @@
+11.5: 261,956-word dictionary in a Trie, typo correction (Levenshtein + Jaro-Winkler) before Wiktionary, stronger stemming and TextRank summary with keywords. Commands !corrige, !prefixo and !resumo. No AI.

@@ -108,6 +108,37 @@ curta, começo pela palavra dada e combinação de modelos com pesos.
 Frase montada passa por filtro de naturalidade: verbete cru de
 dicionário ("dormi flexão de dormir...") não vaza pra conversa.
 
+## Trie, corretor de digitação e TextRank (11.5)
+
+- **Trie / árvore de prefixos** (`motor/Trie.java`): as 261.956
+  palavras do dicionário pt-BR moram numa árvore em que prefixo é
+  compartilhado ("casa", "casamento" e "casarão" dividem c-a-s-a;
+  são 885.652 nós, bem menos que as letras somadas). Procurar
+  palavra ou completar prefixo custa o tamanho da palavra, não o
+  da lista. Vê com `!prefixo casa`.
+- **Corretor de digitação** (`motor/Corretor.java`): distância de
+  Damerau-Levenshtein (troca de letras vizinhas custa 1) buscada
+  com poda dentro da Trie — ramo que já passou do limite é
+  cortado, sem varrer o dicionário todo — e Jaro-Winkler pra
+  desempatar candidatas (começo igual pesa mais, porque no
+  celular erra-se mais o fim da palavra). O classificador corrige
+  antes de declarar palavra desconhecida: "vc jgoa muito" e
+  "kawaiiznho" viram conversa conhecida, sem Wikcionário à toa.
+  Empate de verdade não corrige: palavra nova continua nova.
+  Vê com `!corrige kawaiiznho`.
+- **Stemming reforçado** (`motor/Radical.java`, RSLP): superlativo
+  (lindíssimo/lindo), -ança/-ante/-ente (esperança/esperar,
+  importante/importância), futuro (cantarão/cantará/cantar),
+  plural -ões→-ão (botões/botão, corações/coração) e exceções
+  (lápis, ônibus) intactas. Passo nominal que cortou não deixa o
+  verbal cortar de novo.
+- **TextRank de verdade** (`motor/Resumo.java`): semelhança pela
+  fórmula original (palavras em comum / log dos tamanhos) sobre
+  radicais sem palavra de ligação, iteração até convergir, MMR
+  contra repetição — e TextRank de palavras (grafo de
+  co-ocorrência, janela de 4) extraindo as palavras-chave do
+  texto pesquisado. Vê com `!resumo <texto grande>`.
+
 ## Naive Bayes, HMM/Viterbi e BM25 (11.4)
 
 Mais tecnologia clássica de PLN por regra e contagem, sem IA:

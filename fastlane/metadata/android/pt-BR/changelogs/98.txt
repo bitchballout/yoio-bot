@@ -1,0 +1,1 @@
+11.5: dicionário de 261.956 palavras numa Trie, corretor de digitação (Levenshtein + Jaro-Winkler) antes do Wikcionário, stemming reforçado e resumo TextRank com palavras-chave. Comandos !corrige, !prefixo e !resumo. Sem IA.
