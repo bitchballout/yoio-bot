@@ -46,3 +46,6 @@ Sair da conta): *"sua senha atual, por favor não releve a ninguém"*.
 
 Estatísticas dos comandos de sorte também ficam em **Configurações →
 Comandos de sorte**.
+| `!blocos` | Mostra o tabu de blocos (tipo Scratch) da última frase: intenção, memória e cada palavra com sua classe encaixando |
+| `!blocos <frase>` | Analisa a frase no tabu de blocos |
+| `!blocos monta <tema>` | Gera frase nova encaixando blocos palavra/classe/intenção/memória |

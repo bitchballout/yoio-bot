@@ -1,0 +1,1 @@
+10.8: tabu de blocos na cabeça, tipo Scratch: cada palavra vira bloco com classe (sujeito, verbo, objeto, qualidade, ligação, tempo, lugar, negação, pergunta, entidade), com bloco de intenção e de memória. Bloco só encaixa em compatível: é assim que ele entende e monta frase nova. !blocos mostra o tabu, !blocos monta musica gera encaixando. Sem IA.

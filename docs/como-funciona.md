@@ -107,3 +107,21 @@ tentativas e rejeição por overlap (não copia frase do corpus), frase
 curta, começo pela palavra dada e combinação de modelos com pesos.
 Frase montada passa por filtro de naturalidade: verbete cru de
 dicionário ("dormi flexão de dormir...") não vaza pra conversa.
+
+## Tabu de blocos tipo Scratch (10.8)
+
+`motor/Blocos.java`: cada palavra é um bloco com classe (sujeito, verbo,
+objeto, qualidade, ligação, tempo, lugar, negação, pergunta, entidade ou
+desconhecida), classificada pelo dicionário privado, por léxicos, pela
+forma da palavra (sufixo) e pelo que ele já viu encaixar. O tabuleiro de
+uma frase junta bloco de **intenção** (conversa, pessoal, opinião,
+pergunta...), bloco de **rota** (pesquisar/conversar/palavra), blocos de
+**memória** (tema quente, entidade, gosto) e os blocos de palavra, com
+encaixe validado par a par: só classe compatível gruda (sujeito→verbo→
+objeto→tempo encaixa; sujeito→sujeito não). Gerar é encaixar: padrão de
+encaixe pela intenção, peças puxadas do tabu com peso de quem já andou
+junto do tema, concordância sujeito/verbo (eu durmo / ela dorme) e, na
+opinião, qualidade bom/ruim conforme a nota aprendida. O tabu aprende com
+conversa e pesquisa e persiste junto do contexto. No app: `!blocos`,
+`!blocos <frase>` e `!blocos monta <tema>`; metade das falas autônomas
+(!sozinho) já nasce encaixando blocos.

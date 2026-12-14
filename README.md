@@ -8,7 +8,7 @@
 
 Um chatbot brasileiro, de código aberto, feito com regras e sem IA, tentando ser comunicativo para o mundo todo.
 
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-10.7-brightgreen)](https://github.com/bitchballout/yoio-bot/releases)
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-10.8-brightgreen)](https://github.com/bitchballout/yoio-bot/releases)
 [![Modelo](https://img.shields.io/badge/modelo-Yoio%203.0%20Hummingbird-blue)](https://yoio.is-a.software/sobre)
 [![Motor](https://img.shields.io/badge/motor-YIO--2-purple)](https://github.com/bitchballout/yoio-motor)
 [![Brasileiro](https://img.shields.io/badge/origem-Brasil-green)](https://yoio.is-a.software)
@@ -23,6 +23,20 @@ Um chatbot brasileiro, de código aberto, feito com regras e sem IA, tentando se
 ---
 
 Homepage oficial: https://yoio.is-a.software/
+
+## Tabu de blocos tipo Scratch (10.8)
+
+Na cabeça dele tem um **tabuleiro de blocos**, tipo Scratch: cada palavra
+vira um bloco com **classe** (sujeito, verbo, objeto, qualidade, ligação,
+tempo, lugar, negação, pergunta, entidade), com bloco de **intenção**
+(o que a frase quer) e bloco de **memória** (tema quente, entidade, gosto)
+segurando o tabu. Bloco só encaixa em bloco compatível — sujeito encaixa
+em verbo, verbo em objeto, e assim por diante. É assim que ele **entende**
+a frase e **monta frase nova** encaixando peça em peça, aprendendo quais
+palavras andam juntas na conversa e na pesquisa (o tabu persiste entre
+aberturas). `!blocos` mostra o tabu da última frase, `!blocos eu dormi nada`
+analisa a frase, `!blocos monta musica` gera encaixando. Sem IA: regra,
+classe e contagem.
 
 ## Flexão comum conhecida (10.7)
 
@@ -77,7 +91,7 @@ Quem controla o yoio? **As regras decidem, o Markov monta o texto.** Sem IA.
 O **yoio** é um chatbot brasileiro, de código aberto, pessoal, gratuito e não comercial, construído inteiramente com regras. Não utiliza inteligência artificial nem modelos de linguagem: ele aprende com a conversa, monta as próprias frases com um motor de Markov, pesquisa por dentro e responde com o jeito dele.
 
 - **Modelo:** Yoio 3.0 Hummingbird (Beija-Flor)
-- **Versão atual:** 10.7
+- **Versão atual:** 10.8
 - **Motor:** YIO-2, segunda geração (repositório [yoio-motor](https://github.com/bitchballout/yoio-motor))
 - **Plataforma:** Android nativo em Java, sem WebView no app principal
 - **Conta:** login por nome de usuário, com link mágico opcional

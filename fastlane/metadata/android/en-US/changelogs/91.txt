@@ -1,0 +1,1 @@
+10.8: a Scratch-like block board in his head: every word becomes a block with a class (subject, verb, object, quality, link, time, place, negation, question, entity), plus intention and memory blocks. Blocks only snap to compatible blocks: that is how he understands and builds new sentences. !blocos shows the board, !blocos monta musica generates by snapping blocks. No AI.
