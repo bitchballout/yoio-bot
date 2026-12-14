@@ -285,7 +285,7 @@ public class MainActivity extends Activity {
     int drawerToken=0;
     boolean whatsNewShownThisSession=false;
     AlertDialog whatsNewDialog=null;
-    static final int WHATS_NEW_VERSION=86;
+    static final int WHATS_NEW_VERSION=87;
     String pais=""; String idioma="pt"; boolean paisFromSettings=false;
     final Runnable reminderRunnable=new Runnable(){public void run(){ checkReminders(); }};
     long answerSeqCounter=0; long answerDeliverSeq=1;
@@ -414,6 +414,7 @@ public class MainActivity extends Activity {
         TextView sub=tv("Versão "+version+" · modelo Yoio 3.0 Hummingbird (Beija-Flor) · motor YIO-2",13,muted(),false);
         sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(4),0,dp(12)); box.addView(sub);
         String[] items={
+            "10.4: Minha senha nas Configurações, logo acima de Sair da conta (e dentro da categoria Sair da conta) — toca e aparece o pop-up Sua senha atual, com a mesma senha salva neste aparelho (random.org, fallback local).",
             "10.3: comando chance e comandos de zap bot — !chance, !dado, !moeda, !escolhe, !numero, !sorteio, !ship, !sorte, !azar, !nivel, !qi, !beleza, !crush, !senha e !status, com porcentagem aleatória (random.org, fallback local), ship consistente no dia, histórico e estatísticas em Configurações. Manda !chance eu passar ou qual a chance de chover hoje.",
             "10.2: pop-up da senha atual — ao gerar a senha, aparece a janela: sua senha atual, por favor não revele a ninguém.",
             "10.1: página de país na primeira abertura (BR e EUA em botões circulares, Search pra qualquer outro país do mundo), vários idiomas na tela de entrada, ele fala e pesquisa na língua do país do usuário, e botão Gerar senha com números aleatórios do random.org — senha própria de 8 dígitos, gerada na hora. Troca de país/idioma fica nas Configurações.",
@@ -890,6 +891,46 @@ public class MainActivity extends Activity {
         }});
         ScrollView sc=new ScrollView(this); sc.addView(page); setContentView(sc);
     }
+
+    // 10.4: Minha senha (Configurações, perto de Sair da conta).
+    // Senha salva em prefs "senha:atual"; se já existir, mostra a mesma.
+    // Nunca loga a senha.
+    void mostrarSenhaAtual(String senha,boolean viaRandom){
+        dialogBuilder().setTitle("Sua senha atual")
+            .setMessage("sua senha atual, por favor não releve a ninguém\n\n"+senha
+                +(viaRandom?"\n(números do random.org 🎲)":""))
+            .setPositiveButton("Ok",null).show();
+    }
+    void mostrarMinhaSenha(){
+        String salva=prefs.getString("senha:atual","");
+        if(salva!=null&&salva.length()>0){ mostrarSenhaAtual(salva,false); return; }
+        toast("Gerando sua senha…");
+        new Thread(new Runnable(){public void run(){
+            String senha=null; boolean via=false;
+            try{
+                HttpURLConnection c=(HttpURLConnection)new URL(
+                    "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
+                c.setConnectTimeout(4000); c.setReadTimeout(5000);
+                c.setRequestProperty("User-Agent","yoio/10.4 (Android)");
+                if(c.getResponseCode()>=200&&c.getResponseCode()<300){
+                    String digitos=readAll(c).replaceAll("[^0-9]","");
+                    if(digitos.length()>=8){ senha=digitos.substring(0,8); via=true; }
+                }
+                c.disconnect();
+            }catch(Throwable ignored){}
+            if(senha==null){
+                java.security.SecureRandom sr=new java.security.SecureRandom();
+                StringBuilder sb=new StringBuilder();
+                for(int i=0;i<8;i++) sb.append(sr.nextInt(10));
+                senha=sb.toString();
+            }
+            prefs.edit().putString("senha:atual",senha).apply();
+            final String pronta=senha; final boolean viaFinal=via;
+            handler.post(new Runnable(){public void run(){
+                if(!isFinishing()) mostrarSenhaAtual(pronta,viaFinal);
+            }});
+        }}).start();
+    }
     // Senha própria de 8 dígitos via random.org; offline = SecureRandom.
     // Nunca loga a senha.
     void gerarSenhaRandomOrg(final EditText pass,final TextView genBtn){
@@ -900,7 +941,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/10.3 (Android)");
+                c.setRequestProperty("User-Agent","yoio/10.4 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String resp=readAll(c);
                     String digitos=resp.replaceAll("[^0-9]","");
@@ -919,6 +960,7 @@ public class MainActivity extends Activity {
             handler.post(new Runnable(){public void run(){
                 genBtn.setText(tr("generate")); genBtn.setEnabled(true);
                 pass.setText(pronta);
+                prefs.edit().putString("senha:atual",pronta).apply();
                 String msg=String.format(tr("gen_msg"),pronta);
                 if(foiLocal) msg=msg+"\n\n"+tr("gen_local");
                 dialogBuilder().setTitle(tr("gen_title")).setMessage(msg)
@@ -1251,10 +1293,10 @@ public class MainActivity extends Activity {
             catch(Throwable ignored){}
             final String r=remota==null?null:remota.trim();
             handler.post(new Runnable(){public void run(){
-                if(r==null) infoDialog("Atualização","Não consegui verificar agora (sem internet?). Você está na 10.3.");
-                else if(r.equals("10.3")||r.compareTo("10.3")<0) infoDialog("Atualização","Tá certinho ✅ você está na versão mais nova: 10.3");
+                if(r==null) infoDialog("Atualização","Não consegui verificar agora (sem internet?). Você está na 10.4.");
+                else if(r.equals("10.4")||r.compareTo("10.4")<0) infoDialog("Atualização","Tá certinho ✅ você está na versão mais nova: 10.4");
                 else dialogBuilder().setTitle("Atualização")
-                    .setMessage("Você está desatualizado: sua versão é 10.3, a mais nova é "+r+".")
+                    .setMessage("Você está desatualizado: sua versão é 10.4, a mais nova é "+r+".")
                     .setPositiveButton("Atualizar agora",new android.content.DialogInterface.OnClickListener(){
                         public void onClick(android.content.DialogInterface d,int w){
                             try{ startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
@@ -1273,7 +1315,7 @@ public class MainActivity extends Activity {
         LinearLayout upd=new LinearLayout(this); upd.setOrientation(LinearLayout.VERTICAL);
         upd.setBackground(round(0xff2e7d32,28)); upd.setPadding(dp(18),dp(16),dp(18),dp(16));
         upd.addView(tv("Atualização do yoio",18,0xffffffff,true));
-        TextView updSub=tv("Você está na 10.3 · atualiza aqui dentro mesmo",14,0xffffffff,false);
+        TextView updSub=tv("Você está na 10.4 · atualiza aqui dentro mesmo",14,0xffffffff,false);
         updSub.setPadding(0,dp(4),0,dp(10)); upd.addView(updSub);
         TextView updBtn=tv("Verificar e atualizar",15,0xffffffff,true);
         updBtn.setBackground(round(0x33000000,20)); updBtn.setPadding(dp(16),dp(10),dp(16),dp(10));
@@ -1282,7 +1324,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams updP=lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
         updP.setMargins(0,dp(6),0,dp(10)); box.addView(upd,updP);
         updBtn.setOnClickListener(new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
-        settingRow(box,"Verificar atualização","Você está na 10.3 · toque para ver se está certinho ou desatualizado",
+        settingRow(box,"Verificar atualização","Você está na 10.4 · toque para ver se está certinho ou desatualizado",
             new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
         settingRow(box,tr("country_setting"),(pais.length()>0?pais+" · ":"")+idiomaAtual().toUpperCase(Locale.US),
             new View.OnClickListener(){public void onClick(View v){showCountry(true);}});
@@ -1294,6 +1336,8 @@ public class MainActivity extends Activity {
             new View.OnClickListener(){public void onClick(View v){showWhatsNew(true);}});
         settingRow(box,"Sobre","Sobre o yoio",
             new View.OnClickListener(){public void onClick(View v){showAbout();}});
+        settingRow(box,"Minha senha","Senha atual · toque pra ver (não releve a ninguém)",
+            new View.OnClickListener(){public void onClick(View v){mostrarMinhaSenha();}});
         settingRow(box,"Sair da conta",ACCOUNT_FUNCTIONS+" funções de conta, sessão e dados locais · "+email,
             new View.OnClickListener(){public void onClick(View v){showAccount();}});
     }
@@ -1485,6 +1529,9 @@ public class MainActivity extends Activity {
             confirmAction("Sair da conta?","Você volta para a tela de login. Conversas e dados locais continuam neste aparelho.",
                 new Runnable(){public void run(){ email=""; prefs.edit().remove("email").apply(); showLogin(); }});
         }});
+        // Minha senha (logo abaixo de Sair da conta)
+        settingRow(box,"Minha senha","Senha atual · toque pra ver (não releve a ninguém)",
+            new View.OnClickListener(){public void onClick(View v){mostrarMinhaSenha();}});
         // 5 Apagar conversas
         settingRow(box,"5. Apagar conversas",chats.size()+" conversa(s) salva(s)",new View.OnClickListener(){public void onClick(View v){
             confirmAction("Apagar conversas?","Todas as conversas salvas serão apagadas deste aparelho.",
@@ -1524,7 +1571,7 @@ public class MainActivity extends Activity {
         settingRow(box,"12. Exportar dados locais","Compartilha um JSON com os dados locais",new View.OnClickListener(){public void onClick(View v){
             try{
                 JSONObject obj=new JSONObject();
-                for(Map.Entry<String,?> en:prefs.getAll().entrySet()) obj.put(en.getKey(),en.getValue());
+                for(Map.Entry<String,?> en:prefs.getAll().entrySet()){ if("senha:atual".equals(en.getKey())) continue; obj.put(en.getKey(),en.getValue()); }
                 Intent send=new Intent(Intent.ACTION_SEND); send.setType("text/plain");
                 send.putExtra(Intent.EXTRA_SUBJECT,"Dados locais do yoio");
                 send.putExtra(Intent.EXTRA_TEXT,obj.toString());
@@ -3237,7 +3284,7 @@ public class MainActivity extends Activity {
             java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                 "https://www.random.org/integers/?num=1&min=0&max=100&col=1&base=10&format=plain&rnd=new").openConnection();
             c.setConnectTimeout(2500); c.setReadTimeout(2500);
-            c.setRequestProperty("User-Agent","yoio/10.3 (Android)");
+            c.setRequestProperty("User-Agent","yoio/10.4 (Android)");
             java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
             String line=br.readLine(); br.close();
             if(line!=null){ int v=Integer.parseInt(line.trim()); if(v>=0&&v<=100) return v; }
@@ -3267,7 +3314,7 @@ public class MainActivity extends Activity {
     String zapStatsText(){
         String[] cmds={"chance","dado","moeda","escolhe","numero","sorteio","ship","sorte","azar","nivel","qi","beleza","crush","senha","status"};
         StringBuilder sb=new StringBuilder();
-        sb.append("Versão 10.3 · Yoio 3.0 Hummingbird · motor YIO-2 (regras, sem IA)\n");
+        sb.append("Versão 10.4 · Yoio 3.0 Hummingbird · motor YIO-2 (regras, sem IA)\n");
         sb.append("Comandos usados: ").append(prefs.getInt("cmd:total",0)).append("\n");
         for(String c:cmds){ int n=prefs.getInt("cmd:"+c,0); if(n>0) sb.append("!").append(c).append(": ").append(n).append("\n"); }
         String hist=prefs.getString("cmd:hist","");
@@ -3307,18 +3354,22 @@ public class MainActivity extends Activity {
         if(n.equals("!senha")||n.startsWith("!senha ")||n.equals("gera senha")||n.equals("gerar senha")){
             zapCount("senha",text); final Chat target=current;
             answerExecutor.execute(new Runnable(){public void run(){
-                String senha=null; boolean via=false;
+                String senha=prefs.getString("senha:atual",""); boolean via=false;
+                if(senha!=null&&senha.length()==0) senha=null;
                 try{
+                    if(senha==null){
                     java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                         "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                     c.setConnectTimeout(2500); c.setReadTimeout(2500);
-                    c.setRequestProperty("User-Agent","yoio/10.3 (Android)");
+                    c.setRequestProperty("User-Agent","yoio/10.4 (Android)");
                     java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
                     String line=br.readLine(); br.close();
                     if(line!=null){ String d=line.replaceAll("[^0-9]",""); if(d.length()==8){ senha=d; via=true; } }
+                    }
                 }catch(Throwable ignored){}
                 if(senha==null){ java.security.SecureRandom sr=new java.security.SecureRandom();
                     StringBuilder sb=new StringBuilder(); for(int i=0;i<8;i++) sb.append(sr.nextInt(10)); senha=sb.toString(); }
+                prefs.edit().putString("senha:atual",senha).apply();
                 final String sFinal=senha; final boolean viaFinal=via;
                 handler.post(new Runnable(){public void run(){
                     if(target==null||isFinishing()) return;
@@ -16873,7 +16924,7 @@ public class MainActivity extends Activity {
         if(t.contains("triste")||t.contains("mal hoje"))
             return "Sinto muito que esteja assim. Sou apenas um bot e não substituo uma pessoa de confiança; conversar com alguém próximo pode ajudar.";
         if(t.equals("ajuda")||t.contains("o que voce sabe")||t.contains("o que vc sabe"))
-            return "Fala do seu jeito que eu me viro, imitando IA sem ser IA: monto e reescrevo textos, resumo texto seu, dou ideias e histórias, calculo e raciocino por regras, traduzo, lembro do contexto, pesquiso e entro nos sites por trás, organizo listas/tarefas/notas/lembretes, analiso sentimento e intenção e entendo gíria. Gírias: manda “gíria se pá”, “explica a gíria tmj”, “o que significa farmar aura” ou “o que é divo na gíria” que eu explico com exemplo; se não souber, busco no Dicionário Informal, no Wikcionário e na web e guardo pra depois. Comandos de pesquisa: pesquisa/procure/busca X, dá uma pesquisada em X, pesquisa profunda sobre X, solução para X, como resolver X, o que fazer quando X, explica melhor X, compara X com Y, diferença entre X e Y, notícias sobre X, o que aconteceu com X, top músicas, clima detalhado em X, restaurantes perto de X, dicionário aberto casa, estudos científicos sobre X (OpenAlex), artigos médicos sobre X (PubMed), arxiv X, artigos biomédicos sobre X (Europe PMC), prêmio Nobel de Marie Curie, quem ganhou o prêmio Nobel de literatura em 2023, site antigo orkut.com e como era o google.com em 2005 (Wayback Machine), preview de exemplo.com (Microlink), duckduckgo SOPHIE, mapa do MASP e restaurantes perto da Avenida Paulista (OpenStreetMap), !zoar Roblox (Desciclopédia, paródia, só nesse comando), mostra foto de X, vídeo de X, tutorial de X, preço de X, verifica X e é verdade que X. Se falar de dor, pesquiso solução + o que você falou. Meu dicionário privado também responde: sentidos de banco, qual o sentido de manga em: comi uma manga madura, palavra do dia, categorias, palavras parecidas com casa, família de música, exemplo com saudade, textos do cérebro e ensina palavra xablau = legal demais. Imagem, áudio e vídeo eu não gero. Pode mandar textão também, eu leio por partes. Comandos de sorte estilo zap bot: !chance eu passar (ou qual a chance de chover hoje), !dado, !dado 20, !moeda, !escolhe pizza ou sushi, !numero 1 100, !sorteio ana, bia, caio, !ship ana + bia, !sorte, !azar, !nivel, !qi, !beleza, !crush, !senha (senha aleatória nova) e !status. Modelo público Yoio 3.0 Hummingbird, motor interno YIO-2 (segunda geração do cérebro de regras, sem IA/LLM). Modo Simsimi local já vem ligado: ensina simsimi oi = fala aí, pares simsimi e desliga simsimi.";
+            return "Fala do seu jeito que eu me viro, imitando IA sem ser IA: monto e reescrevo textos, resumo texto seu, dou ideias e histórias, calculo e raciocino por regras, traduzo, lembro do contexto, pesquiso e entro nos sites por trás, organizo listas/tarefas/notas/lembretes, analiso sentimento e intenção e entendo gíria. Gírias: manda “gíria se pá”, “explica a gíria tmj”, “o que significa farmar aura” ou “o que é divo na gíria” que eu explico com exemplo; se não souber, busco no Dicionário Informal, no Wikcionário e na web e guardo pra depois. Comandos de pesquisa: pesquisa/procure/busca X, dá uma pesquisada em X, pesquisa profunda sobre X, solução para X, como resolver X, o que fazer quando X, explica melhor X, compara X com Y, diferença entre X e Y, notícias sobre X, o que aconteceu com X, top músicas, clima detalhado em X, restaurantes perto de X, dicionário aberto casa, estudos científicos sobre X (OpenAlex), artigos médicos sobre X (PubMed), arxiv X, artigos biomédicos sobre X (Europe PMC), prêmio Nobel de Marie Curie, quem ganhou o prêmio Nobel de literatura em 2023, site antigo orkut.com e como era o google.com em 2005 (Wayback Machine), preview de exemplo.com (Microlink), duckduckgo SOPHIE, mapa do MASP e restaurantes perto da Avenida Paulista (OpenStreetMap), !zoar Roblox (Desciclopédia, paródia, só nesse comando), mostra foto de X, vídeo de X, tutorial de X, preço de X, verifica X e é verdade que X. Se falar de dor, pesquiso solução + o que você falou. Meu dicionário privado também responde: sentidos de banco, qual o sentido de manga em: comi uma manga madura, palavra do dia, categorias, palavras parecidas com casa, família de música, exemplo com saudade, textos do cérebro e ensina palavra xablau = legal demais. Imagem, áudio e vídeo eu não gero. Pode mandar textão também, eu leio por partes. Comandos de sorte estilo zap bot: !chance eu passar (ou qual a chance de chover hoje), !dado, !dado 20, !moeda, !escolhe pizza ou sushi, !numero 1 100, !sorteio ana, bia, caio, !ship ana + bia, !sorte, !azar, !nivel, !qi, !beleza, !crush, !senha (sua senha atual salva) e !status. Modelo público Yoio 3.0 Hummingbird, motor interno YIO-2 (segunda geração do cérebro de regras, sem IA/LLM). Modo Simsimi local já vem ligado: ensina simsimi oi = fala aí, pares simsimi e desliga simsimi.";
         if(t.contains("obrigad")) return "De nada. Estou à disposição.";
         if(t.contains("tchau")) return "Até logo. Cuide-se.";
         if(simsimiModeOn()){

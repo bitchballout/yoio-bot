@@ -1,0 +1,1 @@
+10.4: Minha senha nas Configurações, logo acima de Sair da conta e dentro da categoria Sair da conta. Toque para ver o pop-up Sua senha atual, com a mesma senha salva neste aparelho (random.org, fallback local).

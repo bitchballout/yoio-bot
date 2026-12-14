@@ -8,7 +8,7 @@
 
 Um chatbot brasileiro, de código aberto, feito com regras e sem IA, tentando ser comunicativo para o mundo todo.
 
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-10.3-brightgreen)](https://github.com/bitchballout/yoio-bot/releases)
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-10.4-brightgreen)](https://github.com/bitchballout/yoio-bot/releases)
 [![Modelo](https://img.shields.io/badge/modelo-Yoio%203.0%20Hummingbird-blue)](https://yoio.is-a.software/sobre)
 [![Motor](https://img.shields.io/badge/motor-YIO--2-purple)](https://github.com/bitchballout/yoio-motor)
 [![Brasileiro](https://img.shields.io/badge/origem-Brasil-green)](https://yoio.is-a.software)
@@ -22,6 +22,10 @@ Um chatbot brasileiro, de código aberto, feito com regras e sem IA, tentando se
 
 ---
 
+## Minha senha (10.4)
+
+Em **Configurações**, logo acima de **Sair da conta** (e também dentro da categoria Sair da conta), fica **Minha senha**: toque para ver o pop-up **Sua senha atual** — a mesma senha salva neste aparelho, gerada com números do random.org (fallback local). Não releve a ninguém.
+
 ## Comandos de sorte (10.3)
 
 `!chance eu passar` (ou `qual a chance de chover hoje`), `!dado`, `!dado 20`, `!moeda`, `!escolhe pizza ou sushi`, `!numero 1 100`, `!sorteio ana, bia, caio`, `!ship ana + bia`, `!sorte`, `!azar`, `!nivel`, `!qi`, `!beleza`, `!crush`, `!senha` e `!status` — porcentagem aleatória via random.org com fallback local, ship consistente no dia, histórico e estatísticas em Configurações. Sem IA.
@@ -31,7 +35,7 @@ Um chatbot brasileiro, de código aberto, feito com regras e sem IA, tentando se
 O **yoio** é um chatbot brasileiro, de código aberto, pessoal, gratuito e não comercial, construído inteiramente com regras. Não utiliza inteligência artificial nem modelos de linguagem: ele aprende com a conversa, monta as próprias frases com um motor de Markov, pesquisa por dentro e responde com o jeito dele.
 
 - **Modelo:** Yoio 3.0 Hummingbird (Beija-Flor)
-- **Versão atual:** 10.3
+- **Versão atual:** 10.4
 - **Motor:** YIO-2, segunda geração (repositório [yoio-motor](https://github.com/bitchballout/yoio-motor))
 - **Plataforma:** Android nativo em Java, sem WebView no app principal
 - **Conta:** login por nome de usuário, com link mágico opcional
