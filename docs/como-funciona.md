@@ -108,6 +108,20 @@ curta, começo pela palavra dada e combinação de modelos com pesos.
 Frase montada passa por filtro de naturalidade: verbete cru de
 dicionário ("dormi flexão de dormir...") não vaza pra conversa.
 
+## Dicionário gigante (11.0)
+
+261.956 palavras do português no app, da lista
+[pythonprobr/palavras](https://github.com/pythonprobr/palavras)
+(derivada do dicionário LibreOffice pt_BR), filtrada (forma canônica,
+só letras, 4–18 letras, sem repetidas) e comprimida com front-coding
++ gzip em `assets/palavras-ptbr.txt.gz`. O classificador consulta a
+lista antes de declarar uma palavra desconhecida: palavra comum é
+conversa, só palavra nova de verdade vai ao Wikcionário aprender o
+sentido. A lista só prova existência — classe/sentido vêm do
+dicionário privado, da conversa e da pesquisa. Licença da lista:
+**MPL-2.0** (arquivo separado, `assets/palavras-NOTICE.txt` +
+`assets/palavras-LICENSE-MPL-2.0.txt`); o resto do yoio é MIT.
+
 ## Correção kawaiizinho (10.9)
 
 Diminutivo de qualidade (`kawaiizinho`, `fofinho`, `bonitinha`) é bloco de qualidade e encaixa depois do verbo, sem cair em palavra desconhecida.

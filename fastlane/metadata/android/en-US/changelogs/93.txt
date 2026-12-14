@@ -1,0 +1,1 @@
+11.0: giant dictionary: 261,956 Portuguese words in the app (pythonprobr/palavras list, MPL-2.0, filtered and compressed). Common words no longer go to Wiktionary as unknown. No AI.

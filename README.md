@@ -8,7 +8,7 @@
 
 Um chatbot brasileiro, de código aberto, feito com regras e sem IA, tentando ser comunicativo para o mundo todo.
 
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-10.9-brightgreen)](https://github.com/bitchballout/yoio-bot/releases)
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-11.0-brightgreen)](https://github.com/bitchballout/yoio-bot/releases)
 [![Modelo](https://img.shields.io/badge/modelo-Yoio%203.0%20Hummingbird-blue)](https://yoio.is-a.software/sobre)
 [![Motor](https://img.shields.io/badge/motor-YIO--2-purple)](https://github.com/bitchballout/yoio-motor)
 [![Brasileiro](https://img.shields.io/badge/origem-Brasil-green)](https://yoio.is-a.software)
@@ -23,6 +23,24 @@ Um chatbot brasileiro, de código aberto, feito com regras e sem IA, tentando se
 ---
 
 Homepage oficial: https://yoio.is-a.software/
+
+## Dicionário gigante (11.0)
+
+Agora o yoio conhece **261.956 palavras do português** dentro do app:
+a lista [pythonprobr/palavras](https://github.com/pythonprobr/palavras)
+(derivada do dicionário do corretor ortográfico do LibreOffice),
+filtrada pra forma canônica (minúscula, sem acento, só letras, 4–18
+letras, sem repetidas) e comprimida com front-coding + gzip no asset
+separado `assets/palavras-ptbr.txt.gz` (~572 KB; gerador em
+`tools/gerar-palavras.py`). O classificador de frases usa a lista pra
+não mandar palavra comum pro Wikcionário como se fosse desconhecida —
+só palavra de verdade nova vai aprender sentido. A lista prova que a
+palavra existe; classe e sentido continuam vindo do dicionário
+privado, da conversa e da pesquisa.
+
+**Licença:** a lista continua **MPL-2.0** (copyleft por arquivo), com
+atribuição em `assets/palavras-NOTICE.txt` e o texto completo em
+`assets/palavras-LICENSE-MPL-2.0.txt`. O restante do yoio segue MIT.
 
 ## Correção kawaiizinho (10.9)
 
@@ -95,7 +113,7 @@ Quem controla o yoio? **As regras decidem, o Markov monta o texto.** Sem IA.
 O **yoio** é um chatbot brasileiro, de código aberto, pessoal, gratuito e não comercial, construído inteiramente com regras. Não utiliza inteligência artificial nem modelos de linguagem: ele aprende com a conversa, monta as próprias frases com um motor de Markov, pesquisa por dentro e responde com o jeito dele.
 
 - **Modelo:** Yoio 3.0 Hummingbird (Beija-Flor)
-- **Versão atual:** 10.9
+- **Versão atual:** 11.0
 - **Motor:** YIO-2, segunda geração (repositório [yoio-motor](https://github.com/bitchballout/yoio-motor))
 - **Plataforma:** Android nativo em Java, sem WebView no app principal
 - **Conta:** login por nome de usuário, com link mágico opcional

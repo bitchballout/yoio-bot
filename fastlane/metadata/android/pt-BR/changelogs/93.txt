@@ -1,0 +1,1 @@
+11.0: dicionário gigante: 261.956 palavras do português no app (lista pythonprobr/palavras, MPL-2.0, filtrada e comprimida). Palavra comum não vai mais pro Wikcionário como desconhecida. Sem IA.
