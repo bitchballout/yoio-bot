@@ -1,0 +1,398 @@
+package com.pedroca.yoio.motor;
+import java.util.*;
+/** Teste rápido do motor, sem Android: java ...TesteMotor */
+public final class TesteMotor{
+ public static void main(String[]args){
+  Motor m=new Motor();
+  m.dicionario.ensinar("lore","história e contexto de um universo","internet","a lore desse álbum é enorme");
+  m.aprenderGosto("hyperpop");
+  m.aprenderFrase("musica pop eletronica combina com noite e neon");
+  System.out.println(m.responderLocal("67"));
+  System.out.println(m.responderLocal("que"));
+  System.out.println(m.responderLocal("tô triste"));
+  System.out.println(m.responderLocal("significado de lore"));
+  System.out.println(m.responderLocal("hyperpop ou rock"));
+  System.out.println(Intencao.classificar("quem é a SOPHIE"));
+  System.out.println(Corretor.corrigir("ghostng",Arrays.asList("ghosting","lore","vibe")));
+  System.out.println(Resumo.resumir("O yoio aprende palavras novas todos os dias. Ele guarda frases da conversa. O motor monta respostas com regra e memória. Pesquisa entra quando precisa de fato novo.",2));
+  // QnA: só responde par ensinado, por TF-IDF/cosseno; sem par, null = pesquisar.
+  Motor q=new Motor();
+  q.aprenderPar("quem foi SOPHIE","produtora de pop eletronico");
+  q.aprenderPar("quem foi Sophie Charlotte","atriz brasileira");
+  checar("produtora de pop eletronico".equals(q.responderLocal("quem foi SOPHIE?")),"SOPHIE nao vira Sophie Charlotte");
+  checar("atriz brasileira".equals(q.responderLocal("quem foi Sophie Charlotte")),"nome completo casa com o par certo");
+  checar(q.qna.responder("quem foi Olivia Rodrigo")==null,"sem par ensinado, QnA nao chuta: pesquisa");
+  checar(q.qna.responder("qual o clima amanha")==null,"tema diferente nao casa");
+  q.aprenderPar("quem foi SOPHIE","resposta atualizada");
+  checar(q.qna.tamanho()==2&&"resposta atualizada".equals(q.qna.responder("quem foi SOPHIE")),"pergunta repetida atualiza, nao duplica");
+  System.out.println("QnA nota SOPHIE="+q.qna.melhorNota("quem foi SOPHIE?"));
+  // YIO-2 contexto longo: follow-up expande com o assunto quente
+  Motor c=new Motor();
+  c.aprenderFrase("quem foi SOPHIE produtora de hyperpop");
+  checar(c.contextoLongo.assunto().length()>0,"contexto longo guarda assunto");
+  checar(c.consultaPesquisa("continua")!=null&&c.consultaPesquisa("continua").contains(c.contextoLongo.assunto()),"follow-up continua o assunto");
+  checar(c.consultaPesquisa("eu estou pensando em criar uma lore")==null,"frase pessoal nao pesquisa (lore)");
+  checar(Intencao.classificar("eu estou pensando em criar uma lore")==Intencao.Tipo.PESSOAL,"intencao pessoal");
+  // YIO-2 memoria de fato extraido da conversa
+  Motor f=new Motor();
+  f.aprenderFrase("meu nome e Pedro");
+  f.aprenderFrase("gosto de hyperpop");
+  f.aprenderFrase("moro em Sao Paulo");
+  checar(f.responderLocal("qual meu nome")!=null&&f.responderLocal("qual meu nome").contains("pedro"),"lembra o nome");
+  checar(f.responderLocal("o que eu gosto")!=null&&f.responderLocal("o que eu gosto").contains("hyperpop"),"lembra o gosto");
+  checar(f.responderLocal("onde moro")!=null,"lembra a cidade");
+  // YIO-2 decisao por confianca
+  checar(f.decidir("qual meu nome").fonte==Decisao.Fonte.MEMORIA,"decisao escolhe memoria");
+  checar(new Motor().decidir("quem foi alguem desconhecido").fonte==Decisao.Fonte.PESQUISA,"sem fonte confiante, pesquisa");
+  checar(Decisao.decidir(0,0,0.9,0.88).fonte==Decisao.Fonte.PESQUISA,"empate apertado pesquisa, nao chuta");
+  checar(Decisao.decidir(1,0.95,0,0).fonte==Decisao.Fonte.CORRECAO,"correcao ensinada vence");
+  // YIO-2 QnA feedback + persistencia + bigramas
+  Motor q2=new Motor();
+  q2.aprenderPar("quem foi Sophie Charlotte","atriz");
+  q2.aprenderPar("quem foi SOPHIE","produtora");
+  checar("atriz".equals(q2.qna.responder("quem foi Sophie Charlotte")),"bigrama casa nome completo");
+  double antes=q2.qna.pesoDe(0);
+  q2.qna.feedback(false);
+  checar(q2.qna.pesoDe(0)<antes,"feedback negativo derruba peso");
+  Qna restaurado=new Qna();restaurado.desserializar(q2.qna.serializar());
+  checar(restaurado.tamanho()==2,"QnA persiste e restaura pares");
+  // YIO-2 BM25: trecho curto e direto ganha de texto longo repetido
+  Bm25 bm=new Bm25();
+  bm.adicionar("SOPHIE produtora hyperpop");
+  bm.adicionar("musica musica musica musica musica musica pop pop pop festa festa noite noite");
+  checar(bm.ranquear("SOPHIE hyperpop").get(0)==0,"BM25 ranqueia trecho direto primeiro");
+  checar(bm.nota("assunto inexistente",0)==0,"BM25 sem termo = 0");
+  // YIO-2 expansao de consulta + PRF sem derivar
+  checar(Expansao.expandir("musica da cantora").contains("album"),"expansao adiciona sinonimo");
+  String prf=Expansao.pseudoFeedback("quem foi SOPHIE",
+   Arrays.asList("SOPHIE produtora hyperpop hyperpop","SOPHIE hyperpop noite"));
+  checar(prf.contains("hyperpop"),"PRF colhe termo que co-ocorre");
+  // YIO-2 resumo TextRank+MMR focado, sem repetir frase
+  String texto="O yoio aprende palavras novas todos os dias com a conversa. "
+   +"Ele guarda frases e fatos da pessoa na memoria longa do aparelho. "
+   +"O motor monta respostas com regra memoria e pesquisa quando precisa. "
+   +"O motor monta respostas com regra memoria e pesquisa quando precisa de fato. "
+   +"A SOPHIE produziu hyperpop e mudou o pop eletronico dos anos 2010.";
+  String res=Resumo.resumir(texto,2,"SOPHIE hyperpop");
+  checar(res.contains("SOPHIE"),"resumo focado traz a frase da consulta");
+  checar(res.split("motor monta").length<=2,"MMR nao repete frase quase igual");
+  // YIO-2 avaliacao com numeros
+  Avaliacao.Resultado av=Avaliacao.avaliarQna(q.qna,new String[][]{
+   {"quem foi SOPHIE?","resposta atualizada"},
+   {"quem foi Olivia Rodrigo",null},
+   {"qual o clima amanha",null}});
+  checar(av.acertos==1&&av.recusasCertas==2&&av.chutes==0,"avaliacao mede acerto e recusa certa: "+av.resumo());
+  System.out.println(av.resumo());
+  // YIO-2 radical leve + corretor Damerau
+  checar(Radical.radical("cantoras").equals(Radical.radical("cantora")),"radical junta plural");
+  checar(Radical.radical("musicas").equals(Radical.radical("musica")),"radical junta musica/musicas");
+  checar(Radical.radical("lore").equals("lore"),"radical nao come palavra curta");
+  checar(Corretor.distancia("recieve","receive")==1,"Damerau: troca vizinha custa 1");
+  checar("ghosting".equals(Corretor.corrigir("ghostng",Arrays.asList("ghosting","lore"))),"corretor arruma typo");
+  checar("sol".equals(Corretor.corrigir("sol",Arrays.asList("sal","sul"))),"palavra curta nao corrige");
+  Motor qr=new Motor();qr.aprenderPar("quem e a cantora de hyperpop","SOPHIE");
+  checar("SOPHIE".equals(qr.qna.responder("quem e a cantora de hyperpop")),"QnA com radical responde");
+  // YIO-2 negacao com escopo + entidade + fato que muda
+  checar(Negacao.negada("nao estou triste","triste"),"negacao inverte triste");
+  checar(!Negacao.negada("estou triste mas nao cansado","triste"),"escopo nao vaza pra tras");
+  checar(Sentimento.ler("nao estou triste")==Sentimento.Tom.NEUTRO,"nao triste = neutro");
+  checar(Sentimento.ler("estou triste")==Sentimento.Tom.TRISTE,"triste continua triste");
+  checar("SOPHIE".equals(Entidade.principal("quem foi SOPHIE?")),"entidade SOPHIE exata");
+  checar("Sophie Charlotte".equals(Entidade.principal("quem foi Sophie Charlotte")),"entidade nome completo");
+  Motor fm=new Motor();fm.aprenderFrase("gosto de rock");fm.aprenderFrase("nao gosto de rock");
+  checar(fm.responderLocal("o que eu nao gosto")!=null,"fato nao gosta responde");
+  checar(fm.memoriaLonga.gostos().isEmpty(),"nao gosto remove dos gostos");
+  checar(new Motor().consultaExpandida("musica da cantora").contains("album"),"consulta expandida do motor");
+  // YIO-2 estado de dialogo: pronome resolve pra entidade guardada
+  Motor ed=new Motor();
+  ed.aprenderFrase("quem foi SOPHIE");
+  checar("SOPHIE".equals(ed.estado.entidade()),"slot guarda entidade");
+  checar(ed.consultaPesquisa("quando ela morreu").contains("SOPHIE"),"ela vira SOPHIE na pesquisa");
+  ed.aprenderFrase("nao a outra");
+  checar(ed.estado.entidade()==null,"correcao limpa o slot");
+  checar("quando ela morreu".equals(new Motor().estado.resolverPronome("quando ela morreu")),"sem entidade nao inventa referente");
+  // YIO-2 padrao AIML: wildcard, reducao, especifico ganha
+  Padrao pad=new Padrao();
+  pad.reduzir("me chamo *","meu nome e {1}");
+  pad.ensinar("meu nome e *","guardado: {1}");
+  pad.ensinar("*","generico");
+  checar("guardado: pedro".equals(pad.responder("me chamo Pedro")),"reducao srai cai na regra canonica");
+  checar("generico".equals(pad.responder("qualquer coisa solta")),"padrao generico e ultimo recurso");
+  Markov mk=new Markov();
+  mk.aprender("pop eletronico combina com neon");
+  mk.aprender("pop eletronico combina com noite");
+  mk.aprender("pop eletronico combina com neon");
+  checar("neon".equals(mk.provavel("combina","com")),"Markov provavel por contagem");
+  checar(mk.provavel("palavra","inexistente")==null,"Markov sem contexto = null, nao inventa");
+  // YIO-2 avaliacao maior: 10 pares, parafrase e desconhecido
+  Motor av2=new Motor();
+  String[][] pares={
+   {"quem foi SOPHIE","produtora"},{"quem foi Olivia Rodrigo","cantora sour"},
+   {"o que e hyperpop","genero pop eletronico"},{"significado de lore","historia de fundo"},
+   {"quem e FKA twigs","cantora magdalene"},{"o que e pc music","selo hyperpop"},
+   {"quem foi Kim Petras","cantora pop"},{"o que e bubblegum bass","som doce sintetizado"},
+   {"quem e PinkPantheress","cantora fancy that"},{"o que e vaporwave","estetica retro digital"}};
+  for(String[] par:pares)av2.aprenderPar(par[0],par[1]);
+  Avaliacao.Resultado r2=Avaliacao.avaliarQna(av2.qna,new String[][]{
+   {"quem foi SOPHIE?","produtora"},{"quem e Olivia Rodrigo","cantora sour"},
+   {"o que e hyperpop mesmo","genero pop eletronico"},
+   {"quem foi Sophie Charlotte",null},{"quem foi Madonna",null},
+   {"qual o clima de amanha",null},{"quanto custa um celular",null}});
+  System.out.println("avaliacao maior: "+r2.resumo());
+  checar(r2.chutes==0,"avaliacao maior sem chute: "+r2.resumo());
+  checar(r2.acertos>=2,"avaliacao maior acerta parafrase: "+r2.resumo());
+  // YIO-2 dedupe + fontes
+  List<String> trechos=Arrays.asList(
+   "SOPHIE foi produtora de hyperpop e pop eletronico experimental.",
+   "SOPHIE foi produtora de hyperpop e pop eletronico experimental hoje.",
+   "Olivia Rodrigo lancou SOUR com drivers license e traitor.");
+  checar(Dedupe.limpar(trechos).size()==2,"dedupe tira copia quase igual");
+  checar(Fontes.escolher("quem foi SOPHIE",trechos,2).get(0).contains("SOPHIE"),"fontes ranqueia trecho da consulta");
+  checar(Fontes.responder("assunto que nao existe aqui",trechos)==null
+   ||!Fontes.responder("assunto que nao existe aqui",trechos).contains("SOPHIE"),"sem trecho relevante nao inventa");
+  // YIO-2 tipo de resposta esperado
+  checar(TipoResposta.esperado("quando ela morreu")==TipoResposta.Tipo.DATA,"quando = data");
+  checar(TipoResposta.esperado("quantos anos ela tinha")==TipoResposta.Tipo.NUMERO,"quantos = numero");
+  checar(TipoResposta.combina(TipoResposta.Tipo.DATA,"morreu em 2021 em atenas"),"trecho com ano combina");
+  checar(!TipoResposta.combina(TipoResposta.Tipo.DATA,"era uma produtora famosa"),"trecho sem data nao combina");
+  List<String> datas=Fontes.escolher("quando SOPHIE morreu",Arrays.asList(
+   "SOPHIE era produtora de hyperpop muito famosa no pop eletronico.",
+   "SOPHIE morreu em 2021 depois de um acidente em atenas."),1);
+  checar(datas.get(0).contains("2021"),"fontes prefere trecho com a data");
+  // comparacao sem criterio inventado
+  checar(Comparacao.extrair("hyperpop ou rock")[0].equals("hyperpop"),"extrai lados da comparacao");
+  checar(Comparacao.comparar("hyperpop","rock").contains("criterio"),"sem peso, pergunta criterio");
+  checar(Comparacao.comparar("hyperpop","rock",Arrays.asList("hyperpop"),null).contains("hyperpop"),"com gosto, escolhe pelo gosto");
+  // YIO-2 extracao de resposta curta: recorta so o pedaco pedido
+  String trechoSophie="SOPHIE morreu em 30 de janeiro de 2021, em Atenas, aos 34 anos.";
+  checar("30 de janeiro de 2021".equals(Extracao.extrair("quando SOPHIE morreu",trechoSophie)),"extrai a data cheia do trecho");
+  checar("Atenas".equals(Extracao.extrair("onde SOPHIE morreu",trechoSophie)),"extrai o lugar do trecho");
+  checar("34 anos".equals(Extracao.extrair("quantos anos ela tinha",trechoSophie)),"extrai numero com a unidade pedida");
+  checar(Extracao.extrair("quantos anos ela tinha","SOPHIE morreu em 2021.")==null,"ano solto nao vira idade: sem chute");
+  checar(Extracao.extrair("quando ela morreu","SOPHIE era produtora de hyperpop.")==null,"sem data no trecho, extracao e null");
+  checar("SOPHIE".equals(Extracao.extrair("quem mudou o hyperpop","A produtora SOPHIE mudou o hyperpop.")),"extrai a pessoa do trecho");
+  checar(Extracao.extrair("quem foi SOPHIE","SOPHIE era produtora.")==null,"nome da pergunta nao vira resposta");
+  checar("R$ 1.299,90".equals(Extracao.extrair("quanto custa o celular","O celular custa R$ 1.299,90 hoje.")),"extrai o preco do trecho");
+  checar("30 de janeiro de 2021".equals(Extracao.responderCurto("quando SOPHIE morreu",Arrays.asList(
+   "SOPHIE era produtora de hyperpop muito famosa no pop eletronico.",trechoSophie))),"responderCurto usa as fontes e recorta");
+
+  // YIO-2 montador: monta palavra sem ser pronta/ensaiada
+  Motor mo=new Motor();
+  String[] corpusMontador={
+   "o verde neon brilha na tela do celular a noite",
+   "a tela guarda a lore secreta do pedroca divo",
+   "o pedroca cria o yoio com memoria e regra",
+   "a memoria do yoio guarda palavra frase e lore",
+   "o neon da noite combina com musica e tela",
+   "a musica hyperpop brilha com neon e memoria",
+   "o yoio monta frase nova com palavra aprendida",
+   "a lore nova nasce da conversa e da memoria",
+   "o divo pedroca escreve lore na tela verde",
+   "a noite verde guarda musica lore e neon"};
+  for(String fraseCorpus:corpusMontador)mo.aprenderFrase(fraseCorpus);
+  String montado=mo.responderLocal("monta um texto de 10 palavras sobre lore");
+  System.out.println("montou: "+montado);
+  checar(montado!=null&&montado.split(" ").length==10,"monta texto de 10 palavras exatas");
+  checar(montado!=null&&montado.toLowerCase().contains("lore"),"montagem segue o tema pedido");
+  checar(montado!=null&&!mo.montador.ehCopia(montado),"montagem nao e copia/ensaiada");
+  checar(montado!=null&&mo.montador.juncoes(montado)>=1,"montagem tem juncao nova de pedacos");
+  checar(montado!=null&&mo.montador.novidade(montado)>=0.25,"montagem tem novidade medida");
+  checar(mo.montador.fluencia("a lore nova nasce")==1.0
+   &&mo.montador.fluencia("celular lore banana")==0.0,
+   "fluencia mede par vizinho ja visto");
+  checar(montado!=null&&mo.montador.fluencia(montado)>=0.5,
+   "montagem costura par conhecido, nao sorteia palavra");
+  String poema=mo.responderLocal("faz um poema sobre neon");
+  System.out.println("poema montado:\n"+poema);
+  checar(poema!=null&&poema.split("\n").length>=3,"monta poema em versos");
+  checar(poema!=null&&!mo.montador.ehCopia(poema.replace("\n"," ")),"poema nao e frase pronta");
+  Motor fraco=new Motor();
+  fraco.aprenderFrase("o mundo e o planeta terra onde a gente vive");
+  checar(fraco.montarTexto("mundo",10)==null,"corpus fraco: recusa ensaiar, pede aprender/pesquisar");
+  checar(new Motor().montarPoema("neon")==null,"sem corpus nao inventa poema");
+  Motor pesq=new Motor();
+  int cortadas=pesq.aprenderPesquisa(
+   "O hyperpop mistura pop eletronico com exagero digital. "
+   +"A SOPHIE produziu sons metalicos e doces. "
+   +"O pop eletronico guarda memoria de tela e neon. "
+   +"A tela digital mistura neon com som doce. "
+   +"O exagero do hyperpop guarda memoria e brilho.");
+  String daPesquisa=pesq.montarTexto("hyperpop",9);
+  System.out.println("da pesquisa cortada montou: "+daPesquisa);
+  checar(cortadas==5,"pesquisa cortada em frases pro corpus");
+  checar(daPesquisa!=null&&daPesquisa.split(" ").length==9&&!pesq.montador.ehCopia(daPesquisa),
+   "monta a partir da pesquisa sem copiar a fonte");
+  checar(Montador.rima("brilha na tela verde","guarda a memoria verde")==false
+   &&Montador.rima("brilha na tela verde","a memoria nao se perde")==true,"rima por sufixo detectada");
+
+  java.util.List<String>variacoes=mo.montarVariacoes("lore",10,3);
+  System.out.println("variacoes: "+variacoes);
+  checar(variacoes.size()==3&&new java.util.HashSet<String>(variacoes).size()==3,
+   "mesmo pedido monta diferente a cada vez");
+  checar(mo.montarTexto("fisica quantica",10)==null,
+   "tema nunca aprendido: nao finge, pesquisa antes");
+  String longo=mo.montarTexto("neon",16);
+  System.out.println("longo montou: "+longo);
+  checar(longo!=null&&longo.split(" ").length==16&&!mo.montador.ehCopia(longo),
+   "monta texto longo de 16 palavras sem copiar");
+
+  Montador restauradoMontador=new Montador(67);
+  restauradoMontador.desserializar(mo.montador.serializar());
+  checar(restauradoMontador.tamanhoCorpus()==mo.montador.tamanhoCorpus()
+   &&restauradoMontador.gerar("lore",10)!=null,
+   "corpus do montador persiste e monta depois de restaurar");
+
+  String avaliacaoMontagem=mo.montador.avaliar("lore",10,30,mo.montarVariacoes("lore",10,1).isEmpty()?null:null);
+  System.out.println("avaliacao montagem: "+avaliacaoMontagem);
+  checar(avaliacaoMontagem.contains("copias=0"),"em 30 montagens, nenhuma copia");
+  Motor dic=new Motor();
+  dic.aprenderFrase("a historia guarda o contexto secreto do universo");
+  dic.aprenderFrase("o universo digital mistura historia e tela");
+  dic.aprenderFrase("a tela secreta guarda historia do universo");
+  dic.aprenderFrase("o contexto digital nasce da historia viva");
+  String viaDicionario=dic.montarTexto("lore",9);
+  System.out.println("via dicionario montou: "+viaDicionario);
+  checar(viaDicionario!=null,"dicionario puxa o tema lore pra historia/contexto");
+
+  Motor semTema=new Motor();semTema.aprenderGosto("hyperpop");
+  for(String fraseSemTema:new String[]{
+   "o hyperpop mistura neon e exagero digital",
+   "a musica hyperpop brilha na tela verde",
+   "o neon digital guarda memoria de hyperpop",
+   "a tela verde mistura musica e memoria",
+   "o exagero digital combina com hyperpop e neon"})
+   semTema.aprenderFrase(fraseSemTema);
+  String poemaSemTema=semTema.responderLocal("faz um poema");
+  System.out.println("poema sem tema:\n"+poemaSemTema);
+  checar(poemaSemTema!=null&&poemaSemTema.contains("hyperpop"),
+   "poema sem tema usa gosto/assunto da memoria");
+
+  String historia=mo.responderLocal("monta uma historia sobre lore");
+  System.out.println("historia montada: "+historia);
+  checar(historia!=null&&historia.split("\\.").length>=3&&historia.contains("lore"),
+   "monta historia em frases novas sobre o tema");
+
+  checar(mo.responderLocal("escreve um poema de neon")!=null,
+   "pedido escreve poema de X tambem monta");
+  String doze=mo.responderLocal("cria um texto de 12 palavras sobre neon");
+  checar(doze!=null&&doze.split(" ").length==12,"cria texto de 12 palavras exatas");
+  Motor giria=new Motor();
+  giria.aprenderFrase("vc ta divo com essa lore nova vei");
+  giria.aprenderFrase("a lore do divo brilha na tela do celular");
+  giria.aprenderFrase("o divo escreve lore com neon e musica");
+  giria.aprenderFrase("a musica do divo combina com lore e neon");
+  String comGiria=giria.montarTexto("lore",9);
+  System.out.println("com giria montou: "+comGiria);
+  checar(comGiria!=null&&!giria.montador.ehCopia(comGiria),
+   "monta a partir de conversa com giria");
+
+  Motor html=new Motor();
+  int doHtml=html.aprenderPesquisa(
+   "<html><head><style>.x{color:red}</style></head><body>"
+   +"<p>O hyperpop mistura neon &amp; exagero digital.</p>"
+   +"<p>A musica digital guarda memoria de tela e neon.</p>"
+   +"<script>alert(1)</script>"
+   +"<p>O exagero do hyperpop combina com tela verde.</p>"
+   +"<p>A tela verde mistura musica neon e memoria.</p></body></html>");
+  String montadoHtml=html.montarTexto("hyperpop",9);
+  System.out.println("do html montou: "+montadoHtml);
+  checar(doHtml==4&&montadoHtml!=null&&!montadoHtml.contains("alert"),
+   "pesquisa com html limpa e monta sem lixo");
+  // Opiniao/conversa monta com Markov em vez de null (pedido do Pedro)
+  Motor op=new Motor();
+  String opiniaoIa=op.responderLocal("voce acha que ia e bom");
+  System.out.println("opiniao montada: "+opiniaoIa);
+  checar(opiniaoIa!=null&&opiniaoIa.length()>0,"opiniao ia monta, nao volta null");
+  checar(opiniaoIa!=null&&!op.montador.ehCopia(opiniaoIa),"opiniao montada nao e copia/ensaiada");
+  checar(Motor.ehOpiniao("voce acha que ia e bom")
+   &&Motor.ehOpiniao("o que voce acha de hyperpop")
+   &&Motor.ehOpiniao("na sua opiniao lore e legal"),"gatilhos de opiniao detectados");
+  checar(!Motor.ehOpiniao("quem foi SOPHIE")&&!Motor.ehOpiniao("voce e ia")
+   &&new Motor().responderLocal("quem foi SOPHIE")==null,
+   "fato/identidade nao vira opiniao montada: pesquisa");
+  checar(op.consultaPesquisa("voce acha que ia e bom")==null,"opiniao nao pesquisa");
+  // Opiniao fala se acha bom ou ruim, montado (nao so frase do tema)
+  String opIa=Normalizador.canonico(opiniaoIa);
+  checar(opIa.contains(" bom")||opIa.contains(" ruim")||opIa.startsWith("bom")
+   ||opIa.startsWith("ruim"),"opiniao ia fala bom ou ruim montado");
+  java.util.Set<String>opVariacoes=new java.util.HashSet<String>();
+  for(int i=0;i<12;i++)opVariacoes.add(new Motor().responderLocal("voce acha que ia e bom"));
+  System.out.println("opiniao ia variacoes: "+opVariacoes);
+  checar(opVariacoes.size()>1,"opiniao varia, nao e resposta pronta fixa");
+  // Avaliacao sai do corpus: tema aprendido junto de palavra ruim
+  // puxa pra ruim; junto de palavra boa puxa pra bom.
+  Motor neg=new Motor();
+  neg.aprenderFrase("o lag quebra a conversa e confunde tudo");
+  neg.aprenderFrase("lag ruim trava o jogo e quebra o sentido");
+  neg.aprenderFrase("o lag confunde a tela e trava a musica");
+  String opLag=neg.responderLocal("voce acha que lag e bom");
+  System.out.println("opiniao lag montada: "+opLag);
+  checar(opLag!=null&&Normalizador.canonico(opLag).contains("ruim"),
+   "tema aprendido ruim monta opiniao ruim");
+  Motor pos=new Motor();
+  pos.aprenderFrase("hyperpop bom combina com neon e ajuda a lore");
+  pos.aprenderFrase("o hyperpop legal brilha e guarda sentido");
+  pos.aprenderFrase("hyperpop ajuda a conversa e combina com musica");
+  String opHyper=pos.responderLocal("voce acha que hyperpop e bom");
+  System.out.println("opiniao hyperpop montada: "+opHyper);
+  checar(opHyper!=null&&Normalizador.canonico(opHyper).contains("bom"),
+   "tema aprendido bom monta opiniao bom");
+  // 10.5 contexto/memoria: pronome, fatos em lista, persistencia
+  Motor ctx=new Motor();
+  ctx.aprenderFrase("quem foi a SOPHIE");
+  checar("quando SOPHIE morreu".equals(ctx.consultaPesquisa("quando ela morreu?")),
+   "10.5 pronome ela resolve pra SOPHIE");
+  checar(ctx.consultaPesquisa("qual o album dela").contains("de SOPHIE"),
+   "10.5 dela vira de SOPHIE");
+  Motor fatos=new Motor();
+  fatos.aprenderFrase("meu nome e Pedro e gosto de hyperpop");
+  fatos.aprenderFrase("gosto de pizza");
+  fatos.aprenderFrase("nao gosto de jilo");
+  fatos.aprenderFrase("tenho 14 anos");
+  fatos.aprenderFrase("minha comida favorita e pizza");
+  checar("pedro".equals(fatos.memoriaLonga.fato("nome")),"10.5 nome limpo");
+  checar(fatos.memoriaLonga.gostos().size()==2,"10.5 gostos em lista");
+  checar(fatos.memoriaLonga.naoGostos().size()==1,"10.5 nao-gostos em lista");
+  checar("14".equals(fatos.memoriaLonga.fato("idade")),"10.5 idade");
+  Motor restauradoCtx=new Motor();
+  restauradoCtx.desserializarContexto(ctx.serializarContexto());
+  checar("SOPHIE".equals(restauradoCtx.estado.entidade()),"10.5 entidade persiste");
+  checar("quando SOPHIE morreu".equals(restauradoCtx.consultaPesquisa("quando ela morreu")),
+   "10.5 pronome resolve apos reabrir");
+  // 10.6 classificador: pesquisar ou nao, palavra desconhecida
+  Motor cls=new Motor();
+  checar(cls.classificarFrase("quem foi a SOPHIE").rota
+   ==ClassificadorFrase.Rota.PESQUISAR,"10.6 quem foi pesquisa");
+  checar(cls.classificarFrase("quando ela morreu?").rota
+   ==ClassificadorFrase.Rota.PESQUISAR,"10.6 quando morreu pesquisa");
+  checar(cls.classificarFrase("SOPHIE lancou album novo").rota
+   ==ClassificadorFrase.Rota.PESQUISAR,"10.6 entidade+fato pesquisa");
+  checar(cls.classificarFrase("to pensando em criar uma lore").rota
+   ==ClassificadorFrase.Rota.CONVERSAR,"10.6 pessoal nao pesquisa");
+  checar(cls.classificarFrase("to cagando").rota
+   ==ClassificadorFrase.Rota.CONVERSAR,"10.6 casual nao pesquisa nem dicionario");
+  checar(cls.classificarFrase("voce acha que hyperpop e bom").rota
+   ==ClassificadorFrase.Rota.CONVERSAR,"10.6 opiniao conversa monta");
+  checar(cls.classificarFrase("oi").rota
+   ==ClassificadorFrase.Rota.CONVERSAR,"10.6 saudacao conversa");
+  ClassificadorFrase.Resultado desc=cls.classificarFrase("comprei um xablau ontem");
+  System.out.println("10.6 desconhecida: "+desc);
+  checar(desc.rota==ClassificadorFrase.Rota.PALAVRA
+   &&"xablau".equals(desc.palavra),"10.6 palavra desconhecida vai ao Wikcionario");
+  checar(cls.consultaPesquisa("comprei um xablau ontem")==null,
+   "10.6 palavra desconhecida nao vira pesquisa web generica");
+  checar(cls.consultaPesquisa("to pensando em criar uma lore")==null,
+   "10.6 pessoal nao vira consulta");
+  // aprendeu o sentido: palavra deixa de ser desconhecida e o
+  // Markov gera texto com ela
+  cls.aprenderSentido("xablau","coisa estranha que ninguem sabe explicar direito");
+  checar(cls.classificarFrase("comprei um xablau ontem").rota
+   !=ClassificadorFrase.Rota.PALAVRA,"10.6 palavra aprendida nao pesquisa de novo");
+  String montada=cls.montarComPalavra("xablau");
+  System.out.println("10.6 markov com palavra nova: "+montada);
+  checar(montada!=null&&Normalizador.canonico(montada).contains("xablau"),
+   "10.6 Markov gera texto com a palavra aprendida");
+  System.out.println("OK");}
+ static void checar(boolean ok,String nome){
+  if(!ok)throw new AssertionError("FALHOU: "+nome);
+  System.out.println("passou: "+nome);}}

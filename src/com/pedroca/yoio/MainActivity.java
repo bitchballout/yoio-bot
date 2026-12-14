@@ -292,7 +292,7 @@ public class MainActivity extends Activity {
     int drawerToken=0;
     boolean whatsNewShownThisSession=false;
     AlertDialog whatsNewDialog=null;
-    static final int WHATS_NEW_VERSION=88;
+    static final int WHATS_NEW_VERSION=89;
     String pais=""; String idioma="pt"; boolean paisFromSettings=false;
     final Runnable reminderRunnable=new Runnable(){public void run(){ checkReminders(); }};
     long answerSeqCounter=0; long answerDeliverSeq=1;
@@ -422,6 +422,7 @@ public class MainActivity extends Activity {
         TextView sub=tv("Versão "+version+" · modelo Yoio 3.0 Hummingbird (Beija-Flor) · motor YIO-2",13,muted(),false);
         sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(4),0,dp(12)); box.addView(sub);
         String[] items={
+            "10.6: ele identifica a frase antes de agir — pergunta e fato ele pesquisa; conversa pessoal e opinião ele responde do cérebro com Markov, sem pesquisar à toa; e palavra que ele não conhece ele pesquisa o sentido no Wikcionário, aprende e depois monta texto usando a palavra nova. Sem IA: é regra com peso, dicionário e Markov.",
             "10.5: contexto e memória melhores — ele guarda entidade, temas quentes, fatos e pares de conversa entre aberturas, resolve pronome (“quando ela morreu?” pesquisa a pessoa certa, sem trocar), aprende idade/favorito/gostos em lista e aceita correção. E easter egg pros EUA: se o usuário de lá (idioma inglês) falar só “yoio”, ele responde “hey it's me, it's Verity”. No Brasil continua normal, sem a frase.",
             "10.4: Minha senha nas Configurações, logo acima de Sair da conta (e dentro da categoria Sair da conta) — toca e aparece o pop-up Sua senha atual, com a mesma senha salva neste aparelho (random.org, fallback local).",
             "10.3: comando chance e comandos de zap bot — !chance, !dado, !moeda, !escolhe, !numero, !sorteio, !ship, !sorte, !azar, !nivel, !qi, !beleza, !crush, !senha e !status, com porcentagem aleatória (random.org, fallback local), ship consistente no dia, histórico e estatísticas em Configurações. Manda !chance eu passar ou qual a chance de chover hoje.",
@@ -928,7 +929,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/10.5 (Android)");
+                c.setRequestProperty("User-Agent","yoio/10.6 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String digitos=readAll(c).replaceAll("[^0-9]","");
                     if(digitos.length()>=8){ senha=digitos.substring(0,8); via=true; }
@@ -958,7 +959,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/10.5 (Android)");
+                c.setRequestProperty("User-Agent","yoio/10.6 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String resp=readAll(c);
                     String digitos=resp.replaceAll("[^0-9]","");
@@ -1310,10 +1311,10 @@ public class MainActivity extends Activity {
             catch(Throwable ignored){}
             final String r=remota==null?null:remota.trim();
             handler.post(new Runnable(){public void run(){
-                if(r==null) infoDialog("Atualização","Não consegui verificar agora (sem internet?). Você está na 10.5.");
-                else if(r.equals("10.5")||r.compareTo("10.5")<0) infoDialog("Atualização","Tá certinho ✅ você está na versão mais nova: 10.5");
+                if(r==null) infoDialog("Atualização","Não consegui verificar agora (sem internet?). Você está na 10.6.");
+                else if(r.equals("10.6")||r.compareTo("10.6")<0) infoDialog("Atualização","Tá certinho ✅ você está na versão mais nova: 10.6");
                 else dialogBuilder().setTitle("Atualização")
-                    .setMessage("Você está desatualizado: sua versão é 10.5, a mais nova é "+r+".")
+                    .setMessage("Você está desatualizado: sua versão é 10.6, a mais nova é "+r+".")
                     .setPositiveButton("Atualizar agora",new android.content.DialogInterface.OnClickListener(){
                         public void onClick(android.content.DialogInterface d,int w){
                             try{ startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
@@ -1332,7 +1333,7 @@ public class MainActivity extends Activity {
         LinearLayout upd=new LinearLayout(this); upd.setOrientation(LinearLayout.VERTICAL);
         upd.setBackground(round(0xff2e7d32,28)); upd.setPadding(dp(18),dp(16),dp(18),dp(16));
         upd.addView(tv("Atualização do yoio",18,0xffffffff,true));
-        TextView updSub=tv("Você está na 10.5 · atualiza aqui dentro mesmo",14,0xffffffff,false);
+        TextView updSub=tv("Você está na 10.6 · atualiza aqui dentro mesmo",14,0xffffffff,false);
         updSub.setPadding(0,dp(4),0,dp(10)); upd.addView(updSub);
         TextView updBtn=tv("Verificar e atualizar",15,0xffffffff,true);
         updBtn.setBackground(round(0x33000000,20)); updBtn.setPadding(dp(16),dp(10),dp(16),dp(10));
@@ -1341,7 +1342,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams updP=lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
         updP.setMargins(0,dp(6),0,dp(10)); box.addView(upd,updP);
         updBtn.setOnClickListener(new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
-        settingRow(box,"Verificar atualização","Você está na 10.5 · toque para ver se está certinho ou desatualizado",
+        settingRow(box,"Verificar atualização","Você está na 10.6 · toque para ver se está certinho ou desatualizado",
             new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
         settingRow(box,tr("country_setting"),(pais.length()>0?pais+" · ":"")+idiomaAtual().toUpperCase(Locale.US),
             new View.OnClickListener(){public void onClick(View v){showCountry(true);}});
@@ -3306,7 +3307,7 @@ public class MainActivity extends Activity {
             java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                 "https://www.random.org/integers/?num=1&min=0&max=100&col=1&base=10&format=plain&rnd=new").openConnection();
             c.setConnectTimeout(2500); c.setReadTimeout(2500);
-            c.setRequestProperty("User-Agent","yoio/10.5 (Android)");
+            c.setRequestProperty("User-Agent","yoio/10.6 (Android)");
             java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
             String line=br.readLine(); br.close();
             if(line!=null){ int v=Integer.parseInt(line.trim()); if(v>=0&&v<=100) return v; }
@@ -3336,7 +3337,7 @@ public class MainActivity extends Activity {
     String zapStatsText(){
         String[] cmds={"chance","dado","moeda","escolhe","numero","sorteio","ship","sorte","azar","nivel","qi","beleza","crush","senha","status"};
         StringBuilder sb=new StringBuilder();
-        sb.append("Versão 10.5 · Yoio 3.0 Hummingbird · motor YIO-2 (regras, sem IA)\n");
+        sb.append("Versão 10.6 · Yoio 3.0 Hummingbird · motor YIO-2 (regras, sem IA)\n");
         sb.append("Comandos usados: ").append(prefs.getInt("cmd:total",0)).append("\n");
         for(String c:cmds){ int n=prefs.getInt("cmd:"+c,0); if(n>0) sb.append("!").append(c).append(": ").append(n).append("\n"); }
         String hist=prefs.getString("cmd:hist","");
@@ -3383,7 +3384,7 @@ public class MainActivity extends Activity {
                     java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                         "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                     c.setConnectTimeout(2500); c.setReadTimeout(2500);
-                    c.setRequestProperty("User-Agent","yoio/10.5 (Android)");
+                    c.setRequestProperty("User-Agent","yoio/10.6 (Android)");
                     java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
                     String line=br.readLine(); br.close();
                     if(line!=null){ String d=line.replaceAll("[^0-9]",""); if(d.length()==8){ senha=d; via=true; } }
@@ -5640,11 +5641,26 @@ public class MainActivity extends Activity {
         if(t.matches(".*\\b(quem|qual|quais|quando|onde|como|porque|por que|quantos|quantas|o que)\\b.+")
                 &&contentTokens(t).size()>=2) return "web:"+t;
         if(raw!=null&&raw.contains("?")&&contentTokens(t).size()>=2) return "web:"+t;
-        // Toda mensagem conversacional relevante pesquisa por dentro
-        // antes de responder (ex.: "meu pé tá doendo muito" nao cai
-        // mais na reacao generica; vira consulta de dor no pe).
-        if(shouldResearchEveryMessage(raw,t))
+        // 10.6: classificador de frase decide a rota — nao e mais
+        // "pesquisa toda mensagem". Fato/entidade pesquisa; conversa
+        // pessoal/opiniao responde do cerebro (Markov); palavra que
+        // ele nao conhece vai ao Wikcionario aprender o sentido.
+        if(!cfgBool("autosearch",true)) return null;
+        if(isLocalCommand(raw)||isContextFollowUp(raw)||preferenceReply(raw)!=null)
+            return null;
+        com.pedroca.yoio.motor.ClassificadorFrase.Resultado rota=
+            motorYio1.classificarFrase(raw);
+        if(rota.rota==com.pedroca.yoio.motor.ClassificadorFrase.Rota.PESQUISAR
+           &&shouldResearchEveryMessage(raw,t))
             return "context:"+conversationResearchQuery(raw,t);
+        if(rota.rota==com.pedroca.yoio.motor.ClassificadorFrase.Rota.PALAVRA
+           &&rota.palavra!=null){
+            // palavra que o Wikcionario nao tinha: nao tenta de novo
+            // toda hora (7 dias), conversa normal nesse meio tempo
+            long naoAchei=prefs==null?0:prefs.getLong("palavra:nao:"+norm(rota.palavra),0);
+            if(System.currentTimeMillis()-naoAchei>7L*24*3600*1000)
+                return "palavra:"+rota.palavra;
+        }
         return null;
     }
     String httpGet(String urlStr){
@@ -12085,6 +12101,34 @@ public class MainActivity extends Activity {
         return "Não achei repositório no GitHub para \""+q+"\" agora.";
     }
 
+    // 10.6: palavra que ele nao entendeu — pesquisa o sentido no
+    // Wikcionario, aprende (dicionario privado + corpus) e depois o
+    // Markov gera texto usando a palavra nova. Sem verbete: null,
+    // o chamador cai pra conversa normal e nao tenta de novo por 7d.
+    String palavraDesconhecidaAnswer(String raw,String palavra){
+        String w=palavra==null?"":palavra.trim();
+        if(w.length()==0) return null;
+        DictEntry e=wiktionaryEntry(w);
+        if(e==null||e.defs.size()==0) e=lookupDictionaryEntry(w);
+        if(e==null||e.defs.size()==0){
+            try{ prefs.edit().putLong("palavra:nao:"+norm(w),
+                System.currentTimeMillis()).apply(); }catch(Throwable ignored){}
+            return null;
+        }
+        String sentido=e.defs.get(0).trim();
+        if(!sentido.endsWith(".")) sentido=sentido+".";
+        try{ motorYio1.aprenderSentido(w,sentido); salvarMemoriaMotor(); }
+        catch(Throwable ignored){}
+        String montada=null;
+        try{ montada=motorYio1.montarComPalavra(w); }catch(Throwable ignored){}
+        StringBuilder sb=new StringBuilder();
+        sb.append("\u201c").append(w).append("\u201d: ").append(sentido);
+        if(montada!=null&&montada.trim().length()>0)
+            sb.append("\n").append(montada.trim());
+        if(e.source!=null&&e.source.length()>0)
+            sb.append("\nFonte: ").append(e.source);
+        return sb.toString();
+    }
     String doSearch(String raw,String kindQuery){
         String answer=doSearchInner(raw,kindQuery);
         String kindEarly=kindQuery==null?"":kindQuery.split(":",2)[0];
@@ -12128,11 +12172,13 @@ public class MainActivity extends Activity {
         recordStyle(raw);
         int sep=kindQuery.indexOf(':');
         String kind=kindQuery.substring(0,sep), q=kindQuery.substring(sep+1).trim();
-        if(!kind.equals("zoar")) prefs.edit().putString("mem:last_topic",q).apply();
+        if(!kind.equals("zoar")&&!kind.equals("palavra"))
+            prefs.edit().putString("mem:last_topic",q).apply();
         try{ String entCtx=strictEntityPhrase(q);
             if(entCtx!=null&&entCtx.length()>=2
                &&!norm(entCtx).matches(".*\\b(ela|ele|isso|quem|qual|quando)\\b.*"))
                 motorYio1.definirEntidade(entCtx); }catch(Throwable ignored){}
+        if(kind.equals("palavra")) return palavraDesconhecidaAnswer(raw,q);
         if(kind.equals("zoar")) return zoarAnswer(q);
         if(kind.equals("genius")) return geniusAnswer(q);
         if(kind.equals("context")) return contextResearchAnswer(raw,q);

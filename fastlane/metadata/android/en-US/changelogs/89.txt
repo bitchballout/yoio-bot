@@ -1,0 +1,1 @@
+10.6: sentence classifier — questions and facts get researched; personal chat and opinions are answered from the brain with Markov, no pointless searching; unknown words get their meaning from Wiktionary, are learned, and Markov then builds text with them. No AI.

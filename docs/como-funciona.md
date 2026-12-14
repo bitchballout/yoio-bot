@@ -63,3 +63,24 @@ Login por nome de usuário com senha guardada no banco do site (hash com sal),
 e link mágico opcional. A senha gerada fica em **Configurações → Minha senha**,
 logo acima de Sair da conta. Veja
 [pais-idioma-e-senha.md](pais-idioma-e-senha.md).
+
+## Classificador de frase (10.6)
+
+Antes de responder, `ClassificadorFrase` (yoio-motor) lê a frase e decide
+a rota por sinais com peso — sem IA, sem LLM:
+
+1. **PESQUISAR** — pergunta factual, notícia, entidade nomeada: vai pra
+   pesquisa web/Wikipédia e o resultado é resumido e aprendido.
+2. **CONVERSAR** — frase pessoal ("tô pensando em criar uma lore"),
+   opinião, saudação, reação, comando local: responde do cérebro
+   (memória + Markov), sem pesquisar à toa.
+3. **PALAVRA** — conversa com palavra desconhecida ("comprei um xablau
+   ontem"): pesquisa o sentido no Wikcionário, aprende a palavra no
+   dicionário privado e no corpus, e o Markov gera texto com ela.
+   Palavra aprendida não é pesquisada de novo; palavra sem verbete
+   não é tentada de novo por 7 dias.
+
+"Conhecida" = dicionário privado, vocabulário aprendido do Montador,
+palavras comuns do dia a dia ou flexão de uma conhecida
+(comprei/comprando → comprar). Nome próprio com maiúscula é entidade,
+não palavra de dicionário.

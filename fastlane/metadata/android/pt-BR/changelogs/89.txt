@@ -1,0 +1,1 @@
+10.6: classificador de frase — pergunta e fato ele pesquisa; conversa pessoal e opinião ele responde do cérebro com Markov, sem pesquisar à toa; palavra desconhecida ele aprende o sentido no Wikcionário e depois monta texto com ela. Sem IA.
