@@ -1,0 +1,1 @@
+10.3: comando chance e comandos de sorte estilo zap bot (!dado, !moeda, !escolhe, !numero, !sorteio, !ship, !sorte, !azar, !nivel, !qi, !beleza, !crush, !senha, !status), porcentagem aleatória via random.org com fallback local.
