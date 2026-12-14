@@ -2,12 +2,26 @@ yoio is a Brazilian, open-source (MIT) chatbot built entirely with rules —
 no AI, no language models.
 
 It learns from conversation, builds its own sentences with a Markov engine
-(YIO-2, model Yoio 3.0 Hummingbird), searches public sources internally
-(web, Wikipedia, IBGE, GitHub and more) and answers in Portuguese, in its
-own way.
+(YIO-2, model Yoio 3.0 Hummingbird) and searches public sources internally
+(web, Wikipedia, IBGE, GitHub and more), answering in its own way. It
+understands slang and typos, remembers you across conversations and can
+talk on its own if you let it.
 
-Features: saved conversations, behavior customization, switchable icons,
-bot memory, offline queue and dictionary, and optional username login.
+Features:
+• 261,956-word Portuguese dictionary (Trie) with typo correction
+  (Levenshtein + Jaro-Winkler)
+• Sentence classifier (Naive Bayes): decides whether to search, chat or
+  learn a new word's meaning from Wiktionary
+• Scratch-like blocks + HMM/Viterbi to read and build sentences
+• Research summaries with TF-IDF, BM25 and TextRank
+• Luck commands: !chance, !dado, !moeda, !ship, !senha and more
+• Country and language on first launch (12 languages), password generated
+  from random numbers
+• Saved conversations, memory, offline queue, switchable icons and
+  optional username login — it also works without an account
+
+It only asks for the internet permission. The bundled word list is MPL-2.0
+(pythonprobr/palavras, via LibreOffice); the rest of the app is MIT.
 
 Website: https://yoio.is-a.software
 Source: https://github.com/bitchballout/yoio-bot
