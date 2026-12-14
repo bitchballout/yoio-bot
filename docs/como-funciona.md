@@ -108,6 +108,25 @@ curta, começo pela palavra dada e combinação de modelos com pesos.
 Frase montada passa por filtro de naturalidade: verbete cru de
 dicionário ("dormi flexão de dormir...") não vaza pra conversa.
 
+## TF-IDF, stemming e n-gram (11.3)
+
+Tecnologia clássica de PLN por regra e contagem, sem IA:
+
+- **Stemming pt-BR** (`motor/Radical.java`, inspirado no RSLP): passos
+  em ordem (advérbio, diminutivo/aumentativo, sufixo nominal, sufixo
+  verbal, plural, vogal final) com tamanho mínimo de radical.
+  `cantoras/cantando/cantou/cantar` caem em `cant`, `criação/criar`
+  em `cri`, exceção (`mais`, `português`) fica intacta. Vê com
+  `!radical <palavra>`.
+- **TF-IDF** (`motor/Tfidf.java`): frase parecida por cosseno sobre
+  palavra + radical + bigrama de radicais (n-gram), TF sublinear
+  (1+ln tf), IDF suavizado e índice invertido; frase repetida não
+  entra duas vezes. Vê com `!tfidf <frase>`.
+- **Markov n-gram interpolado** (`motor/Markov.java`): contagens de
+  4/3/2/1-gram combinadas por backoff suave
+  (P = .55·P4 + .25·P3 + .15·P2 + .05·P1): contexto longo manda
+  quando existe, sem zerar as outras continuações.
+
 ## Leitura de frase (11.2)
 
 Tecnologia nova do motor, sem IA: a classe `Leitura` lê a frase do
