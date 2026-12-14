@@ -49,3 +49,5 @@ Comandos de sorte**.
 | `!blocos` | Mostra o tabu de blocos (tipo Scratch) da última frase: intenção, memória e cada palavra com sua classe encaixando |
 | `!blocos <frase>` | Analisa a frase no tabu de blocos |
 | `!blocos monta <tema>` | Gera frase nova encaixando blocos palavra/classe/intenção/memória |
+| `!dialeto` | Mostra uma expressão regional qualquer (546 de 20 regiões, dialetus MIT) |
+| `!dialeto <expressão>` | Explica a expressão com região, significado e exemplo |

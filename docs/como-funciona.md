@@ -108,6 +108,23 @@ curta, começo pela palavra dada e combinação de modelos com pesos.
 Frase montada passa por filtro de naturalidade: verbete cru de
 dicionário ("dormi flexão de dormir...") não vaza pra conversa.
 
+## Dialetos do Brasil inteiro (11.1)
+
+**546 expressões regionais de 20 regiões** no dicionário, com
+significado e exemplo: a base
+[mvfsillva/dialetus-service](https://github.com/mvfsillva/dialetus-service)
+(alagoanes, baianes, gauches, mineires, paulistes e mais 15), convertida
+pra TSV + gzip no asset `assets/dialetus.txt.gz` (~19 KB; gerador em
+`tools/gerar-dialetus.py`). A API pública original caiu, então os dados
+vão embutidos no app, sem depender de servidor. `!dialeto` mostra uma
+expressão qualquer, `!dialeto baita` e `significado de oxente` explicam
+com região e exemplo, gíria regional não vai mais pro Wikcionário como
+desconhecida, e os exemplos alimentam o corpus do Markov.
+
+**Licença:** MIT, Copyright (c) 2018 Marcus Silva, com atribuição em
+`assets/dialetus-NOTICE.txt` e o texto completo em
+`assets/dialetus-LICENSE-MIT.txt`.
+
 ## Dicionário gigante (11.0)
 
 261.956 palavras do português no app, da lista

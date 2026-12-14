@@ -1,0 +1,1 @@
+11.1: Brazilian regional dialects: 546 expressions from 20 regions in the dictionary (mvfsillva/dialetus-service, MIT, embedded in the app). !dialeto shows a random one, !dialeto baita and significado de oxente explain with region and example. No AI.

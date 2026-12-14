@@ -1,0 +1,21 @@
+Dialetos regionais do yoio (assets/dialetus.txt.gz)
+
+Fonte: mvfsillva/dialetus-service —
+https://github.com/mvfsillva/dialetus-service
+arquivos database/dialects/*.json: 546 expressões de 20 regiões
+brasileiras (alagoanes, amazones, baianes, capixabes, carioques,
+catarines, cearences, gauches, lageanes, maranhes, mineires,
+paraense, paraibanes, paranes, paulistes, pernambuques, piauies,
+potiguares, rondones e sergipanes), com significados e exemplos.
+A API pública original (Heroku) não existe mais; os dados vêm do
+repositório, embutidos no app.
+
+Modificações feitas pro yoio: conversão pra TSV (região, expressão,
+significados, exemplo) comprimido com gzip; exemplo/significado com
+palavrões fortes removido (a expressão fica); "oxe" do potiguares,
+que vinha sem significado, herdou o do pernambuques (espanto,
+surpresa); sinônimos entram no fim dos significados. O script que
+gera o arquivo é tools/gerar-dialetus.py no yoio-bot.
+
+Licença: MIT, Copyright (c) 2018 Marcus Silva, texto completo em
+dialetus-LICENSE-MIT.txt. O restante do yoio também é MIT.

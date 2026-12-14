@@ -1,0 +1,1 @@
+11.1: dialetos do Brasil inteiro: 546 expressões regionais de 20 regiões no dicionário (mvfsillva/dialetus-service, MIT, embutido no app). !dialeto mostra uma qualquer, !dialeto baita e significado de oxente explicam com região e exemplo. Sem IA.
