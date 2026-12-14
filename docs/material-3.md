@@ -2,7 +2,7 @@
 
 Estudo dos componentes do Material Design 3 (Material You), a partir de
 https://m3.material.io/components , e como o yoio usa isso no site e no app.
-Homepage oficial/canonical: https://yoio.is-a.software/
+Homepage oficial/canonical: https://yoio.is-a.bot/
 
 Regra do Pedro: **estilo Google, limpo, sem encher**. Material You não é
 "muita decoração": é cor tonal, muito espaço, tipografia grande, cantos

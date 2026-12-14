@@ -23,5 +23,5 @@ Features:
 It only asks for the internet permission. The bundled word list is MPL-2.0
 (pythonprobr/palavras, via LibreOffice); the rest of the app is MIT.
 
-Website: https://yoio.is-a.software
+Website: https://yoio.is-a.bot
 Source: https://github.com/bitchballout/yoio-bot

@@ -17,7 +17,7 @@ feito com regras e sem IA. Contribuições são bem-vindas.
 
 Abra uma [issue](https://github.com/bitchballout/yoio-bot/issues) com um título
 claro, o que você esperava e o que aconteceu. Sugestões também podem ir para
-a página de sugestões do site: https://yoio.is-a.software/sugestoes
+a página de sugestões do site: https://yoio.is-a.bot/sugestoes
 
 ## Compilação
 

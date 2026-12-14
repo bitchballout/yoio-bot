@@ -23,5 +23,5 @@ Recursos:
 Só pede a permissão de internet. A lista de palavras embutida é MPL-2.0
 (pythonprobr/palavras, via LibreOffice); o resto do app é MIT.
 
-Site: https://yoio.is-a.software
+Site: https://yoio.is-a.bot
 Código: https://github.com/bitchballout/yoio-bot

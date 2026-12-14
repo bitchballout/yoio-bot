@@ -24,7 +24,7 @@ Uso:
   python3 tools/indexar.py --so indexnow   # só IndexNow
   python3 tools/indexar.py --sem-wayback   # pula o arquivo
   python3 tools/indexar.py --sitemap caminho/sitemap.xml
-  python3 tools/indexar.py --url https://yoio.is-a.software/docs
+  python3 tools/indexar.py --url https://yoio.is-a.bot/docs
 
 Sem dependências: só a biblioteca padrão do Python 3.
 """
@@ -36,8 +36,8 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 
-SITE = "https://yoio.is-a.software"
-HOST = "yoio.is-a.software"
+SITE = "https://yoio.is-a.bot"
+HOST = "yoio.is-a.bot"
 # Chave pública do IndexNow (arquivo no site: /<chave>.txt). Não é segredo.
 INDEXNOW_KEY = "57d8539346c40be298498791a45d23df"
 
@@ -54,7 +54,7 @@ INDEXNOW_ENDPOINTS = [
     ("Amazonbot", "https://indexnow.amazonbot.amazon/indexnow"),
 ]
 
-UA = "yoio-indexar/1.0 (+https://yoio.is-a.software/docs)"
+UA = "yoio-indexar/1.0 (+https://yoio.is-a.bot/docs)"
 
 
 def http(url, data=None, headers=None, timeout=30):

@@ -4,7 +4,7 @@ O **yoio** é um chatbot brasileiro, open source (MIT), feito inteiramente com
 regras. **Sem IA, sem modelo de linguagem.** Modelo atual: **Yoio 3.0
 Hummingbird (Beija-Flor)**, motor **YIO-2**, app Android na versão **10.5**.
 
-Versão bonita desta documentação: <https://yoio.is-a.software/docs>
+Versão bonita desta documentação: <https://yoio.is-a.bot/docs>
 
 ## Quem controla o yoio?
 
@@ -31,10 +31,10 @@ aprendidas na hora, sem frase pronta e sem copiar a fonte.
 
 ## Links
 
-- Site: <https://yoio.is-a.software>
-- Baixar: <https://yoio.is-a.software/download>
-- Documentação no site: <https://yoio.is-a.software/docs>
-- Comandos no site: <https://yoio.is-a.software/comandos>
+- Site: <https://yoio.is-a.bot>
+- Baixar: <https://yoio.is-a.bot/download>
+- Documentação no site: <https://yoio.is-a.bot/docs>
+- Comandos no site: <https://yoio.is-a.bot/comandos>
 - Código do app: <https://github.com/bitchballout/yoio-bot>
 - Código do motor: <https://github.com/bitchballout/yoio-motor>
 - Releases (APK assinado): <https://github.com/bitchballout/yoio-bot/releases>

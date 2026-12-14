@@ -2,10 +2,10 @@ Categories:
   - Internet
 License: MIT
 AuthorName: Pedroca
-WebSite: https://yoio.is-a.software
+WebSite: https://yoio.is-a.bot
 SourceCode: https://github.com/bitchballout/yoio-bot
 IssueTracker: https://github.com/bitchballout/yoio-bot/issues
-Changelog: https://yoio.is-a.software/changelog
+Changelog: https://yoio.is-a.bot/changelog
 
 AntiFeatures:
   NonFreeNet:

@@ -1,0 +1,4 @@
+# Inferência do modelo exportado do OpenNMT-tf (treino é separado:
+# pip install OpenNMT-tf, ver https://opennmt.net/OpenNMT-tf/)
+ctranslate2
+sentencepiece

@@ -9,20 +9,20 @@
 Um chatbot brasileiro, de código aberto, feito com regras e sem IA, tentando ser comunicativo para o mundo todo.
 
 [![Versão](https://img.shields.io/badge/vers%C3%A3o-11.5-brightgreen)](https://github.com/bitchballout/yoio-bot/releases)
-[![Modelo](https://img.shields.io/badge/modelo-Yoio%203.0%20Hummingbird-blue)](https://yoio.is-a.software/sobre)
+[![Modelo](https://img.shields.io/badge/modelo-Yoio%203.0%20Hummingbird-blue)](https://yoio.is-a.bot/sobre)
 [![Motor](https://img.shields.io/badge/motor-YIO--2-purple)](https://github.com/bitchballout/yoio-motor)
-[![Brasileiro](https://img.shields.io/badge/origem-Brasil-green)](https://yoio.is-a.software)
+[![Brasileiro](https://img.shields.io/badge/origem-Brasil-green)](https://yoio.is-a.bot)
 [![Open source](https://img.shields.io/badge/open%20source-c%C3%B3digo%20aberto-blue)](https://github.com/bitchballout/yoio-bot)
-[![Sem IA](https://img.shields.io/badge/sem%20IA-regras-orange)](https://yoio.is-a.software)
-[![Site](https://img.shields.io/badge/site-yoio.is--a.software-black)](https://yoio.is-a.software)
+[![Sem IA](https://img.shields.io/badge/sem%20IA-regras-orange)](https://yoio.is-a.bot)
+[![Site](https://img.shields.io/badge/site-yoio.is--a.bot-black)](https://yoio.is-a.bot)
 
-[**Site oficial**](https://yoio.is-a.software) · [**Baixar o app**](https://yoio.is-a.software/download) · [**Documentação**](https://yoio.is-a.software/docs) ([docs/](docs/)) · [**Sobre**](https://yoio.is-a.software/sobre) · [**Comandos**](https://yoio.is-a.software/comandos) · [**Sugestões**](https://yoio.is-a.software/sugestoes)
+[**Site oficial**](https://yoio.is-a.bot) · [**Baixar o app**](https://yoio.is-a.bot/download) · [**Documentação**](https://yoio.is-a.bot/docs) ([docs/](docs/)) · [**Sobre**](https://yoio.is-a.bot/sobre) · [**Comandos**](https://yoio.is-a.bot/comandos) · [**Sugestões**](https://yoio.is-a.bot/sugestoes)
 
 </div>
 
 ---
 
-Homepage oficial: https://yoio.is-a.software/
+Homepage oficial: https://yoio.is-a.bot/
 
 ## Dicionário gigante (11.0)
 
@@ -100,7 +100,7 @@ Em **Configurações**, logo acima de **Sair da conta** (e também dentro da cat
 
 Quem controla o yoio? **As regras decidem, o Markov monta o texto.** Sem IA.
 
-- [Documentação no site](https://yoio.is-a.software/docs)
+- [Documentação no site](https://yoio.is-a.bot/docs)
 - [docs/README.md](docs/README.md) — índice
 - [docs/como-funciona.md](docs/como-funciona.md) — regras, Markov, pesquisa e memória
 - [docs/comandos.md](docs/comandos.md) — `!chance`, `!senha`, `!ship` e os outros comandos
@@ -145,7 +145,8 @@ O **yoio** é um chatbot brasileiro, de código aberto, pessoal, gratuito e não
 
 | Endereço | Estado |
 | --- | --- |
-| [yoio.is-a.software](https://yoio.is-a.software) | no ar |
+| [yoio.is-a.bot](https://yoio.is-a.bot) | oficial, no ar |
+| [yoio.is-a.software](https://yoio.is-a.software) | redireciona pro oficial |
 | [yoio.foo.ng](https://yoio.foo.ng) | no ar |
 | [www.yoio.giize.com](https://www.yoio.giize.com) | no ar |
 | [yoio.surge.sh](https://yoio.surge.sh) | no ar |
@@ -159,7 +160,7 @@ O **yoio** é um chatbot brasileiro, de código aberto, pessoal, gratuito e não
 no AI, no language models. It learns from conversation, builds its own
 replies with a Markov engine (YIO-2, model Yoio 3.0 Hummingbird), searches
 public sources internally and answers in Portuguese. Website:
-[yoio.is-a.software](https://yoio.is-a.software). Contributions welcome —
+[yoio.is-a.bot](https://yoio.is-a.bot). Contributions welcome —
 see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Instalar / lojas

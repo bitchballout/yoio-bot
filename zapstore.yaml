@@ -4,7 +4,7 @@ summary: Chatbot brasileiro de regras, sem IA
 description: |
   yoio é um chatbot brasileiro de regras, sem IA. Ele pesquisa, lembra das conversas, aprende com você e monta as próprias respostas com Markov. Grátis e open source (MIT).
 license: MIT
-website: https://yoio.is-a.software
+website: https://yoio.is-a.bot
 tags: [chatbot, messaging, portuguese]
 icon: ./icon.png
 images:
