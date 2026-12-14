@@ -108,6 +108,35 @@ curta, começo pela palavra dada e combinação de modelos com pesos.
 Frase montada passa por filtro de naturalidade: verbete cru de
 dicionário ("dormi flexão de dormir...") não vaza pra conversa.
 
+## Naive Bayes, HMM/Viterbi e BM25 (11.4)
+
+Mais tecnologia clássica de PLN por regra e contagem, sem IA:
+
+- **Naive Bayes multinomial** (`motor/NaiveBayes.java`): o
+  classificador probabilístico do filtro de spam. Prior da classe ×
+  probabilidade de cada termo (palavra + radical + bigrama), em log,
+  com suavização de Laplace. Treinado em exemplos de frase de fato
+  contra frase pessoal, ele é o segundo voto da rota: placar de
+  sinais apertado ele desempata, e fato com palavra nova ("preço do
+  dólar", "resultado do campeonato") pesquisa em vez de cair no
+  Wikcionário como palavra desconhecida. Vê com `!bayes <frase>`,
+  que mostra o posterior e as palavras que empurraram.
+- **HMM + Viterbi** (`motor/Hmm.java`): etiquetador clássico de
+  classes. Estados ocultos são as classes dos blocos do tabu; ele
+  aprende início, transição entre classes e emissão de palavra (com
+  recuo pro sufixo quando a palavra é nova) de frases etiquetadas e
+  de cada frase que o motor aprende. O Viterbi acha, por programação
+  dinâmica em log, a sequência de classes mais provável da frase
+  inteira — palavra desconhecida ganha classe pelo contexto
+  (`eu vi um blorpf ontem` → objeto) e o tabu usa isso. Vê com
+  `!hmm <frase>`.
+- **BM25** (`motor/Bm25.java`): a fórmula Okapi de busca, com
+  saturação de frequência (k1) e normalização por tamanho (b), agora
+  sobre palavra + radical + bigrama, documento repetido fora e
+  índice invertido. Ranqueia trecho de pesquisa e frase guardada;
+  relevância normalizada 0..1 com limiar pra não devolver frase
+  solta. Vê com `!bm25 <frase>`.
+
 ## TF-IDF, stemming e n-gram (11.3)
 
 Tecnologia clássica de PLN por regra e contagem, sem IA:

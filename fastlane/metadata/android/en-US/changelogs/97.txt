@@ -1,0 +1,1 @@
+11.4: Naive Bayes tie-breaking the search/chat route, HMM+Viterbi tagging the blocks, and BM25 with stemming and bigrams. !bayes, !hmm and !bm25 commands. No AI.
