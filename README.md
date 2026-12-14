@@ -39,6 +39,7 @@ Quem controla o yoio? **As regras decidem, o Markov monta o texto.** Sem IA.
 - [docs/como-funciona.md](docs/como-funciona.md) — regras, Markov, pesquisa e memória
 - [docs/comandos.md](docs/comandos.md) — `!chance`, `!senha`, `!ship` e os outros comandos
 - [docs/pais-idioma-e-senha.md](docs/pais-idioma-e-senha.md) — país, idioma e senha gerada
+- [docs/indexacao.md](docs/indexacao.md) — `tools/indexar.py`: avisa todos os indexadores
 
 
 ## Sobre o projeto

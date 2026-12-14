@@ -25,6 +25,7 @@ aprendidas na hora, sem frase pronta e sem copiar a fonte.
 | [como-funciona.md](como-funciona.md) | O caminho de uma mensagem, regras, Markov, pesquisa, memória e dicionário |
 | [comandos.md](comandos.md) | Comandos de sorte (`!chance`, `!ship`, `!dado`...), `!senha`, `!status` e `!zoar` |
 | [pais-idioma-e-senha.md](pais-idioma-e-senha.md) | Página de país, idiomas, pesquisa localizada e a senha gerada |
+| [indexacao.md](indexacao.md) | `tools/indexar.py`: um código avisa todos os indexadores |
 | [fdroid/](fdroid/) | Material de submissão ao F-Droid |
 
 ## Links
