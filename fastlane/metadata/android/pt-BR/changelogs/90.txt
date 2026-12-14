@@ -1,0 +1,1 @@
+10.7: flexão comum conhecida — “eu dormi nada” é conversa natural, sem pesquisar dormi/nada. Ele fala sozinho após 40s de silêncio sem spam, e !sozinho liga o monólogo contínuo: pesquisa tema, aprende e gera tudo com Markov. !sozinho desliga. Sem IA.

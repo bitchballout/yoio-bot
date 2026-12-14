@@ -292,7 +292,7 @@ public class MainActivity extends Activity {
     int drawerToken=0;
     boolean whatsNewShownThisSession=false;
     AlertDialog whatsNewDialog=null;
-    static final int WHATS_NEW_VERSION=89;
+    static final int WHATS_NEW_VERSION=90;
     String pais=""; String idioma="pt"; boolean paisFromSettings=false;
     final Runnable reminderRunnable=new Runnable(){public void run(){ checkReminders(); }};
     long answerSeqCounter=0; long answerDeliverSeq=1;
@@ -422,6 +422,7 @@ public class MainActivity extends Activity {
         TextView sub=tv("Versão "+version+" · modelo Yoio 3.0 Hummingbird (Beija-Flor) · motor YIO-2",13,muted(),false);
         sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(4),0,dp(12)); box.addView(sub);
         String[] items={
+            "10.7: flexão comum ele já conhece — “eu dormi nada” agora é conversa natural, sem pesquisar dormi/nada no Wikcionário. Dormi, comi, tinha, disse, veio e outras flexões do dia a dia entram como palavra conhecida; só palavra de verdade desconhecida vai aprender o sentido. E ele fala sozinho: após 40s de silêncio manda uma continuação Markov sem spam, e !sozinho liga o monólogo contínuo — pesquisa tema, aprende e gera tudo com Markov; !sozinho desliga.",
             "10.6: ele identifica a frase antes de agir — pergunta e fato ele pesquisa; conversa pessoal e opinião ele responde do cérebro com Markov, sem pesquisar à toa; e palavra que ele não conhece ele pesquisa o sentido no Wikcionário, aprende e depois monta texto usando a palavra nova. Sem IA: é regra com peso, dicionário e Markov.",
             "10.5: contexto e memória melhores — ele guarda entidade, temas quentes, fatos e pares de conversa entre aberturas, resolve pronome (“quando ela morreu?” pesquisa a pessoa certa, sem trocar), aprende idade/favorito/gostos em lista e aceita correção. E easter egg pros EUA: se o usuário de lá (idioma inglês) falar só “yoio”, ele responde “hey it's me, it's Verity”. No Brasil continua normal, sem a frase.",
             "10.4: Minha senha nas Configurações, logo acima de Sair da conta (e dentro da categoria Sair da conta) — toca e aparece o pop-up Sua senha atual, com a mesma senha salva neste aparelho (random.org, fallback local).",
@@ -929,7 +930,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/10.6 (Android)");
+                c.setRequestProperty("User-Agent","yoio/10.7 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String digitos=readAll(c).replaceAll("[^0-9]","");
                     if(digitos.length()>=8){ senha=digitos.substring(0,8); via=true; }
@@ -959,7 +960,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/10.6 (Android)");
+                c.setRequestProperty("User-Agent","yoio/10.7 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String resp=readAll(c);
                     String digitos=resp.replaceAll("[^0-9]","");
@@ -1311,10 +1312,10 @@ public class MainActivity extends Activity {
             catch(Throwable ignored){}
             final String r=remota==null?null:remota.trim();
             handler.post(new Runnable(){public void run(){
-                if(r==null) infoDialog("Atualização","Não consegui verificar agora (sem internet?). Você está na 10.6.");
-                else if(r.equals("10.6")||r.compareTo("10.6")<0) infoDialog("Atualização","Tá certinho ✅ você está na versão mais nova: 10.6");
+                if(r==null) infoDialog("Atualização","Não consegui verificar agora (sem internet?). Você está na 10.7.");
+                else if(r.equals("10.7")||r.compareTo("10.7")<0) infoDialog("Atualização","Tá certinho ✅ você está na versão mais nova: 10.7");
                 else dialogBuilder().setTitle("Atualização")
-                    .setMessage("Você está desatualizado: sua versão é 10.6, a mais nova é "+r+".")
+                    .setMessage("Você está desatualizado: sua versão é 10.7, a mais nova é "+r+".")
                     .setPositiveButton("Atualizar agora",new android.content.DialogInterface.OnClickListener(){
                         public void onClick(android.content.DialogInterface d,int w){
                             try{ startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
@@ -1333,7 +1334,7 @@ public class MainActivity extends Activity {
         LinearLayout upd=new LinearLayout(this); upd.setOrientation(LinearLayout.VERTICAL);
         upd.setBackground(round(0xff2e7d32,28)); upd.setPadding(dp(18),dp(16),dp(18),dp(16));
         upd.addView(tv("Atualização do yoio",18,0xffffffff,true));
-        TextView updSub=tv("Você está na 10.6 · atualiza aqui dentro mesmo",14,0xffffffff,false);
+        TextView updSub=tv("Você está na 10.7 · atualiza aqui dentro mesmo",14,0xffffffff,false);
         updSub.setPadding(0,dp(4),0,dp(10)); upd.addView(updSub);
         TextView updBtn=tv("Verificar e atualizar",15,0xffffffff,true);
         updBtn.setBackground(round(0x33000000,20)); updBtn.setPadding(dp(16),dp(10),dp(16),dp(10));
@@ -1342,7 +1343,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams updP=lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
         updP.setMargins(0,dp(6),0,dp(10)); box.addView(upd,updP);
         updBtn.setOnClickListener(new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
-        settingRow(box,"Verificar atualização","Você está na 10.6 · toque para ver se está certinho ou desatualizado",
+        settingRow(box,"Verificar atualização","Você está na 10.7 · toque para ver se está certinho ou desatualizado",
             new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
         settingRow(box,tr("country_setting"),(pais.length()>0?pais+" · ":"")+idiomaAtual().toUpperCase(Locale.US),
             new View.OnClickListener(){public void onClick(View v){showCountry(true);}});
@@ -3307,7 +3308,7 @@ public class MainActivity extends Activity {
             java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                 "https://www.random.org/integers/?num=1&min=0&max=100&col=1&base=10&format=plain&rnd=new").openConnection();
             c.setConnectTimeout(2500); c.setReadTimeout(2500);
-            c.setRequestProperty("User-Agent","yoio/10.6 (Android)");
+            c.setRequestProperty("User-Agent","yoio/10.7 (Android)");
             java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
             String line=br.readLine(); br.close();
             if(line!=null){ int v=Integer.parseInt(line.trim()); if(v>=0&&v<=100) return v; }
@@ -3335,9 +3336,9 @@ public class MainActivity extends Activity {
         }catch(Throwable ignored){}
     }
     String zapStatsText(){
-        String[] cmds={"chance","dado","moeda","escolhe","numero","sorteio","ship","sorte","azar","nivel","qi","beleza","crush","senha","status"};
+        String[] cmds={"sozinho","chance","dado","moeda","escolhe","numero","sorteio","ship","sorte","azar","nivel","qi","beleza","crush","senha","status"};
         StringBuilder sb=new StringBuilder();
-        sb.append("Versão 10.6 · Yoio 3.0 Hummingbird · motor YIO-2 (regras, sem IA)\n");
+        sb.append("Versão 10.7 · Yoio 3.0 Hummingbird · motor YIO-2 (regras, sem IA)\n");
         sb.append("Comandos usados: ").append(prefs.getInt("cmd:total",0)).append("\n");
         for(String c:cmds){ int n=prefs.getInt("cmd:"+c,0); if(n>0) sb.append("!").append(c).append(": ").append(n).append("\n"); }
         String hist=prefs.getString("cmd:hist","");
@@ -3384,7 +3385,7 @@ public class MainActivity extends Activity {
                     java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                         "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                     c.setConnectTimeout(2500); c.setReadTimeout(2500);
-                    c.setRequestProperty("User-Agent","yoio/10.6 (Android)");
+                    c.setRequestProperty("User-Agent","yoio/10.7 (Android)");
                     java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
                     String line=br.readLine(); br.close();
                     if(line!=null){ String d=line.replaceAll("[^0-9]",""); if(d.length()==8){ senha=d; via=true; } }
@@ -3512,7 +3513,7 @@ public class MainActivity extends Activity {
         if(n.equals("!comandos")||n.equals("!ajuda")){
             zapReply(text,"status",false,new java.util.function.Function<Integer,String>(){
                 public String apply(Integer pct){
-                    return "comandos de sorte 🐰\n!chance eu passar · qual a chance de chover hoje\n!dado · !dado 20 · !moeda\n!escolhe pizza ou sushi · !numero 1 100\n!sorteio ana, bia, caio · !ship ana + bia\n!sorte !azar !nivel !qi !beleza !crush\n!senha · !status · !zoar tema";
+                    return "comandos de sorte 🐰\n!chance eu passar · qual a chance de chover hoje\n!dado · !dado 20 · !moeda\n!escolhe pizza ou sushi · !numero 1 100\n!sorteio ana, bia, caio · !ship ana + bia\n!sorte !azar !nivel !qi !beleza !crush\n!senha · !status · !zoar tema\n!sozinho liga/desliga — monólogo Markov pesquisando e gerando";
                 }});
             return true;
         }
@@ -3561,6 +3562,7 @@ public class MainActivity extends Activity {
             } else runButtonTest(q);
             return;
         }
+        if(!zoarCmd&&handleSozinhoCommand(text)) return;
         if(!zoarCmd&&handleZapCommand(text)) return;
         if(!zoarCmd&&isYesNoQuestion(text)&&!isLocalCommand(text)&&!isFactualYesNo(text)){ runYesNo(text); return; }
         if((norm(text).equals("sair do quiz")||norm(text).equals("sair do teste"))&&noSearchActive){
@@ -12119,12 +12121,21 @@ public class MainActivity extends Activity {
         if(!sentido.endsWith(".")) sentido=sentido+".";
         try{ motorYio1.aprenderSentido(w,sentido); salvarMemoriaMotor(); }
         catch(Throwable ignored){}
+        // 10.7 Markov visível: aprende o sentido por dentro e
+        // responde com frase montada natural usando a palavra,
+        // sem despejar o verbete cru do dicionário.
         String montada=null;
-        try{ montada=motorYio1.montarComPalavra(w); }catch(Throwable ignored){}
-        StringBuilder sb=new StringBuilder();
-        sb.append("\u201c").append(w).append("\u201d: ").append(sentido);
-        if(montada!=null&&montada.trim().length()>0)
-            sb.append("\n").append(montada.trim());
+        for(int i=0;i<6&&(montada==null||montada.trim().length()<8);i++){
+            try{ String g=motorYio1.montarComPalavra(w);
+                if(g!=null&&com.pedroca.yoio.motor.Autonomia.natural(g)) montada=g;
+            }catch(Throwable ignored){}
+        }
+        if(montada==null||montada.trim().length()<8)
+            montada=gerarFalaSozinha(w);
+        if(montada==null||montada.trim().length()<8)
+            montada=cutSentence(w+" "+sentido,1);
+        if(montada==null||montada.trim().length()<8) return null;
+        StringBuilder sb=new StringBuilder(montada.trim());
         if(e.source!=null&&e.source.length()>0)
             sb.append("\nFonte: ").append(e.source);
         return sb.toString();
@@ -13241,6 +13252,9 @@ public class MainActivity extends Activity {
                 out=mirrorSubject(out,raw);
                 out=hardCutWords(out,kw);
             }
+            // 10.7: frase montada natural, sem verbete cru vazando
+            if(out.length()>0&&!com.pedroca.yoio.motor.Autonomia.natural(out))
+                out="";
             return out;
         }catch(Throwable ignored){ return ""; }
     }
@@ -15568,42 +15582,189 @@ public class MainActivity extends Activity {
             +cutWordFreq().size()+" palavras com frequência global e "+cutConnectionCount()
             +" conexões de trigramas ponderadas para costurar metades e gerar por Markov, sem resposta pronta. Eu aprendo palavras da conversa e da pesquisa, guardo no aparelho e respondo de forma simples e direta, sem frase de poema.";
     }
-    // Autonomia: yoio manda uma continuação sozinho, sem spam.
+    // 10.7 Autonomia: falar sozinho sem spam + monólogo !sozinho.
+    // Follow-up: 40s de silêncio -> 1 continuação Markov, cooldown
+    // 10 min, cancela se a pessoa falar/digitar. Monólogo: !sozinho
+    // liga e ele gera contínuo (pesquisa tema a cada 3 ciclos,
+    // aprende com a pesquisa e o Markov monta a fala), !sozinho
+    // desliga. Teto de 200 falas por sessão pra não esquecer ligado.
+    Runnable autonomousRunnable=null;
+    Runnable monologueRunnable=null;
+    Chat monologueTarget=null;
+    int monologueCount=0;
+    boolean monologueBusy=false;
+    final java.util.Set<String> monologueSeen=new java.util.HashSet<String>();
+    boolean monologueOn(){ return prefs!=null&&prefs.getBoolean("monologo:on",false); }
+    String gerarFalaSozinha(String seedBase){
+        String[] temas={"musica","lore","sonho","cidade","escola","futuro",
+            "memoria","natureza","conversa","noite","amizade","tempo"};
+        for(int tentativa=0;tentativa<6;tentativa++){
+            String topic=chooseOwnTopic(seedBase==null||seedBase.length()==0
+                ?temas[random.nextInt(temas.length)]:seedBase);
+            String seed=topic.trim().split(" ")[0];
+            String msg=null;
+            // Markovify estilo local primeiro (sem API): state_size=2,
+            // rejeição por overlap, frase natural sem verbete cru.
+            try{ msg=motorYio1.montarMarkovify(seed); }catch(Throwable ignored){}
+            if(msg==null||!com.pedroca.yoio.motor.Autonomia.natural(msg))
+                try{ msg=motorYio1.montarComPalavra(seed); }catch(Throwable ignored){}
+            if(msg==null||msg.trim().length()<8)
+                msg=cutSentence(topic+" "+seed,random.nextInt(6));
+            if(msg==null||msg.trim().length()<8) msg=antiGenerate(topic,1,2);
+            String limpa=com.pedroca.yoio.motor.Autonomia.limpar(msg,null);
+            if(limpa!=null&&!monologueSeen.contains(norm(limpa))){
+                monologueSeen.add(norm(limpa));
+                if(monologueSeen.size()>60) monologueSeen.clear();
+                return limpa;
+            }
+            seedBase=temas[random.nextInt(temas.length)];
+        }
+        return null;
+    }
     void scheduleAutonomousFollowUp(final Chat target,final String userText,final String botText){
         try{
-            if(!cfgBool("autonomy",true)) return;
-            if(target==null||handler==null) return;
-            if(isZoarCommand(userText)) return; // parodia nao vira continuacao/aprendizado
-            if(isVerityTrigger(userText)) return; // 10.5: frase sozinha, sem continuacao
-            String t=canonical(userText);
-            if(t.length()<3||quizActive||noSearchActive||trainingActive||awaitingButtonTest) return;
-            if(t.matches("^(ajuda|apis|tchau|obrigado|obrigada|sim|nao|ok|beleza)$")) return;
+            if(target==null||handler==null||monologueOn()) return;
+            if(isZoarCommand(userText)||isVerityTrigger(userText)) return;
+            boolean ocupado=quizActive||noSearchActive||trainingActive||awaitingButtonTest;
             long now=System.currentTimeMillis();
             long last=prefs==null?0:prefs.getLong("brain:last_followup",0);
-            if(now-last<90000) return;
-            if(prefs!=null) prefs.edit().putLong("brain:last_followup",now).apply();
+            if(!com.pedroca.yoio.motor.Autonomia.podeAgendar(
+                    cfgBool("autonomy",true),now,last,canonical(userText),ocupado)) return;
+            if(autonomousRunnable!=null) handler.removeCallbacks(autonomousRunnable);
             final int sizeAtSchedule=target.msgs.size();
-            handler.postDelayed(new Runnable(){public void run(){
+            autonomousRunnable=new Runnable(){public void run(){
                 try{
-                    if(current!=target||target.msgs.size()!=sizeAtSchedule) return;
-                    if(quizActive||noSearchActive||trainingActive||awaitingButtonTest) return;
+                    boolean digitando=composer!=null
+                        &&composer.getText().toString().trim().length()>0;
+                    long last2=prefs==null?0:prefs.getLong("brain:last_followup",0);
+                    if(!com.pedroca.yoio.motor.Autonomia.podeEnviar(
+                            cfgBool("autonomy",true)&&!monologueOn(),
+                            System.currentTimeMillis(),last2,sizeAtSchedule,
+                            target.msgs.size(),current==target,
+                            "main".equals(screen)&&email.length()>0,
+                            quizActive||noSearchActive||trainingActive||awaitingButtonTest,
+                            digitando)) return;
                     String topic=brainTopicPhrase(userText);
-                    // Escolhe assunto sozinho: conversa recente, assunto
-                    // pesquisado ou palavra aprendida, sem frase pronta.
-                    topic=chooseOwnTopic(topic.length()>0?topic:"conversa");
-                    String seed=topic.length()>0?topic.split(" ")[0]:"conversa";
-                    String msg=cutSentence(topic+" "+userText,random.nextInt(6));
-                    if(msg.length()==0) msg=antiGenerate(topic,1,2);
+                    String msg=gerarFalaSozinha(topic.length()>0?topic:"conversa");
+                    if(msg==null) return;
                     final Msg reply=new Msg(false,msg);
                     final TextView typing=showTyping();
                     handler.postDelayed(new Runnable(){public void run(){
                         hideTyping(typing);
-                        if(current!=target) return;
-                        target.msgs.add(reply); saveChats(); addBubble(reply); scrollToBottom(); renderChatList();
+                        if(current!=target||target.msgs.size()!=sizeAtSchedule) return;
+                        if(prefs!=null) prefs.edit().putLong("brain:last_followup",
+                            System.currentTimeMillis()).apply();
+                        target.msgs.add(reply); saveChats(); addBubble(reply);
+                        scrollToBottom(); renderChatList();
                     }},900);
                 }catch(Throwable ignored){}
-            }},30000);
+            }};
+            handler.postDelayed(autonomousRunnable,
+                com.pedroca.yoio.motor.Autonomia.SILENCIO_MS);
         }catch(Throwable ignored){}
+    }
+    void setMonologue(boolean on,final Chat target){
+        if(prefs!=null) prefs.edit().putBoolean("monologo:on",on).apply();
+        if(monologueRunnable!=null) handler.removeCallbacks(monologueRunnable);
+        if(autonomousRunnable!=null) handler.removeCallbacks(autonomousRunnable);
+        if(on){
+            monologueTarget=target!=null?target:current;
+            monologueCount=0; monologueSeen.clear();
+            scheduleMonologue(2500);
+        }
+    }
+    void scheduleMonologue(long delay){
+        if(monologueRunnable!=null) handler.removeCallbacks(monologueRunnable);
+        monologueRunnable=new Runnable(){public void run(){ monologueStep(); }};
+        handler.postDelayed(monologueRunnable,delay);
+    }
+    void monologueStep(){
+        try{
+            final Chat target=monologueTarget;
+            boolean ocupado=quizActive||noSearchActive||trainingActive
+                ||awaitingButtonTest||monologueBusy;
+            if(!com.pedroca.yoio.motor.Autonomia.podeMonologar(
+                    monologueOn()&&cfgBool("autonomy",true),
+                    "main".equals(screen)&&email.length()>0,
+                    target!=null&&current==target,ocupado,monologueCount)){
+                if(monologueOn()&&monologueCount>=
+                        com.pedroca.yoio.motor.Autonomia.MONOLOGO_MAX_SESSAO){
+                    setMonologue(false,target);
+                    Msg fim=new Msg(false,"parei o monólogo por aqui 🐰 manda !sozinho pra eu voltar a falar sozinho.");
+                    if(target!=null){ target.msgs.add(fim); saveChats();
+                        if(current==target){ addBubble(fim); scrollToBottom(); } }
+                    return;
+                }
+                if(monologueOn()) scheduleMonologue(15000); // pausado, tenta de novo
+                return;
+            }
+            monologueBusy=true;
+            final int ciclo=monologueCount+1;
+            final boolean pesquisar=
+                com.pedroca.yoio.motor.Autonomia.cicloDePesquisa(ciclo)
+                &&temInternet();
+            answerExecutor.execute(new Runnable(){public void run(){
+                String seed=null;
+                try{
+                    String topic=chooseOwnTopic("conversa");
+                    seed=topic.trim().split(" ")[0];
+                    if(pesquisar){
+                        // Pesquisa o tema, aprende (doSearch recorta e
+                        // guarda no cérebro) e gera com o que aprendeu:
+                        // a fala é do Markov, não despejo da pesquisa.
+                        String achado=doSearch(topic,"web:"+topic);
+                        java.util.List<String> chaves=cutKeywords(
+                            topic+" "+(achado==null?"":achado));
+                        if(!chaves.isEmpty())
+                            seed=chaves.get(random.nextInt(
+                                Math.min(4,chaves.size())));
+                    }
+                }catch(Throwable ignored){}
+                final String fala=gerarFalaSozinha(seed);
+                handler.post(new Runnable(){public void run(){
+                    monologueBusy=false;
+                    if(!monologueOn()||target==null||current!=target){
+                        if(monologueOn()) scheduleMonologue(15000);
+                        return;
+                    }
+                    if(fala!=null){
+                        monologueCount++;
+                        if(prefs!=null) prefs.edit().putLong("brain:last_followup",
+                            System.currentTimeMillis()).apply();
+                        Msg reply=new Msg(false,fala);
+                        target.msgs.add(reply); saveChats(); addBubble(reply);
+                        scrollToBottom(); renderChatList();
+                    }
+                    scheduleMonologue(
+                        com.pedroca.yoio.motor.Autonomia.MONOLOGO_INTERVALO_MS);
+                }});
+            }});
+        }catch(Throwable ignored){ monologueBusy=false;
+            if(monologueOn()) scheduleMonologue(15000); }
+    }
+    boolean handleSozinhoCommand(String raw){
+        String t=canonical(raw);
+        boolean status=com.pedroca.yoio.motor.Autonomia.ehStatusSozinho(t);
+        Boolean novo=com.pedroca.yoio.motor.Autonomia.interpretarSozinho(t,monologueOn());
+        if(!status&&novo==null) return false;
+        zapCount("sozinho",raw.trim());
+        final Chat target=current;
+        String ans;
+        if(status){
+            ans=monologueOn()
+                ?"monólogo ligado 🐰 já falei "+monologueCount+" vez(es) sozinho nesta sessão. Manda !sozinho desliga pra parar."
+                :"monólogo desligado. Manda !sozinho pra eu falar sozinho sem parar (pesquiso tema, aprendo e gero com Markov).";
+        }else if(novo.booleanValue()){
+            setMonologue(true,target);
+            ans="tá, vou falar sozinho 🐰 pesquiso tema, aprendo e gero tudo com Markov, uma fala a cada ~12s. Manda !sozinho desliga quando enjoar.";
+        }else{
+            setMonologue(false,target);
+            ans="parei de falar sozinho 🐰";
+        }
+        Msg reply=new Msg(false,ans);
+        if(target!=null){ target.msgs.add(reply); saveChats();
+            if(current==target){ addBubble(reply); scrollToBottom(); } }
+        return true;
     }
 
 

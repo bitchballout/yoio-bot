@@ -82,5 +82,28 @@ a rota por sinais com peso — sem IA, sem LLM:
 
 "Conhecida" = dicionário privado, vocabulário aprendido do Montador,
 palavras comuns do dia a dia ou flexão de uma conhecida
-(comprei/comprando → comprar). Nome próprio com maiúscula é entidade,
+(comprei/comprando → comprar; 10.7: dormi/comi/tinha/disse/veio e
+outras flexões comuns também — "eu dormi nada" é conversa, não
+dicionário). Nome próprio com maiúscula é entidade,
 não palavra de dicionário.
+
+
+## Falar sozinho e monólogo (10.7)
+
+Após 40s de silêncio, o yoio pode mandar uma continuação montada pelo
+Markov a partir do assunto da conversa/memória — no máximo uma por
+silêncio, com cooldown de 10 minutos, cancelando se a pessoa falar ou
+digitar, e nunca depois de comando, dor ou despedida. Desligável em
+Configurações (autonomia).
+
+Com `!sozinho`, entra o monólogo contínuo: a cada ~12s ele gera uma
+fala com Markov; a cada 3 ciclos, pesquisa um tema antes, aprende com
+a pesquisa (recorta e guarda no cérebro) e gera a fala com o que
+aprendeu — sem despejar a pesquisa. `!sozinho desliga` para,
+`!sozinho status` mostra o estado, e há teto de 200 falas por sessão.
+A geração usa Markovify estilo local (`motor/Markovify.java`, Java puro,
+sem API): cadeia com state_size configurável, make_sentence com
+tentativas e rejeição por overlap (não copia frase do corpus), frase
+curta, começo pela palavra dada e combinação de modelos com pesos.
+Frase montada passa por filtro de naturalidade: verbete cru de
+dicionário ("dormi flexão de dormir...") não vaza pra conversa.

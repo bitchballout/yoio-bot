@@ -8,7 +8,7 @@
 
 Um chatbot brasileiro, de código aberto, feito com regras e sem IA, tentando ser comunicativo para o mundo todo.
 
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-10.6-brightgreen)](https://github.com/bitchballout/yoio-bot/releases)
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-10.7-brightgreen)](https://github.com/bitchballout/yoio-bot/releases)
 [![Modelo](https://img.shields.io/badge/modelo-Yoio%203.0%20Hummingbird-blue)](https://yoio.is-a.software/sobre)
 [![Motor](https://img.shields.io/badge/motor-YIO--2-purple)](https://github.com/bitchballout/yoio-motor)
 [![Brasileiro](https://img.shields.io/badge/origem-Brasil-green)](https://yoio.is-a.software)
@@ -23,6 +23,18 @@ Um chatbot brasileiro, de código aberto, feito com regras e sem IA, tentando se
 ---
 
 Homepage oficial: https://yoio.is-a.software/
+
+## Flexão comum conhecida (10.7)
+
+"Eu dormi nada" é conversa natural: flexões comuns (dormi, comi, tinha,
+disse, veio, dormindo, dormiria...) já são palavra conhecida e não vão
+ao Wikcionário. Só palavra de verdade desconhecida aprende o sentido.
+
+Ele também **fala sozinho**: após 40s de silêncio, manda uma continuação
+montada pelo Markov (cooldown de 10 min, cancela se você falar — sem spam).
+E `!sozinho` liga o **monólogo contínuo**: ele pesquisa temas, aprende com
+a pesquisa e gera tudo com Markov (Markovify estilo local, sem API: state_size=2, rejeição por overlap), uma fala a cada ~12s, até você mandar
+`!sozinho desliga` (teto de 200 falas por sessão).
 
 ## Classificador de frase (10.6)
 
@@ -65,7 +77,7 @@ Quem controla o yoio? **As regras decidem, o Markov monta o texto.** Sem IA.
 O **yoio** é um chatbot brasileiro, de código aberto, pessoal, gratuito e não comercial, construído inteiramente com regras. Não utiliza inteligência artificial nem modelos de linguagem: ele aprende com a conversa, monta as próprias frases com um motor de Markov, pesquisa por dentro e responde com o jeito dele.
 
 - **Modelo:** Yoio 3.0 Hummingbird (Beija-Flor)
-- **Versão atual:** 10.6
+- **Versão atual:** 10.7
 - **Motor:** YIO-2, segunda geração (repositório [yoio-motor](https://github.com/bitchballout/yoio-motor))
 - **Plataforma:** Android nativo em Java, sem WebView no app principal
 - **Conta:** login por nome de usuário, com link mágico opcional
