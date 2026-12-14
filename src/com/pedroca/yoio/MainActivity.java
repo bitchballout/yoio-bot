@@ -91,6 +91,10 @@ public class MainActivity extends Activity {
             for(String f:m.frases()) motorYio1.aprenderFrase(f);
             for(String g:m.gostos()) motorYio1.aprenderGosto(g);
             motorYio1.montador.desserializar(prefs.getString("motor:montador",""));
+            // 10.5: pares QnA e contexto/entidade/fatos sobrevivem
+            // ao fechar o app (antes QnA zerava a cada abertura).
+            motorYio1.qna.desserializar(prefs.getString("motor:qna",""));
+            motorYio1.desserializarContexto(prefs.getString("motor:contexto",""));
             // Markov pra tudo: corpus nasce do dicionario (exemplo de
             // cada verbete) pra montar desde a primeira conversa.
             for(String palavra:motorYio1.dicionario.palavras()){
@@ -113,14 +117,17 @@ public class MainActivity extends Activity {
         }catch(Throwable ignored){}
     }
     long ultimoSalvarMotor=0;
-    void salvarMemoriaMotor(){
+    void salvarMemoriaMotor(){ salvarMemoriaMotor(false); }
+    void salvarMemoriaMotor(boolean force){
         long agora=System.currentTimeMillis();
-        if(agora-ultimoSalvarMotor<10000) return; // coalesce: no max 1x/10s
+        if(!force&&agora-ultimoSalvarMotor<10000) return; // coalesce: no max 1x/10s
         ultimoSalvarMotor=agora;
         try{ String corpus=motorYio1.montador.serializar();
             if(corpus.length()>300000) corpus=corpus.substring(corpus.length()-300000);
             prefs.edit().putString("motor:memoria",motorYio1.memoria.serializar())
-                .putString("motor:montador",corpus).apply(); }
+                .putString("motor:montador",corpus)
+                .putString("motor:qna",motorYio1.qna.serializarLimite(300,200000))
+                .putString("motor:contexto",motorYio1.serializarContexto()).apply(); }
         catch(Throwable ignored){}
     }
     // Markov/Montador o tempo inteiro: montar e escolher texto sem
@@ -285,7 +292,7 @@ public class MainActivity extends Activity {
     int drawerToken=0;
     boolean whatsNewShownThisSession=false;
     AlertDialog whatsNewDialog=null;
-    static final int WHATS_NEW_VERSION=87;
+    static final int WHATS_NEW_VERSION=88;
     String pais=""; String idioma="pt"; boolean paisFromSettings=false;
     final Runnable reminderRunnable=new Runnable(){public void run(){ checkReminders(); }};
     long answerSeqCounter=0; long answerDeliverSeq=1;
@@ -340,6 +347,7 @@ public class MainActivity extends Activity {
     int chatFontSize(){int f=cfgInt("font",16);return f<13?13:(f>20?20:f);}
     String applyPersonalization(String ans){
         if(ans==null||ans.length()==0) return ans;
+        if(ans.trim().equals("hey it's me, it's Verity")) return ans; // 10.5: frase exata
         String out=ans.replaceAll("(?i)(Entendi\\.\\s*)?Fico por aqui se precisar[^.]*\\.\\s*","");
         if(cfgBool("direct",true)){
             out=out.replaceFirst("^Entendi\\.\\s*","").replaceFirst("^Direto:\\s*","");
@@ -414,6 +422,7 @@ public class MainActivity extends Activity {
         TextView sub=tv("Versão "+version+" · modelo Yoio 3.0 Hummingbird (Beija-Flor) · motor YIO-2",13,muted(),false);
         sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(4),0,dp(12)); box.addView(sub);
         String[] items={
+            "10.5: contexto e memória melhores — ele guarda entidade, temas quentes, fatos e pares de conversa entre aberturas, resolve pronome (“quando ela morreu?” pesquisa a pessoa certa, sem trocar), aprende idade/favorito/gostos em lista e aceita correção. E easter egg pros EUA: se o usuário de lá (idioma inglês) falar só “yoio”, ele responde “hey it's me, it's Verity”. No Brasil continua normal, sem a frase.",
             "10.4: Minha senha nas Configurações, logo acima de Sair da conta (e dentro da categoria Sair da conta) — toca e aparece o pop-up Sua senha atual, com a mesma senha salva neste aparelho (random.org, fallback local).",
             "10.3: comando chance e comandos de zap bot — !chance, !dado, !moeda, !escolhe, !numero, !sorteio, !ship, !sorte, !azar, !nivel, !qi, !beleza, !crush, !senha e !status, com porcentagem aleatória (random.org, fallback local), ship consistente no dia, histórico e estatísticas em Configurações. Manda !chance eu passar ou qual a chance de chover hoje.",
             "10.2: pop-up da senha atual — ao gerar a senha, aparece a janela: sua senha atual, por favor não revele a ninguém.",
@@ -695,6 +704,13 @@ public class MainActivity extends Activity {
         return i+"-"+regiaoPais();
     }
     String klDdg(){ return regiaoPais().toLowerCase(Locale.US)+"-"+idiomaAtual(); }
+    // 10.5: easter egg EUA/en — falar só "yoio" (com ou sem
+    // pontuação) responde a frase do Verity, exata. Outro país/
+    // idioma segue o fluxo normal.
+    boolean isVerityTrigger(String raw){
+        if(raw==null||!norm(raw).equals("yoio")) return false;
+        return "en".equals(idiomaAtual())||"US".equals(regiaoPais());
+    }
     String[] wikiLangs(){
         java.util.List<String> l=new ArrayList<String>();
         l.add(idiomaAtual()); if(!l.contains("pt"))l.add("pt"); if(!l.contains("en"))l.add("en");
@@ -709,6 +725,7 @@ public class MainActivity extends Activity {
             if(ans==null||alvo.equals("pt")) return ans;
             if(userText!=null&&userText.trim().startsWith("!")) return ans; // comando, ex. !zoar
             if(ans.trim().equals("euem")) return ans;
+            if(ans.trim().equals("hey it's me, it's Verity")) return ans; // 10.5: ja em ingles
             if(!temInternet()) return ans;
             // protege URLs/e-mails com marcadores
             java.util.List<String> protegidos=new ArrayList<String>();
@@ -911,7 +928,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/10.4 (Android)");
+                c.setRequestProperty("User-Agent","yoio/10.5 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String digitos=readAll(c).replaceAll("[^0-9]","");
                     if(digitos.length()>=8){ senha=digitos.substring(0,8); via=true; }
@@ -941,7 +958,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/10.4 (Android)");
+                c.setRequestProperty("User-Agent","yoio/10.5 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String resp=readAll(c);
                     String digitos=resp.replaceAll("[^0-9]","");
@@ -1293,10 +1310,10 @@ public class MainActivity extends Activity {
             catch(Throwable ignored){}
             final String r=remota==null?null:remota.trim();
             handler.post(new Runnable(){public void run(){
-                if(r==null) infoDialog("Atualização","Não consegui verificar agora (sem internet?). Você está na 10.4.");
-                else if(r.equals("10.4")||r.compareTo("10.4")<0) infoDialog("Atualização","Tá certinho ✅ você está na versão mais nova: 10.4");
+                if(r==null) infoDialog("Atualização","Não consegui verificar agora (sem internet?). Você está na 10.5.");
+                else if(r.equals("10.5")||r.compareTo("10.5")<0) infoDialog("Atualização","Tá certinho ✅ você está na versão mais nova: 10.5");
                 else dialogBuilder().setTitle("Atualização")
-                    .setMessage("Você está desatualizado: sua versão é 10.4, a mais nova é "+r+".")
+                    .setMessage("Você está desatualizado: sua versão é 10.5, a mais nova é "+r+".")
                     .setPositiveButton("Atualizar agora",new android.content.DialogInterface.OnClickListener(){
                         public void onClick(android.content.DialogInterface d,int w){
                             try{ startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
@@ -1315,7 +1332,7 @@ public class MainActivity extends Activity {
         LinearLayout upd=new LinearLayout(this); upd.setOrientation(LinearLayout.VERTICAL);
         upd.setBackground(round(0xff2e7d32,28)); upd.setPadding(dp(18),dp(16),dp(18),dp(16));
         upd.addView(tv("Atualização do yoio",18,0xffffffff,true));
-        TextView updSub=tv("Você está na 10.4 · atualiza aqui dentro mesmo",14,0xffffffff,false);
+        TextView updSub=tv("Você está na 10.5 · atualiza aqui dentro mesmo",14,0xffffffff,false);
         updSub.setPadding(0,dp(4),0,dp(10)); upd.addView(updSub);
         TextView updBtn=tv("Verificar e atualizar",15,0xffffffff,true);
         updBtn.setBackground(round(0x33000000,20)); updBtn.setPadding(dp(16),dp(10),dp(16),dp(10));
@@ -1324,7 +1341,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams updP=lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
         updP.setMargins(0,dp(6),0,dp(10)); box.addView(upd,updP);
         updBtn.setOnClickListener(new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
-        settingRow(box,"Verificar atualização","Você está na 10.4 · toque para ver se está certinho ou desatualizado",
+        settingRow(box,"Verificar atualização","Você está na 10.5 · toque para ver se está certinho ou desatualizado",
             new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
         settingRow(box,tr("country_setting"),(pais.length()>0?pais+" · ":"")+idiomaAtual().toUpperCase(Locale.US),
             new View.OnClickListener(){public void onClick(View v){showCountry(true);}});
@@ -2315,7 +2332,12 @@ public class MainActivity extends Activity {
         if("settings".equals(screen)){ showMain(); return; }
         super.onBackPressed();
     }
+    @Override protected void onPause(){
+        super.onPause();
+        try{ salvarMemoriaMotor(true); }catch(Throwable ignored){}
+    }
     @Override protected void onDestroy(){
+        try{ salvarMemoriaMotor(true); }catch(Throwable ignored){}
         try{ if(pendingSaveChats!=null){ handler.removeCallbacks(pendingSaveChats); pendingSaveChats=null; }
              saveChatsNow(); }catch(Throwable ignored){}
         try{ if(whatsNewDialog!=null) whatsNewDialog.dismiss(); }catch(Throwable ignored){}
@@ -3284,7 +3306,7 @@ public class MainActivity extends Activity {
             java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                 "https://www.random.org/integers/?num=1&min=0&max=100&col=1&base=10&format=plain&rnd=new").openConnection();
             c.setConnectTimeout(2500); c.setReadTimeout(2500);
-            c.setRequestProperty("User-Agent","yoio/10.4 (Android)");
+            c.setRequestProperty("User-Agent","yoio/10.5 (Android)");
             java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
             String line=br.readLine(); br.close();
             if(line!=null){ int v=Integer.parseInt(line.trim()); if(v>=0&&v<=100) return v; }
@@ -3314,7 +3336,7 @@ public class MainActivity extends Activity {
     String zapStatsText(){
         String[] cmds={"chance","dado","moeda","escolhe","numero","sorteio","ship","sorte","azar","nivel","qi","beleza","crush","senha","status"};
         StringBuilder sb=new StringBuilder();
-        sb.append("Versão 10.4 · Yoio 3.0 Hummingbird · motor YIO-2 (regras, sem IA)\n");
+        sb.append("Versão 10.5 · Yoio 3.0 Hummingbird · motor YIO-2 (regras, sem IA)\n");
         sb.append("Comandos usados: ").append(prefs.getInt("cmd:total",0)).append("\n");
         for(String c:cmds){ int n=prefs.getInt("cmd:"+c,0); if(n>0) sb.append("!").append(c).append(": ").append(n).append("\n"); }
         String hist=prefs.getString("cmd:hist","");
@@ -3361,7 +3383,7 @@ public class MainActivity extends Activity {
                     java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                         "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                     c.setConnectTimeout(2500); c.setReadTimeout(2500);
-                    c.setRequestProperty("User-Agent","yoio/10.4 (Android)");
+                    c.setRequestProperty("User-Agent","yoio/10.5 (Android)");
                     java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
                     String line=br.readLine(); br.close();
                     if(line!=null){ String d=line.replaceAll("[^0-9]",""); if(d.length()==8){ senha=d; via=true; } }
@@ -3661,8 +3683,11 @@ public class MainActivity extends Activity {
     void rememberContext(String user,String bot){
         try{ motorYio1.aprenderFrase(user);
             if(bot!=null&&bot.length()>0){ motorYio1.aprenderPar(user,bot);
-                if(!user.trim().toLowerCase(Locale.US).startsWith("!zoar"))
-                    motorYio1.aprenderPesquisa(bot); }
+                if(!user.trim().toLowerCase(Locale.US).startsWith("!zoar")
+                   &&!bot.trim().equals("hey it's me, it's Verity")
+                   &&!bot.trim().equals("euem")){
+                    motorYio1.aprenderPesquisa(bot);
+                    motorYio1.aprenderResposta(bot); } }
             salvarMemoriaMotor(); }catch(Throwable ignored){}
         if(!cfgBool("memory",true)) return;
         if(user==null) user=""; if(bot==null) bot="";
@@ -3693,19 +3718,22 @@ public class MainActivity extends Activity {
             prefs.edit().putString("mem:last_topic",topic).apply();
             java.util.List<String> topics=storedLines("mem:topics");
             topics.remove(topic); topics.add(topic);
-            while(topics.size()>8) topics.remove(0);
+            while(topics.size()>12) topics.remove(0);
+            motorYio1.estado.definirTema(topic);
             saveLines("mem:topics",topics);
         }
         java.util.List<String> hist=storedLines("mem:history");
         String entry="Você: "+truncateText(user.replace("\n"," "),90)
             +" | yoio: "+truncateText(bot.replace("\n"," "),110);
         hist.add(entry);
-        while(hist.size()>12) hist.remove(0);
+        while(hist.size()>40) hist.remove(0);
         saveLines("mem:history",hist);
         updateConversationSummary();
     }
     String deriveTopic(String raw){
         if(raw==null) return "";
+        String entidade=com.pedroca.yoio.motor.Entidade.principal(raw);
+        if(entidade!=null&&entidade.length()>=2) return entidade;
         String t=norm(raw);
         if(t.length()<3||t.matches("^(oi|ola|bom dia|boa tarde|boa noite|obrigad.*|tchau|ajuda|repete.*)$")) return "";
         java.util.Set<String> stop=new java.util.HashSet<String>(java.util.Arrays.asList(
@@ -3769,7 +3797,9 @@ public class MainActivity extends Activity {
         String lastUser=prefs.getString("mem:last_user","");
         String lastBot=prefs.getString("mem:last_bot","");
         if(t.contains("assunto")||t.contains("falando")||t.equals("sobre o que")){
-            if(topic.length()>0) return "Estávamos falando de \""+topic+"\".";
+            java.util.List<String> quentes=motorYio1.contextoLongo.assuntos(3);
+            if(topic.length()>0) return "Estávamos falando de \""+topic+"\""
+                +(quentes.isEmpty()?"":", com "+String.join(", ",quentes)+" quente no contexto")+".";
             if(lastUser.length()>0) return "O assunto anterior foi a sua mensagem: \""+truncateText(lastUser,120)+"\".";
             return "Ainda não temos um assunto anterior guardado.";
         }
@@ -3781,6 +3811,9 @@ public class MainActivity extends Activity {
             return "Ainda não tenho uma resposta anterior para explicar.";
         }
         // e isso? / e depois? / continua
+        if(topic.length()==0&&motorYio1.estado.entidade()!=null)
+            topic=motorYio1.estado.entidade();
+        if(topic.length()==0) topic=motorYio1.contextoLongo.assunto();
         if(topic.length()>0||lastBot.length()>0){
             StringBuilder sb=new StringBuilder();
             if(topic.length()>0) sb.append("Isso é sobre \"").append(topic).append("\". ");
@@ -5445,6 +5478,24 @@ public class MainActivity extends Activity {
                 theme=theme.replaceAll("[?!.]+$","").trim();
                 return "zoar:"+theme;
             }
+        }
+        if(isVerityTrigger(raw)) return null; // 10.5: easter egg local, sem pesquisa
+        // 10.5: pronome com contexto resolve pra entidade/tema certo
+        // ("quando ela morreu?" -> "quando SOPHIE morreu"), sem
+        // pesquisar "ela" solto e trazer outra pessoa.
+        if(raw!=null&&!isContextFollowUp(raw)
+           &&norm(raw).matches(".*\\b(ela|ele|dela|dele|isso|disso|nisso)\\b.*")
+           &&contentTokens(canonical(raw)).size()>=2){
+            if(motorYio1.estado.entidade()==null){
+                String topico=prefs==null?"":prefs.getString("mem:last_topic","");
+                String tn=norm(topico);
+                if(topico.length()>=3&&tn.split(" ").length<=4
+                   &&!tn.matches(".*\\b(quem|qual|quando|onde|como|porque|ela|ele|isso)\\b.*"))
+                    motorYio1.definirEntidade(topico.trim());
+            }
+            String resolvida=motorYio1.consultaPesquisa(raw);
+            if(resolvida!=null&&!norm(resolvida).equals(norm(raw)))
+                return "web:"+resolvida;
         }
         try{ currentQuestionType=classifyQuestion(raw); currentQuestionRaw=raw==null?"":raw; cutIdentify(raw); }catch(Throwable ignored){}
         if(raw!=null&&(raw.trim().length()>=700||raw.trim().split("\\s+").length>=120)) return null;
@@ -12078,6 +12129,10 @@ public class MainActivity extends Activity {
         int sep=kindQuery.indexOf(':');
         String kind=kindQuery.substring(0,sep), q=kindQuery.substring(sep+1).trim();
         if(!kind.equals("zoar")) prefs.edit().putString("mem:last_topic",q).apply();
+        try{ String entCtx=strictEntityPhrase(q);
+            if(entCtx!=null&&entCtx.length()>=2
+               &&!norm(entCtx).matches(".*\\b(ela|ele|isso|quem|qual|quando)\\b.*"))
+                motorYio1.definirEntidade(entCtx); }catch(Throwable ignored){}
         if(kind.equals("zoar")) return zoarAnswer(q);
         if(kind.equals("genius")) return geniusAnswer(q);
         if(kind.equals("context")) return contextResearchAnswer(raw,q);
@@ -13353,12 +13408,15 @@ public class MainActivity extends Activity {
             SharedPreferences.Editor e=prefs.edit();
             for(String k:new ArrayList<String>(prefs.getAll().keySet()))
                 if(k.startsWith("mem:")||k.startsWith("learn:")||k.startsWith("style:")) e.remove(k);
-            e.apply();
+            e.remove("motor:qna").remove("motor:contexto").apply();
+            motorYio1.esquecerContextoMemoria();
             return "Memória apagada: nome, gostos, fatos, estilo registrado e respostas ensinadas foram removidos.";
         }
-        if(t.equals("esquece meu nome")){ prefs.edit().remove("mem:name").apply(); return "Esqueci o seu nome."; }
+        if(t.equals("esquece meu nome")){ prefs.edit().remove("mem:name").apply();
+            motorYio1.memoriaLonga.esquecer("nome"); return "Esqueci o seu nome."; }
         if(t.equals("esquece meus gostos")||t.equals("esquece do que eu gosto")){
             prefs.edit().remove("mem:likes").remove("mem:dislikes").apply(); updateConversationSummary();
+            motorYio1.esquecerGostos();
             return "Esqueci os seus gostos guardados."; }
         if(t.startsWith("esquece ")){
             String key=t.substring(8).trim();
@@ -13367,6 +13425,7 @@ public class MainActivity extends Activity {
             removed=removeFromList("mem:facts",key)||removed;
             removed=removeFromList("mem:likes",key)||removed;
             removed=removeFromList("mem:dislikes",key)||removed;
+            removed=motorYio1.memoriaLonga.esquecer(key)||removed;
             return removed?"Registro removido da memória.":"Não achei \""+key+"\" na minha memória.";
         }
         String rem=reminderReply(raw,t);
@@ -15469,6 +15528,7 @@ public class MainActivity extends Activity {
             if(!cfgBool("autonomy",true)) return;
             if(target==null||handler==null) return;
             if(isZoarCommand(userText)) return; // parodia nao vira continuacao/aprendizado
+            if(isVerityTrigger(userText)) return; // 10.5: frase sozinha, sem continuacao
             String t=canonical(userText);
             if(t.length()<3||quizActive||noSearchActive||trainingActive||awaitingButtonTest) return;
             if(t.matches("^(ajuda|apis|tchau|obrigado|obrigada|sim|nao|ok|beleza)$")) return;
@@ -16502,6 +16562,19 @@ public class MainActivity extends Activity {
     }
     String botReply(String raw){
         recordStyle(raw);
+        if(isVerityTrigger(raw)) return "hey it's me, it's Verity";
+        // 10.5: feedback da ultima resposta do QnA (peso sobe/desce)
+        String fb=norm(raw);
+        if(fb.matches("^(errado|ta errado|esta errado|nao era isso|resposta errada)$")){
+            motorYio1.qna.feedback(false);
+            return selfPick("Anotado, essa eu errei. Peso dela caiu aqui dentro.",
+                "Tá, errei essa. Guardei o erro pra não repetir igual.",
+                "Foi mal, vei. Marquei como errada na memória.");}
+        if(fb.matches("^(acertou|isso mesmo|boa acertou|certinho|resposta certa)$")){
+            motorYio1.qna.feedback(true);
+            return selfPick("Boa, guardei que essa acertou.",
+                "Acertei e anotei. Essa fica mais forte na memória.",
+                "Isso. Peso dessa resposta subiu aqui dentro.");}
         String humor=humorReply(raw);
         if(humor!=null) return humor;
         // A taught answer stays exact: no context interception, no humor styling.
@@ -16856,6 +16929,12 @@ public class MainActivity extends Activity {
             if(topics.length()>0) sb.append("\n• Assuntos recentes: ").append(topics);
             String topic=prefs.getString("mem:last_topic","");
             if(topic.length()>0) sb.append("\n• Último assunto: ").append(topic);
+            java.util.List<String> quentes=motorYio1.contextoLongo.assuntos(4);
+            if(!quentes.isEmpty()) sb.append("\n• Temas quentes no contexto: ")
+                .append(String.join(", ",quentes));
+            if(motorYio1.estado.entidade()!=null) sb.append("\n• Entidade do contexto: ")
+                .append(motorYio1.estado.entidade());
+            sb.append("\n• Pares de conversa lembrados: ").append(motorYio1.qna.tamanho());
             updateConversationSummary();
             String summary=prefs.getString("mem:summary","");
             if(summary.length()>0) sb.append("\n• Resumo: ").append(summary);

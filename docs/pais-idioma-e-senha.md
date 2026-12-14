@@ -36,3 +36,8 @@ coreano, chinês, russo, árabe e hindi.
   > sua senha atual, por favor não releve a ninguém
 
 - A senha nunca é registrada em log nem entra na exportação de dados locais.
+
+## Easter egg dos EUA (10.5)
+
+Se o usuário dos EUA (idioma inglês) falar só `yoio`, ele responde
+`hey it's me, it's Verity`. Em outro país/idioma, a frase não aparece.

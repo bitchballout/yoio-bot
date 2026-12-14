@@ -1,0 +1,1 @@
+10.5: better context and memory — entity, hot topics, facts and conversation pairs kept between launches, pronouns resolved to the right person, age/favorite/likes as lists, corrections and feedback. US easter egg: saying just yoio replies hey it's me, it's Verity.
