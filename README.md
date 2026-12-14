@@ -22,6 +22,8 @@ Um chatbot brasileiro, de código aberto, feito com regras e sem IA, tentando se
 
 ---
 
+Homepage oficial: https://yoio.is-a.software/
+
 ## Minha senha (10.4)
 
 Em **Configurações**, logo acima de **Sair da conta** (e também dentro da categoria Sair da conta), fica **Minha senha**: toque para ver o pop-up **Sua senha atual** — a mesma senha salva neste aparelho, gerada com números do random.org (fallback local). Não releve a ninguém.
