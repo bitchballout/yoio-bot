@@ -16,7 +16,7 @@ Um chatbot brasileiro, de código aberto, feito com regras e sem IA, tentando se
 [![Sem IA](https://img.shields.io/badge/sem%20IA-regras-orange)](https://yoio.is-a.software)
 [![Site](https://img.shields.io/badge/site-yoio.is--a.software-black)](https://yoio.is-a.software)
 
-[**Site oficial**](https://yoio.is-a.software) · [**Baixar o app**](https://yoio.is-a.software/download) · [**Sobre**](https://yoio.is-a.software/sobre) · [**Comandos**](https://yoio.is-a.software/comandos) · [**Sugestões**](https://yoio.is-a.software/sugestoes)
+[**Site oficial**](https://yoio.is-a.software) · [**Baixar o app**](https://yoio.is-a.software/download) · [**Documentação**](https://yoio.is-a.software/docs) ([docs/](docs/)) · [**Sobre**](https://yoio.is-a.software/sobre) · [**Comandos**](https://yoio.is-a.software/comandos) · [**Sugestões**](https://yoio.is-a.software/sugestoes)
 
 </div>
 
@@ -29,6 +29,17 @@ Em **Configurações**, logo acima de **Sair da conta** (e também dentro da cat
 ## Comandos de sorte (10.3)
 
 `!chance eu passar` (ou `qual a chance de chover hoje`), `!dado`, `!dado 20`, `!moeda`, `!escolhe pizza ou sushi`, `!numero 1 100`, `!sorteio ana, bia, caio`, `!ship ana + bia`, `!sorte`, `!azar`, `!nivel`, `!qi`, `!beleza`, `!crush`, `!senha` e `!status` — porcentagem aleatória via random.org com fallback local, ship consistente no dia, histórico e estatísticas em Configurações. Sem IA.
+
+## Documentação
+
+Quem controla o yoio? **As regras decidem, o Markov monta o texto.** Sem IA.
+
+- [Documentação no site](https://yoio.is-a.software/docs)
+- [docs/README.md](docs/README.md) — índice
+- [docs/como-funciona.md](docs/como-funciona.md) — regras, Markov, pesquisa e memória
+- [docs/comandos.md](docs/comandos.md) — `!chance`, `!senha`, `!ship` e os outros comandos
+- [docs/pais-idioma-e-senha.md](docs/pais-idioma-e-senha.md) — país, idioma e senha gerada
+
 
 ## Sobre o projeto
 

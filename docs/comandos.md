@@ -1,0 +1,48 @@
+# Comandos do yoio
+
+Estilo bot de zap: porcentagem e número aleatório. Os números vêm do
+**random.org** quando há internet, com reserva local (`SecureRandom`) offline.
+Sem IA em nenhum comando. Dentro do app, `!comandos` mostra a lista e
+`!status` mostra versão, motor, histórico e estatísticas de uso.
+
+## Sorte e porcentagem
+
+| Comando | O que faz | Exemplo |
+| --- | --- | --- |
+| `!chance <coisa>` | Porcentagem de chance, com frase que muda conforme a faixa | `!chance eu passar` |
+| `qual a chance de...` | O mesmo, sem o `!` | `qual a chance de chover hoje` |
+| `!ship nome + nome` | Compatibilidade da dupla, consistente o dia todo e igual invertendo a ordem | `!ship ana + bia` |
+| `!dado` / `!dado 20` | Rola um dado (6 lados por padrão) | `!dado 20` |
+| `!moeda` | Cara ou coroa | `!moeda` |
+| `!escolhe a ou b` | Escolhe uma das opções | `!escolhe pizza ou sushi` |
+| `!numero 1 100` | Número aleatório no intervalo | `!numero 1 100` |
+| `!sorteio a, b, c` | Sorteia um nome da lista | `!sorteio ana, bia, caio` |
+| `!sorte` | Sua sorte em % | `!sorte` |
+| `!azar` | Seu azar em % | `!azar` |
+| `!nivel` | Seu nível em % | `!nivel` |
+| `!qi` | QI brincalhão | `!qi` |
+| `!beleza` | Beleza em % | `!beleza` |
+| `!crush` | Chance com o crush em % | `!crush` |
+
+## Senha e conta
+
+| Comando | O que faz |
+| --- | --- |
+| `!senha` | Mostra a sua senha atual no chat e no pop-up "Sua senha atual" |
+
+A senha é a mesma do login e de **Configurações → Minha senha** (acima de
+Sair da conta): *"sua senha atual, por favor não releve a ninguém"*.
+
+## Sistema
+
+| Comando | O que faz |
+| --- | --- |
+| `!status` | Versão, motor YIO-2, contagem por comando e histórico recente |
+| `!comandos` / `!ajuda` | Lista de comandos |
+| `!zoar <tema>` | Desciclopédia, rotulada como paródia, nunca fonte séria |
+| `pesquisa <tema>` | Pesquisa forçada (também `procura`, `busca`, `explica`, `compara`, `notícias`, `imagens`, `solução`, `como resolver`, `o que fazer`) |
+| `wifi` | Abre o painel de Wi-Fi do Android (ele não cria internet) |
+| `socorro` / `acidente` | Pode abrir o discador com 192 preenchido, sem ligar sozinho |
+
+Estatísticas dos comandos de sorte também ficam em **Configurações →
+Comandos de sorte**.

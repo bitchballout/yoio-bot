@@ -1,0 +1,65 @@
+# Como o yoio funciona
+
+## Quem controla?
+
+**As regras decidem, o Markov monta o texto.** O yoio não é uma IA e não usa
+modelo de linguagem nenhum: não há LLM, não há API de IA, não há resposta
+gerada por outra empresa. Tudo roda com regras escritas no código, no motor
+**YIO-2**.
+
+## O caminho de uma mensagem
+
+1. **Você escreve** do seu jeito: gíria, abreviação, erro de digitação.
+2. **As regras decidem.** O motor classifica a intenção da mensagem
+   (conversa, pergunta de fato, opinião, comando, dor, emergência, conta,
+   configuração...) e escolhe o caminho certo. Frase de conversa não vira
+   pesquisa; pergunta de fato não vira chute.
+3. **Ele se vira.** Conforme o caminho, ele consulta a memória e o dicionário
+   que aprendeu, ou pesquisa por dentro em fontes públicas.
+4. **O Markov monta.** A resposta é costurada na hora a partir das palavras
+   aprendidas da conversa, do dicionário e da pesquisa, equilibrando fluência
+   e novidade e evitando copiar trechos da fonte. Nada de frase pronta
+   decorada, inclusive o antigo "Quer me contar um pouco mais?" foi removido.
+
+## Pesquisa
+
+- Pergunta de fato dispara pesquisa interna em fontes públicas (Wikipédia,
+  Wikcionário, Wikidata, notícias, IBGE, BrasilAPI, Open Library, OpenAlex,
+  Crossref, PubMed, arXiv, Nobel, Europe PMC, iTunes, Deezer, Open-Meteo,
+  OpenStreetMap, entre outras), sempre APIs públicas sem chave paga.
+- Ele lê as fontes por dentro, extrai o texto principal, decodifica entidades,
+  resume de forma extrativa (TF-IDF/TextRank/MMR/BM25) e responde com o jeito
+  dele. Os links aparecem em cards, sem despejar fonte na conversa.
+- **Nome exato importa:** SOPHIE cantora não vira Sophie Charlotte. Se não
+  achar a pessoa certa, ele não troca por outra.
+- A Desciclopédia é paródia e só aparece no comando `!zoar <tema>`, rotulada
+  como paródia. Nunca é fonte séria nem material de aprendizado.
+- Dor: ao ouvir "dor", ele pesquisa `solução + a frase exata` e filtra o
+  resultado. Emergência de verdade é **192** (SAMU); ele pode abrir o discador
+  já preenchido, mas nunca liga sozinho.
+
+## Memória e dicionário
+
+- O yoio aprende cortando palavras da conversa e dos resultados de pesquisa,
+  guardando no dicionário privado dele, no aparelho.
+- Pares pergunta/resposta ensinados e da conversa são recuperados por
+  TF-IDF/cosseno. Sem boa correspondência, ele pesquisa em vez de chutar.
+- Ele lembra do contexto da conversa, do nome, dos gostos e do humor, e usa
+  isso nas respostas seguintes.
+- Offline: fila de mensagens, cache e dicionário continuam funcionando sem
+  internet; a pesquisa espera a conexão voltar.
+
+## Identidade
+
+- "quem te criou?" → ironicamente, **"por alguém aí"**. O criador não é
+  revelado pelo bot.
+- "Apaga sua própria existência, por favor" → **"euem"**.
+- Modelo: **Yoio 3.0 Hummingbird (Beija-Flor)**. Motor: **YIO-2** (a geração
+  anterior era a YIO-1).
+
+## Conta
+
+Login por nome de usuário com senha guardada no banco do site (hash com sal),
+e link mágico opcional. A senha gerada fica em **Configurações → Minha senha**,
+logo acima de Sair da conta. Veja
+[pais-idioma-e-senha.md](pais-idioma-e-senha.md).

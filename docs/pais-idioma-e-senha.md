@@ -1,0 +1,38 @@
+# País, idioma e senha
+
+## Página de país
+
+Na primeira abertura, antes do login, o yoio pergunta o seu país:
+
+- **🇧🇷 BR** e **🇺🇸 EUA**: botões redondos, um toque e pronto.
+- **🔎 Search**: esconde os botões e abre um campo pra digitar e confirmar
+  **qualquer país**. Todos são aceitos, nenhum é recusado; país não
+  reconhecido é salvo como digitado, com inglês como idioma padrão.
+
+Quem já tinha conta também vê a página uma vez, se ainda não tiver país salvo.
+Pra trocar depois: **Configurações → País / idioma**.
+
+## Idiomas
+
+O yoio fala e pesquisa na língua do seu país. Idiomas da interface e das
+respostas: português, inglês, espanhol, francês, alemão, italiano, japonês,
+coreano, chinês, russo, árabe e hindi.
+
+- A resposta final é traduzida do português pra língua do usuário quando
+  necessário (links e e-mails são protegidos na tradução).
+- A pesquisa é localizada: Wikipédia e Wikcionário na língua do usuário,
+  notícias com país/idioma certos, clima e mapas com nomes no idioma local.
+- Em português do Brasil, nada muda: ele fala como sempre falou.
+
+## Senha gerada
+
+- O botão **🎲 Gerar senha** no login, o comando `!senha` e a linha
+  **Minha senha** em Configurações usam **a mesma senha**, salva no aparelho.
+- Os números vêm do **random.org**. Sem internet, o aparelho gera localmente
+  com `SecureRandom` e avisa que foi local.
+- Ao ver a senha, abre o pop-up:
+
+  > **Sua senha atual**
+  > sua senha atual, por favor não releve a ninguém
+
+- A senha nunca é registrada em log nem entra na exportação de dados locais.
