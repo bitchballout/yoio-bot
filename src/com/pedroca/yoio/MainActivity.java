@@ -292,7 +292,7 @@ public class MainActivity extends Activity {
     int drawerToken=0;
     boolean whatsNewShownThisSession=false;
     AlertDialog whatsNewDialog=null;
-    static final int WHATS_NEW_VERSION=91;
+    static final int WHATS_NEW_VERSION=92;
     String pais=""; String idioma="pt"; boolean paisFromSettings=false;
     final Runnable reminderRunnable=new Runnable(){public void run(){ checkReminders(); }};
     long answerSeqCounter=0; long answerDeliverSeq=1;
@@ -422,7 +422,7 @@ public class MainActivity extends Activity {
         TextView sub=tv("Versão "+version+" · modelo Yoio 3.0 Hummingbird (Beija-Flor) · motor YIO-2",13,muted(),false);
         sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(4),0,dp(12)); box.addView(sub);
         String[] items={
-            "10.8: tabu de blocos na cabeça dele, tipo Scratch 🧩 cada palavra vira um bloco com classe (sujeito, verbo, objeto, qualidade, ligação, tempo, lugar, negação, pergunta, entidade), com bloco de intenção e bloco de memória segurando o tabuleiro. Bloco só encaixa em bloco compatível — é assim que ele entende a frase e monta frase nova encaixando peça em peça, aprendendo quais palavras andam juntas. Manda !blocos pra ver o tabu da última frase, !blocos eu dormi nada pra analisar, ou !blocos monta musica pra ele gerar encaixando.",
+            "10.9: correção do tabu de blocos 🧩 qualidade com diminutivo agora encaixa direito — “eu sou kawaiizinho fofinho” vira [sujeito eu] -> [verbo sou] -> [qualidade kawaiizinho] -> [qualidade fofinho], encaixes 3/3, sem cair em palavra desconhecida nem tratar qualidade como objeto. Manda !blocos eu sou kawaiizinho fofinho pra ver.",
             "10.7: flexão comum ele já conhece — “eu dormi nada” agora é conversa natural, sem pesquisar dormi/nada no Wikcionário. Dormi, comi, tinha, disse, veio e outras flexões do dia a dia entram como palavra conhecida; só palavra de verdade desconhecida vai aprender o sentido. E ele fala sozinho: após 40s de silêncio manda uma continuação Markov sem spam, e !sozinho liga o monólogo contínuo — pesquisa tema, aprende e gera tudo com Markov; !sozinho desliga.",
             "10.6: ele identifica a frase antes de agir — pergunta e fato ele pesquisa; conversa pessoal e opinião ele responde do cérebro com Markov, sem pesquisar à toa; e palavra que ele não conhece ele pesquisa o sentido no Wikcionário, aprende e depois monta texto usando a palavra nova. Sem IA: é regra com peso, dicionário e Markov.",
             "10.5: contexto e memória melhores — ele guarda entidade, temas quentes, fatos e pares de conversa entre aberturas, resolve pronome (“quando ela morreu?” pesquisa a pessoa certa, sem trocar), aprende idade/favorito/gostos em lista e aceita correção. E easter egg pros EUA: se o usuário de lá (idioma inglês) falar só “yoio”, ele responde “hey it's me, it's Verity”. No Brasil continua normal, sem a frase.",
@@ -931,7 +931,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/10.8 (Android)");
+                c.setRequestProperty("User-Agent","yoio/10.9 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String digitos=readAll(c).replaceAll("[^0-9]","");
                     if(digitos.length()>=8){ senha=digitos.substring(0,8); via=true; }
@@ -961,7 +961,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/10.8 (Android)");
+                c.setRequestProperty("User-Agent","yoio/10.9 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String resp=readAll(c);
                     String digitos=resp.replaceAll("[^0-9]","");
@@ -1313,10 +1313,10 @@ public class MainActivity extends Activity {
             catch(Throwable ignored){}
             final String r=remota==null?null:remota.trim();
             handler.post(new Runnable(){public void run(){
-                if(r==null) infoDialog("Atualização","Não consegui verificar agora (sem internet?). Você está na 10.8.");
-                else if(r.equals("10.8")||r.compareTo("10.8")<0) infoDialog("Atualização","Tá certinho ✅ você está na versão mais nova: 10.8");
+                if(r==null) infoDialog("Atualização","Não consegui verificar agora (sem internet?). Você está na 10.9.");
+                else if(r.equals("10.9")||r.compareTo("10.9")<0) infoDialog("Atualização","Tá certinho ✅ você está na versão mais nova: 10.9");
                 else dialogBuilder().setTitle("Atualização")
-                    .setMessage("Você está desatualizado: sua versão é 10.8, a mais nova é "+r+".")
+                    .setMessage("Você está desatualizado: sua versão é 10.9, a mais nova é "+r+".")
                     .setPositiveButton("Atualizar agora",new android.content.DialogInterface.OnClickListener(){
                         public void onClick(android.content.DialogInterface d,int w){
                             try{ startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
@@ -1335,7 +1335,7 @@ public class MainActivity extends Activity {
         LinearLayout upd=new LinearLayout(this); upd.setOrientation(LinearLayout.VERTICAL);
         upd.setBackground(round(0xff2e7d32,28)); upd.setPadding(dp(18),dp(16),dp(18),dp(16));
         upd.addView(tv("Atualização do yoio",18,0xffffffff,true));
-        TextView updSub=tv("Você está na 10.8 · atualiza aqui dentro mesmo",14,0xffffffff,false);
+        TextView updSub=tv("Você está na 10.9 · atualiza aqui dentro mesmo",14,0xffffffff,false);
         updSub.setPadding(0,dp(4),0,dp(10)); upd.addView(updSub);
         TextView updBtn=tv("Verificar e atualizar",15,0xffffffff,true);
         updBtn.setBackground(round(0x33000000,20)); updBtn.setPadding(dp(16),dp(10),dp(16),dp(10));
@@ -1344,7 +1344,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams updP=lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
         updP.setMargins(0,dp(6),0,dp(10)); box.addView(upd,updP);
         updBtn.setOnClickListener(new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
-        settingRow(box,"Verificar atualização","Você está na 10.8 · toque para ver se está certinho ou desatualizado",
+        settingRow(box,"Verificar atualização","Você está na 10.9 · toque para ver se está certinho ou desatualizado",
             new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
         settingRow(box,tr("country_setting"),(pais.length()>0?pais+" · ":"")+idiomaAtual().toUpperCase(Locale.US),
             new View.OnClickListener(){public void onClick(View v){showCountry(true);}});
@@ -3309,7 +3309,7 @@ public class MainActivity extends Activity {
             java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                 "https://www.random.org/integers/?num=1&min=0&max=100&col=1&base=10&format=plain&rnd=new").openConnection();
             c.setConnectTimeout(2500); c.setReadTimeout(2500);
-            c.setRequestProperty("User-Agent","yoio/10.8 (Android)");
+            c.setRequestProperty("User-Agent","yoio/10.9 (Android)");
             java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
             String line=br.readLine(); br.close();
             if(line!=null){ int v=Integer.parseInt(line.trim()); if(v>=0&&v<=100) return v; }
@@ -3339,7 +3339,7 @@ public class MainActivity extends Activity {
     String zapStatsText(){
         String[] cmds={"blocos","sozinho","chance","dado","moeda","escolhe","numero","sorteio","ship","sorte","azar","nivel","qi","beleza","crush","senha","status"};
         StringBuilder sb=new StringBuilder();
-        sb.append("Versão 10.8 · Yoio 3.0 Hummingbird · motor YIO-2 (regras, sem IA)\n");
+        sb.append("Versão 10.9 · Yoio 3.0 Hummingbird · motor YIO-2 (regras, sem IA)\n");
         sb.append("Comandos usados: ").append(prefs.getInt("cmd:total",0)).append("\n");
         for(String c:cmds){ int n=prefs.getInt("cmd:"+c,0); if(n>0) sb.append("!").append(c).append(": ").append(n).append("\n"); }
         String hist=prefs.getString("cmd:hist","");
@@ -3386,7 +3386,7 @@ public class MainActivity extends Activity {
                     java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                         "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                     c.setConnectTimeout(2500); c.setReadTimeout(2500);
-                    c.setRequestProperty("User-Agent","yoio/10.8 (Android)");
+                    c.setRequestProperty("User-Agent","yoio/10.9 (Android)");
                     java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
                     String line=br.readLine(); br.close();
                     if(line!=null){ String d=line.replaceAll("[^0-9]",""); if(d.length()==8){ senha=d; via=true; } }

@@ -108,6 +108,10 @@ curta, começo pela palavra dada e combinação de modelos com pesos.
 Frase montada passa por filtro de naturalidade: verbete cru de
 dicionário ("dormi flexão de dormir...") não vaza pra conversa.
 
+## Correção kawaiizinho (10.9)
+
+Diminutivo de qualidade (`kawaiizinho`, `fofinho`, `bonitinha`) é bloco de qualidade e encaixa depois do verbo, sem cair em palavra desconhecida.
+
 ## Tabu de blocos tipo Scratch (10.8)
 
 `motor/Blocos.java`: cada palavra é um bloco com classe (sujeito, verbo,

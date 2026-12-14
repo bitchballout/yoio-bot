@@ -1,0 +1,1 @@
+10.9: correção do tabu de blocos: qualidade com diminutivo encaixa direito. “eu sou kawaiizinho fofinho” vira sujeito -> verbo -> qualidade -> qualidade, encaixes 3/3, sem palavra desconhecida. !blocos mostra. Sem IA.

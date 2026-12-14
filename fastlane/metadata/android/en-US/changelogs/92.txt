@@ -1,0 +1,1 @@
+10.9: block-board fix: diminutive qualities now snap correctly. “eu sou kawaiizinho fofinho” becomes subject -> verb -> quality -> quality, 3/3 snaps, no unknown word. !blocos shows it. No AI.
