@@ -81,3 +81,14 @@ sincroniza as conversas com o banco do site (Cloudflare KV):
 `POST /api/sair`. A página https://yoio.is-a.bot/conta mostra os
 chats salvos no navegador. Senha guardada com PBKDF2 + salt; o token
 de sessão só fica no banco como hash.
+
+## Palavra de concordar (11.7)
+
+Ele aprendeu a concordar: `concordo`, `eu concordo contigo`,
+`concordo demais`, `concordo que <assunto>` e o `tá` curto
+(`tá`, `tá bom`, `tá certo`, `tá combinado`) são entendidos
+como concordância, respondem local sem pesquisar, e ele usa a
+palavra de volta variando. `Você concorda?` ele responde
+"concordo. tá certo isso aí." Não confunde: `não concordo` /
+`discordo` é o contrário, e `tá chovendo` continua sendo o tá
+de "está". `significado de concordo` explica no dicionário.
