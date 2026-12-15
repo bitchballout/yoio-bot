@@ -1,0 +1,1 @@
+11.6: jogo da velha contra o yoio (!velha facil\/normal\/dificil, placar salvo) e conta com chats sincronizados no banco (yoio.is-a.bot\/conta). Sem IA.

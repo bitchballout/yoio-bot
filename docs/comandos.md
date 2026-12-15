@@ -58,3 +58,26 @@ Comandos de sorte**.
 | `!blocos` | Mostra o tabu de blocos (tipo Scratch) da última frase: intenção, memória e cada palavra com sua classe encaixando |
 | `!blocos <frase>` | Analisa a frase no tabu de blocos |
 | `!blocos monta <tema>` | Gera frase nova encaixando blocos palavra/classe/intenção/memória |
+
+## Jogo da velha (11.6)
+
+| Comando | O que faz |
+| --- | --- |
+| `jogo da velha` / `!velha` | Começa a partida no chat: você é o X e começa, o yoio é o O |
+| `1` a `9` | Joga na casa do tabuleiro (também `centro` e `canto superior esquerdo` etc.) |
+| `!velha facil` | Yoio joga quase aleatório |
+| `!velha normal` | Ganha e bloqueia, mas erra às vezes de propósito (dá pra ganhar dele) |
+| `!velha dificil` | Minimax completo: nunca perde, no máximo empata |
+| `!velha placar` | Placar salvo no aparelho (você x yoio, empates) |
+| `revanche` | Outra partida no mesmo nível |
+| `sair do jogo` | Encerra a partida |
+
+## Conta e chats no banco (11.6)
+
+Entrando com username e senha, o app recebe um token de sessão e
+sincroniza as conversas com o banco do site (Cloudflare KV):
+`POST /api/contas` (cria/confere e devolve token), `GET/PUT/DELETE
+/api/chats` (chats da conta, com token), `GET /api/eu` e
+`POST /api/sair`. A página https://yoio.is-a.bot/conta mostra os
+chats salvos no navegador. Senha guardada com PBKDF2 + salt; o token
+de sessão só fica no banco como hash.

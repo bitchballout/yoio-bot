@@ -292,7 +292,7 @@ public class MainActivity extends Activity {
     int drawerToken=0;
     boolean whatsNewShownThisSession=false;
     AlertDialog whatsNewDialog=null;
-    static final int WHATS_NEW_VERSION=98;
+    static final int WHATS_NEW_VERSION=99;
     String pais=""; String idioma="pt"; boolean paisFromSettings=false;
     final Runnable reminderRunnable=new Runnable(){public void run(){ checkReminders(); }};
     long answerSeqCounter=0; long answerDeliverSeq=1;
@@ -422,6 +422,7 @@ public class MainActivity extends Activity {
         TextView sub=tv("Versão "+version+" · modelo Yoio 3.0 Hummingbird (Beija-Flor) · motor YIO-2",13,muted(),false);
         sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(4),0,dp(12)); box.addView(sub);
         String[] items={
+            "11.6: jogo da velha contra o yoio 🎲 e conta com chats no banco — entrando com username e senha, as conversas sincronizam com o servidor (yoio.is-a.bot/conta mostra os chats salvos) e voltam em outro aparelho. Manda “jogo da velha” ou !velha manda “jogo da velha” ou !velha que ele abre o tabuleiro no chat — tu é o X e começa, manda o número da casa (1 a 9) e ele responde na hora. Níveis: !velha facil, !velha normal (ganha e bloqueia, mas erra às vezes pra tu ter chance) e !velha dificil (minimax, nunca perde, no máximo empata). Placar salvo no aparelho com !velha placar, revanche pede outra e sair do jogo encerra. Sem IA, só regra e contagem.",
             "11.5: o dicionário gigante virou Trie 🌳 as 261.956 palavras moram numa árvore de prefixos e ele corrige erro de digitação antes do Wikcionário (Levenshtein + Jaro-Winkler): “vc jgoa muito” e “kawaiiznho” ele entende. Stemming ganhou superlativo, -ança/-ante e futuro, e o resumo da pesquisa (TextRank) agora usa radical e extrai palavras-chave. Testa !corrige kawaiiznho, !prefixo casa e !resumo com um texto grande. Sem IA, só regra e contagem.",
             "11.3: tecnologia de verdade no motor 🧠 TF-IDF agora casa frase por radical (stemming pt-BR tipo RSLP: cantoras/cantando/cantou viram o mesmo radical) e bigrama, Markov virou n-gram interpolado 4/3/2/1 e frase repetida não infla mais a memória. Testa !radical cantoras e !tfidf hyperpop neon. Sem IA, só regra e contagem.",
             "11.2: motor mais esperto 🧠 leitura de frase nova — entende letra alongada (dormiiiii), flexão tipo machuquei/cheguei, entidade, negação com escopo, tempo e número por extenso; pergunta sobre ele, hora, pedido criativo e conselho pessoal não vão mais pra pesquisa à toa. Manda !leitura eu não dormi nada hoje pra ver os sinais e a rota. E limpeza: expressões regionais saíram do dicionário. Sem IA.",
@@ -940,7 +941,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/11.5 (Android)");
+                c.setRequestProperty("User-Agent","yoio/11.6 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String digitos=readAll(c).replaceAll("[^0-9]","");
                     if(digitos.length()>=8){ senha=digitos.substring(0,8); via=true; }
@@ -970,7 +971,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/11.5 (Android)");
+                c.setRequestProperty("User-Agent","yoio/11.6 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String resp=readAll(c);
                     String digitos=resp.replaceAll("[^0-9]","");
@@ -1045,13 +1046,24 @@ public class MainActivity extends Activity {
             error.setText(tr("checking"));
             new Thread(new Runnable(){public void run(){
                 try{
-                    java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL("https://www.yoio.giize.com/api/contas").openConnection();
+                    java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL("https://yoio.is-a.bot/api/contas").openConnection();
                     c.setRequestMethod("POST"); c.setRequestProperty("Content-Type","application/json"); c.setDoOutput(true);
-                    String body="{\"username\":\""+u.toLowerCase(Locale.US)+"\",\"senha\":\""+senha.replace("\\","\\\\").replace("\"","\\\"")+"\"}";
-                    c.getOutputStream().write(body.getBytes("UTF-8"));
+                    c.setConnectTimeout(8000); c.setReadTimeout(15000);
+                    JSONObject pedido=new JSONObject();
+                    pedido.put("username",u.toLowerCase(Locale.US));
+                    pedido.put("senha",senha);
+                    c.getOutputStream().write(pedido.toString().getBytes("UTF-8"));
                     final int code=c.getResponseCode();
+                    String resp=""; try{ resp=readAll(c); }catch(Throwable ignored){}
+                    String token=""; try{ token=new JSONObject(resp).optString("token",""); }catch(Throwable ignored){}
+                    final String tokenFinal=token;
                     handler.post(new Runnable(){public void run(){
-                        if(code==200){ email="@"+u; prefs.edit().putString("username",u).putString("email",email).apply(); if(pais.length()==0) showCountry(false); else showMain(); }
+                        if(code==200){ email="@"+u;
+                            prefs.edit().putString("username",u).putString("email",email)
+                                .putString("conta:token",tokenFinal)
+                                .putString("conta:usuario",u.toLowerCase(Locale.US)).apply();
+                            sincronizarChatsDaConta();
+                            if(pais.length()==0) showCountry(false); else showMain(); }
                         else error.setText(tr("err_wrong"));
                     }});
                 }catch(Throwable t){
@@ -1322,10 +1334,10 @@ public class MainActivity extends Activity {
             catch(Throwable ignored){}
             final String r=remota==null?null:remota.trim();
             handler.post(new Runnable(){public void run(){
-                if(r==null) infoDialog("Atualização","Não consegui verificar agora (sem internet?). Você está na 11.5.");
-                else if(r.equals("11.5")||r.compareTo("11.5")<0) infoDialog("Atualização","Tá certinho ✅ você está na versão mais nova: 11.5");
+                if(r==null) infoDialog("Atualização","Não consegui verificar agora (sem internet?). Você está na 11.6.");
+                else if(r.equals("11.6")||r.compareTo("11.6")<0) infoDialog("Atualização","Tá certinho ✅ você está na versão mais nova: 11.6");
                 else dialogBuilder().setTitle("Atualização")
-                    .setMessage("Você está desatualizado: sua versão é 11.5, a mais nova é "+r+".")
+                    .setMessage("Você está desatualizado: sua versão é 11.6, a mais nova é "+r+".")
                     .setPositiveButton("Atualizar agora",new android.content.DialogInterface.OnClickListener(){
                         public void onClick(android.content.DialogInterface d,int w){
                             try{ startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
@@ -1344,7 +1356,7 @@ public class MainActivity extends Activity {
         LinearLayout upd=new LinearLayout(this); upd.setOrientation(LinearLayout.VERTICAL);
         upd.setBackground(round(0xff2e7d32,28)); upd.setPadding(dp(18),dp(16),dp(18),dp(16));
         upd.addView(tv("Atualização do yoio",18,0xffffffff,true));
-        TextView updSub=tv("Você está na 11.5 · atualiza aqui dentro mesmo",14,0xffffffff,false);
+        TextView updSub=tv("Você está na 11.6 · atualiza aqui dentro mesmo",14,0xffffffff,false);
         updSub.setPadding(0,dp(4),0,dp(10)); upd.addView(updSub);
         TextView updBtn=tv("Verificar e atualizar",15,0xffffffff,true);
         updBtn.setBackground(round(0x33000000,20)); updBtn.setPadding(dp(16),dp(10),dp(16),dp(10));
@@ -1353,7 +1365,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams updP=lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
         updP.setMargins(0,dp(6),0,dp(10)); box.addView(upd,updP);
         updBtn.setOnClickListener(new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
-        settingRow(box,"Verificar atualização","Você está na 11.5 · toque para ver se está certinho ou desatualizado",
+        settingRow(box,"Verificar atualização","Você está na 11.6 · toque para ver se está certinho ou desatualizado",
             new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
         settingRow(box,tr("country_setting"),(pais.length()>0?pais+" · ":"")+idiomaAtual().toUpperCase(Locale.US),
             new View.OnClickListener(){public void onClick(View v){showCountry(true);}});
@@ -1556,11 +1568,20 @@ public class MainActivity extends Activity {
         // 4 Sair da conta
         settingRow(box,"4. Sair da conta","Volta para o login só com e-mail",new View.OnClickListener(){public void onClick(View v){
             confirmAction("Sair da conta?","Você volta para a tela de login. Conversas e dados locais continuam neste aparelho.",
-                new Runnable(){public void run(){ email=""; prefs.edit().remove("email").apply(); showLogin(); }});
+                new Runnable(){public void run(){ sairDaContaBanco(); email=""; prefs.edit().remove("email").remove("conta:token").remove("conta:usuario").apply(); showLogin(); }});
         }});
         // Minha senha (logo abaixo de Sair da conta)
         settingRow(box,"Minha senha","Senha atual · toque pra ver (não releve a ninguém)",
             new View.OnClickListener(){public void onClick(View v){mostrarMinhaSenha();}});
+        // Chats na conta (banco): sincroniza agora
+        settingRow(box,"Chats na conta",
+            prefs.getString("conta:token","").length()>0
+                ?"Sincronizado com @"+prefs.getString("conta:usuario","")+" · toque pra sincronizar agora (também em yoio.is-a.bot/conta)"
+                :"Entra com username e senha pra salvar os chats no banco",
+            new View.OnClickListener(){public void onClick(View v){
+                if(prefs.getString("conta:token","").length()==0){ toast("Sem sessão da conta neste aparelho."); return; }
+                sincronizarChatsDaConta(); toast("Sincronizando chats com a conta…");
+            }});
         // 5 Apagar conversas
         settingRow(box,"5. Apagar conversas",chats.size()+" conversa(s) salva(s)",new View.OnClickListener(){public void onClick(View v){
             confirmAction("Apagar conversas?","Todas as conversas salvas serão apagadas deste aparelho.",
@@ -3318,7 +3339,7 @@ public class MainActivity extends Activity {
             java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                 "https://www.random.org/integers/?num=1&min=0&max=100&col=1&base=10&format=plain&rnd=new").openConnection();
             c.setConnectTimeout(2500); c.setReadTimeout(2500);
-            c.setRequestProperty("User-Agent","yoio/11.5 (Android)");
+            c.setRequestProperty("User-Agent","yoio/11.6 (Android)");
             java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
             String line=br.readLine(); br.close();
             if(line!=null){ int v=Integer.parseInt(line.trim()); if(v>=0&&v<=100) return v; }
@@ -3346,9 +3367,9 @@ public class MainActivity extends Activity {
         }catch(Throwable ignored){}
     }
     String zapStatsText(){
-        String[] cmds={"blocos","sozinho","chance","dado","moeda","escolhe","numero","sorteio","ship","sorte","azar","nivel","qi","beleza","crush","senha","status"};
+        String[] cmds={"velha","blocos","sozinho","chance","dado","moeda","escolhe","numero","sorteio","ship","sorte","azar","nivel","qi","beleza","crush","senha","status"};
         StringBuilder sb=new StringBuilder();
-        sb.append("Versão 11.5 · Yoio 3.0 Hummingbird · motor YIO-2 (regras, sem IA)\n");
+        sb.append("Versão 11.6 · Yoio 3.0 Hummingbird · motor YIO-2 (regras, sem IA)\n");
         sb.append("Comandos usados: ").append(prefs.getInt("cmd:total",0)).append("\n");
         for(String c:cmds){ int n=prefs.getInt("cmd:"+c,0); if(n>0) sb.append("!").append(c).append(": ").append(n).append("\n"); }
         String hist=prefs.getString("cmd:hist","");
@@ -3380,6 +3401,157 @@ public class MainActivity extends Activity {
             }});
         }});
     }
+
+    // ---- 11.6: jogo da velha contra o yoio (regras, sem IA) ----
+    com.pedroca.yoio.motor.JogoDaVelha velhaJogo=null;
+    com.pedroca.yoio.motor.JogoDaVelha velha(){
+        if(velhaJogo==null){
+            velhaJogo=new com.pedroca.yoio.motor.JogoDaVelha();
+            velhaJogo.restaurar(prefs.getString("velha:estado",""));
+        }
+        return velhaJogo;
+    }
+    void velhaSalvar(){
+        prefs.edit().putString("velha:estado",velha().serializar()).apply();
+    }
+    String velhaPlacar(){
+        return "placar do jogo da velha 🐰 tu "+prefs.getInt("velha:vitorias",0)
+            +" x "+prefs.getInt("velha:derrotas",0)+" yoio · empates "
+            +prefs.getInt("velha:empates",0);
+    }
+    void velhaResponder(String ans){
+        Msg reply=new Msg(false,ans); current.msgs.add(reply); saveChats();
+        addBubble(reply); scrollToBottom();
+    }
+    com.pedroca.yoio.motor.JogoDaVelha.Dificuldade velhaNivel(String nome){
+        if("facil".equals(nome)) return com.pedroca.yoio.motor.JogoDaVelha.Dificuldade.FACIL;
+        if("dificil".equals(nome)) return com.pedroca.yoio.motor.JogoDaVelha.Dificuldade.DIFICIL;
+        return com.pedroca.yoio.motor.JogoDaVelha.Dificuldade.NORMAL;
+    }
+    String velhaNivelNome(){
+        switch(velha().dificuldade()){
+            case FACIL: return "fácil";
+            case DIFICIL: return "difícil";
+            default: return "normal";
+        }
+    }
+    void velhaComecar(String nivel,String text){
+        zapCount("velha",text);
+        velha().novoJogo(nivel==null?velha().dificuldade():velhaNivel(nivel));
+        velhaSalvar();
+        velhaResponder(zapPick(new String[]{
+            "Jogo da velha, bora 🐰","Aceito o desafio ✨","Partiu jogo da velha 🎲"})
+            +" Tu é o X e começa, eu sou o O (nível "+velhaNivelNome()+").\n\n"
+            +velha().desenhar()
+            +"\n\nManda o número da casa (1 a 9). !velha facil/normal/dificil troca o nível, "
+            +"!velha placar vê o placar, sair do jogo encerra.");
+    }
+    boolean handleVelhaCommand(String raw){
+        if(raw==null) return false;
+        String text=raw.trim(); String n=norm(text);
+        Matcher m;
+        // placar
+        if(n.equals("!velha placar")||n.equals("placar do jogo da velha")
+                ||n.equals("placar da velha")){
+            zapCount("velha",text);
+            velhaResponder(velhaPlacar()
+                +(velha().ativo()?"\n\n"+velha().desenhar()+"\n\nTua vez, manda o número da casa."
+                    :"\nManda jogo da velha pra jogar."));
+            return true;
+        }
+        // comecar (com nivel opcional)
+        String nivel=null; boolean comecar=false;
+        m=Pattern.compile("^!velha(?:\\s+(facil|normal|dificil))?$").matcher(n);
+        if(m.find()){ comecar=true; nivel=m.group(1); }
+        if(!comecar){
+            m=Pattern.compile("^(?:quero |bora |vamos |quer )?jogar (?:o )?jogo da velha(?: comigo)?(?:\\s+(facil|normal|dificil))?$").matcher(n);
+            if(m.find()){ comecar=true; nivel=m.group(1); }
+        }
+        if(!comecar){
+            m=Pattern.compile("^jogo da velha(?:\\s+(facil|normal|dificil))?$").matcher(n);
+            if(m.find()){ comecar=true; nivel=m.group(1); }
+        }
+        if(!comecar&&n.equals("joga jogo da velha comigo")) comecar=true;
+        if(!comecar&&n.equals("revanche")&&prefs.contains("velha:estado")) comecar=true;
+        if(comecar){
+            if(velha().ativo()&&nivel==null){
+                velhaResponder("Já tem jogo rolando, vei 🐰 nível "+velhaNivelNome()
+                    +".\n\n"+velha().desenhar()
+                    +"\n\nTua vez: manda o número da casa livre. "
+                    +"!velha facil/normal/dificil começa outro, sair do jogo encerra.");
+                return true;
+            }
+            velhaComecar(nivel,text);
+            return true;
+        }
+        if(!velha().ativo()) return false;
+        // sair / reiniciar durante o jogo
+        if(n.equals("!velha sair")||n.equals("sair do jogo")||n.equals("parar o jogo")
+                ||n.equals("desisto")||n.equals("desistir")){
+            velha().encerrar(); velhaSalvar();
+            velhaResponder(zapPick(new String[]{
+                "Tá, encerrei o jogo 🐰","Jogo encerrado, sem ressentimento ✨"})
+                +"\n"+velhaPlacar()+"\nManda jogo da velha quando quiser outra.");
+            return true;
+        }
+        if(n.equals("novo jogo")||n.equals("reiniciar o jogo")||n.equals("jogar de novo")){
+            velhaComecar(null,text);
+            return true;
+        }
+        // jogada: numero da casa ou nome da casa
+        int casa=-1;
+        m=Pattern.compile("^(?:!velha\\s+|joga\\s+|jogar\\s+|casa\\s+|posicao\\s+|numero\\s+)?([1-9])$").matcher(n);
+        if(m.find()) casa=Integer.parseInt(m.group(1));
+        else if(n.equals("centro")||n.equals("meio")) casa=5;
+        else if(n.equals("canto superior esquerdo")) casa=1;
+        else if(n.equals("canto superior direito")) casa=3;
+        else if(n.equals("canto inferior esquerdo")) casa=7;
+        else if(n.equals("canto inferior direito")) casa=9;
+        if(casa<0) return false;
+        com.pedroca.yoio.motor.JogoDaVelha.Resultado r=velha().jogarUsuario(casa);
+        if(r==com.pedroca.yoio.motor.JogoDaVelha.Resultado.OCUPADA){
+            velhaResponder("Casa "+casa+" já tá ocupada, vei 😭 escolhe outra:\n\n"
+                +velha().desenhar());
+            return true;
+        }
+        if(r==com.pedroca.yoio.motor.JogoDaVelha.Resultado.USUARIO_VENCEU)
+            prefs.edit().putInt("velha:vitorias",prefs.getInt("velha:vitorias",0)+1).apply();
+        else if(r==com.pedroca.yoio.motor.JogoDaVelha.Resultado.YOIO_VENCEU)
+            prefs.edit().putInt("velha:derrotas",prefs.getInt("velha:derrotas",0)+1).apply();
+        else if(r==com.pedroca.yoio.motor.JogoDaVelha.Resultado.EMPATE)
+            prefs.edit().putInt("velha:empates",prefs.getInt("velha:empates",0)+1).apply();
+        velhaSalvar();
+        String tabuleiro=velha().desenhar();
+        switch(r){
+            case USUARIO_VENCEU:
+                velhaResponder(zapPick(new String[]{
+                    "Tu ganhou, divo ✨😭","Affs, tu fechou a linha 🐰💅",
+                    "Perdi essa, parabéns vei ✨"})
+                    +"\n\n"+tabuleiro+"\n\n"+velhaPlacar()
+                    +"\nManda revanche ou jogo da velha pra outra.");
+                break;
+            case YOIO_VENCEU:
+                velhaResponder(zapPick(new String[]{
+                    "Ganhei essa 🐰✨","Fechei a linha, vei 💅","Deu eu dessa vez 🐰"})
+                    +"\n\n"+tabuleiro+"\n\n"+velhaPlacar()
+                    +"\nManda revanche ou jogo da velha pra outra.");
+                break;
+            case EMPATE:
+                velhaResponder(zapPick(new String[]{
+                    "Deu velha! Empate 🐰","Empatou, ninguém fechou 😭"})
+                    +"\n\n"+tabuleiro+"\n\n"+velhaPlacar()
+                    +"\nManda revanche ou jogo da velha pra outra.");
+                break;
+            default:
+                velhaResponder(zapPick(new String[]{
+                    "Joguei no ","Minha vez: casa ","Fui de "})
+                    +(velha().ultimaJogadaYoio()+1)+" 🐰\n\n"+tabuleiro
+                    +"\n\nTua vez: manda o número da casa livre.");
+                break;
+        }
+        return true;
+    }
+
     boolean handleZapCommand(String raw){
         if(raw==null) return false;
         String text=raw.trim(); String n=norm(text);
@@ -3395,7 +3567,7 @@ public class MainActivity extends Activity {
                     java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                         "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                     c.setConnectTimeout(2500); c.setReadTimeout(2500);
-                    c.setRequestProperty("User-Agent","yoio/11.5 (Android)");
+                    c.setRequestProperty("User-Agent","yoio/11.6 (Android)");
                     java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
                     String line=br.readLine(); br.close();
                     if(line!=null){ String d=line.replaceAll("[^0-9]",""); if(d.length()==8){ senha=d; via=true; } }
@@ -3523,7 +3695,7 @@ public class MainActivity extends Activity {
         if(n.equals("!comandos")||n.equals("!ajuda")){
             zapReply(text,"status",false,new java.util.function.Function<Integer,String>(){
                 public String apply(Integer pct){
-                    return "comandos de sorte 🐰\n!chance eu passar · qual a chance de chover hoje\n!dado · !dado 20 · !moeda\n!escolhe pizza ou sushi · !numero 1 100\n!sorteio ana, bia, caio · !ship ana + bia\n!sorte !azar !nivel !qi !beleza !crush\n!senha · !status · !zoar tema\n!sozinho liga/desliga — monólogo Markov pesquisando e gerando\n!blocos — tabu de blocos tipo Scratch · !blocos monta musica\n!leitura frase — entidade, negação, tempo, número e rota\n!radical palavra — stemming · !tfidf frase — frases parecidas\n!bayes frase — rota Naive Bayes · !hmm frase — classes HMM/Viterbi · !bm25 frase — mais relevantes\n!corrige palavra — corretor de digitação · !prefixo inicio — completar na Trie · !resumo texto — TextRank";
+                    return "comandos de sorte e jogo 🐰\n!velha — jogo da velha contra mim, manda o número da casa (1 a 9) · !velha facil/normal/dificil · !velha placar\n!chance eu passar · qual a chance de chover hoje\n!dado · !dado 20 · !moeda\n!escolhe pizza ou sushi · !numero 1 100\n!sorteio ana, bia, caio · !ship ana + bia\n!sorte !azar !nivel !qi !beleza !crush\n!senha · !status · !zoar tema\n!sozinho liga/desliga — monólogo Markov pesquisando e gerando\n!blocos — tabu de blocos tipo Scratch · !blocos monta musica\n!leitura frase — entidade, negação, tempo, número e rota\n!radical palavra — stemming · !tfidf frase — frases parecidas\n!bayes frase — rota Naive Bayes · !hmm frase — classes HMM/Viterbi · !bm25 frase — mais relevantes\n!corrige palavra — corretor de digitação · !prefixo inicio — completar na Trie · !resumo texto — TextRank";
                 }});
             return true;
         }
@@ -3574,6 +3746,7 @@ public class MainActivity extends Activity {
         }
         if(!zoarCmd&&handleBlocosCommand(text)) return;
         if(!zoarCmd&&handleSozinhoCommand(text)) return;
+        if(!zoarCmd&&handleVelhaCommand(text)) return;
         if(!zoarCmd&&handleZapCommand(text)) return;
         if(!zoarCmd&&isYesNoQuestion(text)&&!isLocalCommand(text)&&!isFactualYesNo(text)){ runYesNo(text); return; }
         if((norm(text).equals("sair do quiz")||norm(text).equals("sair do teste"))&&noSearchActive){
@@ -17253,7 +17426,7 @@ public class MainActivity extends Activity {
         if(t.contains("triste")||t.contains("mal hoje"))
             return "Sinto muito que esteja assim. Sou apenas um bot e não substituo uma pessoa de confiança; conversar com alguém próximo pode ajudar.";
         if(t.equals("ajuda")||t.contains("o que voce sabe")||t.contains("o que vc sabe"))
-            return "Fala do seu jeito que eu me viro, imitando IA sem ser IA: monto e reescrevo textos, resumo texto seu, dou ideias e histórias, calculo e raciocino por regras, traduzo, lembro do contexto, pesquiso e entro nos sites por trás, organizo listas/tarefas/notas/lembretes, analiso sentimento e intenção e entendo gíria. Gírias: manda “gíria se pá”, “explica a gíria tmj”, “o que significa farmar aura” ou “o que é divo na gíria” que eu explico com exemplo; se não souber, busco no Dicionário Informal, no Wikcionário e na web e guardo pra depois. Comandos de pesquisa: pesquisa/procure/busca X, dá uma pesquisada em X, pesquisa profunda sobre X, solução para X, como resolver X, o que fazer quando X, explica melhor X, compara X com Y, diferença entre X e Y, notícias sobre X, o que aconteceu com X, top músicas, clima detalhado em X, restaurantes perto de X, dicionário aberto casa, estudos científicos sobre X (OpenAlex), artigos médicos sobre X (PubMed), arxiv X, artigos biomédicos sobre X (Europe PMC), prêmio Nobel de Marie Curie, quem ganhou o prêmio Nobel de literatura em 2023, site antigo orkut.com e como era o google.com em 2005 (Wayback Machine), preview de exemplo.com (Microlink), duckduckgo SOPHIE, mapa do MASP e restaurantes perto da Avenida Paulista (OpenStreetMap), !zoar Roblox (Desciclopédia, paródia, só nesse comando), mostra foto de X, vídeo de X, tutorial de X, preço de X, verifica X e é verdade que X. Se falar de dor, pesquiso solução + o que você falou. Meu dicionário privado também responde: sentidos de banco, qual o sentido de manga em: comi uma manga madura, palavra do dia, categorias, palavras parecidas com casa, família de música, exemplo com saudade, textos do cérebro e ensina palavra xablau = legal demais. Imagem, áudio e vídeo eu não gero. Pode mandar textão também, eu leio por partes. Comandos de sorte estilo zap bot: !chance eu passar (ou qual a chance de chover hoje), !dado, !dado 20, !moeda, !escolhe pizza ou sushi, !numero 1 100, !sorteio ana, bia, caio, !ship ana + bia, !sorte, !azar, !nivel, !qi, !beleza, !crush, !senha (sua senha atual salva) e !status. Modelo público Yoio 3.0 Hummingbird, motor interno YIO-2 (segunda geração do cérebro de regras, sem IA/LLM). Modo Simsimi local já vem ligado: ensina simsimi oi = fala aí, pares simsimi e desliga simsimi.";
+            return "Fala do seu jeito que eu me viro, imitando IA sem ser IA: monto e reescrevo textos, resumo texto seu, dou ideias e histórias, calculo e raciocino por regras, traduzo, lembro do contexto, pesquiso e entro nos sites por trás, organizo listas/tarefas/notas/lembretes, analiso sentimento e intenção e entendo gíria. Gírias: manda “gíria se pá”, “explica a gíria tmj”, “o que significa farmar aura” ou “o que é divo na gíria” que eu explico com exemplo; se não souber, busco no Dicionário Informal, no Wikcionário e na web e guardo pra depois. Comandos de pesquisa: pesquisa/procure/busca X, dá uma pesquisada em X, pesquisa profunda sobre X, solução para X, como resolver X, o que fazer quando X, explica melhor X, compara X com Y, diferença entre X e Y, notícias sobre X, o que aconteceu com X, top músicas, clima detalhado em X, restaurantes perto de X, dicionário aberto casa, estudos científicos sobre X (OpenAlex), artigos médicos sobre X (PubMed), arxiv X, artigos biomédicos sobre X (Europe PMC), prêmio Nobel de Marie Curie, quem ganhou o prêmio Nobel de literatura em 2023, site antigo orkut.com e como era o google.com em 2005 (Wayback Machine), preview de exemplo.com (Microlink), duckduckgo SOPHIE, mapa do MASP e restaurantes perto da Avenida Paulista (OpenStreetMap), !zoar Roblox (Desciclopédia, paródia, só nesse comando), mostra foto de X, vídeo de X, tutorial de X, preço de X, verifica X e é verdade que X. Se falar de dor, pesquiso solução + o que você falou. Meu dicionário privado também responde: sentidos de banco, qual o sentido de manga em: comi uma manga madura, palavra do dia, categorias, palavras parecidas com casa, família de música, exemplo com saudade, textos do cérebro e ensina palavra xablau = legal demais. Imagem, áudio e vídeo eu não gero. Pode mandar textão também, eu leio por partes. Jogo da velha: manda “jogo da velha” ou !velha (facil/normal/dificil) e joga mandando o número da casa de 1 a 9; !velha placar mostra o placar salvo. Comandos de sorte estilo zap bot: !chance eu passar (ou qual a chance de chover hoje), !dado, !dado 20, !moeda, !escolhe pizza ou sushi, !numero 1 100, !sorteio ana, bia, caio, !ship ana + bia, !sorte, !azar, !nivel, !qi, !beleza, !crush, !senha (sua senha atual salva) e !status. Modelo público Yoio 3.0 Hummingbird, motor interno YIO-2 (segunda geração do cérebro de regras, sem IA/LLM). Modo Simsimi local já vem ligado: ensina simsimi oi = fala aí, pares simsimi e desliga simsimi.";
         if(t.contains("obrigad")) return "De nada. Estou à disposição.";
         if(t.contains("tchau")) return "Até logo. Cuide-se.";
         if(simsimiModeOn()){
@@ -17296,6 +17469,131 @@ public class MainActivity extends Activity {
         if(key.equals(lastSavedChatsKey)) return;
         lastSavedChatsKey=key;
         prefs.edit().putString("chats",data).apply();
+        agendarUploadChats();
+    }
+
+    // ---- Conta no banco: chats sincronizados (backend yoio.is-a.bot) ----
+    Runnable pendingUploadChats=null;
+    boolean suprimirUploadChats=false;
+    String contaToken(){ return prefs.getString("conta:token",""); }
+    void agendarUploadChats(){
+        if(suprimirUploadChats||contaToken().length()==0) return;
+        if(pendingUploadChats!=null) handler.removeCallbacks(pendingUploadChats);
+        pendingUploadChats=new Runnable(){public void run(){
+            pendingUploadChats=null; uploadChatsDaConta(); }};
+        handler.postDelayed(pendingUploadChats,3000);
+    }
+    JSONArray chatsParaJson() throws Exception {
+        JSONArray arr=new JSONArray();
+        for(Chat c:chats){
+            JSONObject obj=new JSONObject();
+            obj.put("id",String.valueOf(c.id));
+            obj.put("titulo",c.title==null?"Nova conversa":c.title);
+            JSONArray msgs=new JSONArray();
+            for(Msg m:c.msgs){
+                JSONObject mo=new JSONObject();
+                mo.put("autor",m.user?"usuario":"yoio");
+                mo.put("texto",m.text==null?"":m.text);
+                msgs.put(mo);
+            }
+            obj.put("mensagens",msgs);
+            arr.put(obj);
+        }
+        return arr;
+    }
+    void uploadChatsDaConta(){
+        final String token=contaToken();
+        if(token.length()==0) return;
+        new Thread(new Runnable(){public void run(){
+            try{
+                JSONObject corpo=new JSONObject();
+                corpo.put("chats",chatsParaJson());
+                java.net.HttpURLConnection c=(java.net.HttpURLConnection)
+                    new java.net.URL("https://yoio.is-a.bot/api/chats").openConnection();
+                c.setRequestMethod("PUT");
+                c.setRequestProperty("Content-Type","application/json");
+                c.setRequestProperty("Authorization","Bearer "+token);
+                c.setConnectTimeout(8000); c.setReadTimeout(15000);
+                c.setDoOutput(true);
+                c.getOutputStream().write(corpo.toString().getBytes("UTF-8"));
+                if(c.getResponseCode()==401)
+                    prefs.edit().remove("conta:token").apply();
+            }catch(Throwable ignored){}
+        }}).start();
+    }
+    // Baixa os chats da conta, mistura com os locais (por id, fica a
+    // versao com mais mensagens) e sobe o resultado pro banco.
+    void sincronizarChatsDaConta(){
+        final String token=contaToken();
+        if(token.length()==0) return;
+        new Thread(new Runnable(){public void run(){
+            try{
+                java.net.HttpURLConnection c=(java.net.HttpURLConnection)
+                    new java.net.URL("https://yoio.is-a.bot/api/chats").openConnection();
+                c.setRequestProperty("Authorization","Bearer "+token);
+                c.setConnectTimeout(8000); c.setReadTimeout(15000);
+                if(c.getResponseCode()==401){
+                    prefs.edit().remove("conta:token").apply(); return;
+                }
+                JSONObject resp=new JSONObject(readAll(c));
+                JSONArray remotos=resp.optJSONArray("chats");
+                if(remotos==null) return;
+                final long currentId=current==null?-1:current.id;
+                handler.post(new Runnable(){public void run(){
+                    try{
+                        java.util.Map<Long,Chat> porId=new java.util.HashMap<Long,Chat>();
+                        for(Chat local:chats) porId.put(local.id,local);
+                        for(int i=0;i<remotos.length();i++){
+                            JSONObject ro=remotos.optJSONObject(i);
+                            if(ro==null) continue;
+                            long id; try{ id=Long.parseLong(ro.optString("id","0")); }
+                            catch(Throwable e){ continue; }
+                            JSONArray rmsgs=ro.optJSONArray("mensagens");
+                            int totalRemoto=rmsgs==null?0:rmsgs.length();
+                            Chat local=porId.get(id);
+                            if(local!=null&&local.msgs.size()>=totalRemoto) continue;
+                            Chat novo=new Chat(); novo.id=id;
+                            novo.title=ro.optString("titulo","Nova conversa");
+                            if(novo.title.length()==0) novo.title="Nova conversa";
+                            if(rmsgs!=null) for(int k=0;k<rmsgs.length();k++){
+                                JSONObject mo=rmsgs.optJSONObject(k);
+                                if(mo==null) continue;
+                                novo.msgs.add(new Msg(
+                                    "usuario".equals(mo.optString("autor")),
+                                    mo.optString("texto","")));
+                            }
+                            if(local!=null){ local.title=novo.title; local.msgs=novo.msgs; }
+                            else { chats.add(novo); porId.put(id,novo); }
+                        }
+                        java.util.Collections.sort(chats,new java.util.Comparator<Chat>(){
+                            public int compare(Chat a,Chat b){
+                                return Long.compare(b.id,a.id); }});
+                        if(currentId>=0) for(Chat c2:chats)
+                            if(c2.id==currentId) current=c2;
+                        if(current==null&&!chats.isEmpty()) current=chats.get(0);
+                        suprimirUploadChats=true;
+                        lastSavedChatsKey=""; saveChatsNow();
+                        suprimirUploadChats=false;
+                        uploadChatsDaConta();
+                        if("main".equals(screen)){ renderChatList(); renderMessages(); }
+                    }catch(Throwable ignored){}
+                }});
+            }catch(Throwable ignored){}
+        }}).start();
+    }
+    void sairDaContaBanco(){
+        final String token=contaToken();
+        if(token.length()==0) return;
+        new Thread(new Runnable(){public void run(){
+            try{
+                java.net.HttpURLConnection c=(java.net.HttpURLConnection)
+                    new java.net.URL("https://yoio.is-a.bot/api/sair").openConnection();
+                c.setRequestMethod("POST");
+                c.setRequestProperty("Authorization","Bearer "+token);
+                c.setConnectTimeout(5000); c.setReadTimeout(5000);
+                c.getResponseCode();
+            }catch(Throwable ignored){}
+        }}).start();
     }
     void loadChats(){
         chats.clear();

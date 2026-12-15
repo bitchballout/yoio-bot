@@ -1,0 +1,1 @@
+11.6: tic-tac-toe against yoio (!velha easy\/normal\/hard levels in Portuguese, saved score) and account chats synced to the database (yoio.is-a.bot\/conta). No AI.
