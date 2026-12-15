@@ -245,6 +245,7 @@ public class MainActivity extends Activity {
             image=im==null?"":im; source=so==null?"":so; } }
     static class Msg { boolean user; String text; List<Img> images=new ArrayList<Img>();
         List<LinkCard> cards=new ArrayList<LinkCard>();
+        String velha=null; // 11.8: snapshot do card do jogo da velha (tabuleiro|ativo|ultima|nivel)
         Msg(boolean u,String t){user=u;text=t==null?"":(u?t:stripLinks(t));} }
     static class PageData {
         String title="", text="", category="", source="", metadata="", url="";
@@ -292,7 +293,7 @@ public class MainActivity extends Activity {
     int drawerToken=0;
     boolean whatsNewShownThisSession=false;
     AlertDialog whatsNewDialog=null;
-    static final int WHATS_NEW_VERSION=100;
+    static final int WHATS_NEW_VERSION=101;
     String pais=""; String idioma="pt"; boolean paisFromSettings=false;
     final Runnable reminderRunnable=new Runnable(){public void run(){ checkReminders(); }};
     long answerSeqCounter=0; long answerDeliverSeq=1;
@@ -422,6 +423,7 @@ public class MainActivity extends Activity {
         TextView sub=tv("Versão "+version+" · modelo Yoio 3.0 Hummingbird (Beija-Flor) · motor YIO-2",13,muted(),false);
         sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(4),0,dp(12)); box.addView(sub);
         String[] items={
+            "11.8: jogo da velha virou card clicável 🎲 manda “jogo da velha” ou !velha e aparece o tabuleiro no chat — é só tocar na casa livre que tu quer, sem digitar número. O card mostra X, O, a última jogada dele, a linha vencedora, placar e botões de revanche, sair e nível (fácil/normal/difícil). Digitar o número da casa continua funcionando pra quem preferir. Sem IA, só regra e contagem.",
             "11.7: ele aprendeu a palavra de concordar 🤝 agora entende “concordo”, “eu concordo contigo”, “concordo demais” e o “tá” curto (“tá”, “tá bom”, “tá certo”, “tá combinado”) como concordância, responde na hora sem pesquisar e usa a palavra de volta variando. “Você concorda?” ele responde “concordo. tá certo isso aí.” E não confunde: “não concordo” é o contrário, e “tá chovendo” continua sendo o tá de está. Manda “concordo” ou só “tá” pra testar. Sem IA, só regra.",
             "11.6: jogo da velha contra o yoio 🎲 e conta com chats no banco — entrando com username e senha, as conversas sincronizam com o servidor (yoio.is-a.bot/conta mostra os chats salvos) e voltam em outro aparelho. Manda “jogo da velha” ou !velha manda “jogo da velha” ou !velha que ele abre o tabuleiro no chat — tu é o X e começa, manda o número da casa (1 a 9) e ele responde na hora. Níveis: !velha facil, !velha normal (ganha e bloqueia, mas erra às vezes pra tu ter chance) e !velha dificil (minimax, nunca perde, no máximo empata). Placar salvo no aparelho com !velha placar, revanche pede outra e sair do jogo encerra. Sem IA, só regra e contagem.",
             "11.5: o dicionário gigante virou Trie 🌳 as 261.956 palavras moram numa árvore de prefixos e ele corrige erro de digitação antes do Wikcionário (Levenshtein + Jaro-Winkler): “vc jgoa muito” e “kawaiiznho” ele entende. Stemming ganhou superlativo, -ança/-ante e futuro, e o resumo da pesquisa (TextRank) agora usa radical e extrai palavras-chave. Testa !corrige kawaiiznho, !prefixo casa e !resumo com um texto grande. Sem IA, só regra e contagem.",
@@ -942,7 +944,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/11.7 (Android)");
+                c.setRequestProperty("User-Agent","yoio/11.8 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String digitos=readAll(c).replaceAll("[^0-9]","");
                     if(digitos.length()>=8){ senha=digitos.substring(0,8); via=true; }
@@ -972,7 +974,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/11.7 (Android)");
+                c.setRequestProperty("User-Agent","yoio/11.8 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String resp=readAll(c);
                     String digitos=resp.replaceAll("[^0-9]","");
@@ -1335,10 +1337,10 @@ public class MainActivity extends Activity {
             catch(Throwable ignored){}
             final String r=remota==null?null:remota.trim();
             handler.post(new Runnable(){public void run(){
-                if(r==null) infoDialog("Atualização","Não consegui verificar agora (sem internet?). Você está na 11.7.");
-                else if(r.equals("11.7")||r.compareTo("11.7")<0) infoDialog("Atualização","Tá certinho ✅ você está na versão mais nova: 11.7");
+                if(r==null) infoDialog("Atualização","Não consegui verificar agora (sem internet?). Você está na 11.8.");
+                else if(r.equals("11.8")||r.compareTo("11.8")<0) infoDialog("Atualização","Tá certinho ✅ você está na versão mais nova: 11.8");
                 else dialogBuilder().setTitle("Atualização")
-                    .setMessage("Você está desatualizado: sua versão é 11.7, a mais nova é "+r+".")
+                    .setMessage("Você está desatualizado: sua versão é 11.8, a mais nova é "+r+".")
                     .setPositiveButton("Atualizar agora",new android.content.DialogInterface.OnClickListener(){
                         public void onClick(android.content.DialogInterface d,int w){
                             try{ startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
@@ -1357,7 +1359,7 @@ public class MainActivity extends Activity {
         LinearLayout upd=new LinearLayout(this); upd.setOrientation(LinearLayout.VERTICAL);
         upd.setBackground(round(0xff2e7d32,28)); upd.setPadding(dp(18),dp(16),dp(18),dp(16));
         upd.addView(tv("Atualização do yoio",18,0xffffffff,true));
-        TextView updSub=tv("Você está na 11.7 · atualiza aqui dentro mesmo",14,0xffffffff,false);
+        TextView updSub=tv("Você está na 11.8 · atualiza aqui dentro mesmo",14,0xffffffff,false);
         updSub.setPadding(0,dp(4),0,dp(10)); upd.addView(updSub);
         TextView updBtn=tv("Verificar e atualizar",15,0xffffffff,true);
         updBtn.setBackground(round(0x33000000,20)); updBtn.setPadding(dp(16),dp(10),dp(16),dp(10));
@@ -1366,7 +1368,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams updP=lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
         updP.setMargins(0,dp(6),0,dp(10)); box.addView(upd,updP);
         updBtn.setOnClickListener(new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
-        settingRow(box,"Verificar atualização","Você está na 11.7 · toque para ver se está certinho ou desatualizado",
+        settingRow(box,"Verificar atualização","Você está na 11.8 · toque para ver se está certinho ou desatualizado",
             new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
         settingRow(box,tr("country_setting"),(pais.length()>0?pais+" · ":"")+idiomaAtual().toUpperCase(Locale.US),
             new View.OnClickListener(){public void onClick(View v){showCountry(true);}});
@@ -1898,6 +1900,13 @@ public class MainActivity extends Activity {
         if(m.user) bubble.setBackground(round(tonal(),22));
         else bubble.setBackgroundColor(Color.TRANSPARENT);
         col.addView(bubble,new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,ViewGroup.LayoutParams.WRAP_CONTENT));
+        if(!m.user&&m.velha!=null){
+            int screenW2=getResources().getDisplayMetrics().widthPixels;
+            int cardW2=Math.min(dp(330),Math.max(dp(260),screenW2-dp(56)));
+            LinearLayout.LayoutParams vp=new LinearLayout.LayoutParams(cardW2,ViewGroup.LayoutParams.WRAP_CONTENT);
+            vp.setMargins(dp(8),dp(2),dp(8),dp(6));
+            col.addView(buildVelhaCard(m,cardW2),vp);
+        }
         if(!m.user&&m.cards!=null&&!m.cards.isEmpty()){
             // Link previews adaptativos: 1 = card largo, 2 = lado a lado,
             // 3 a 10+ = carrossel com scroll horizontal.
@@ -3340,7 +3349,7 @@ public class MainActivity extends Activity {
             java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                 "https://www.random.org/integers/?num=1&min=0&max=100&col=1&base=10&format=plain&rnd=new").openConnection();
             c.setConnectTimeout(2500); c.setReadTimeout(2500);
-            c.setRequestProperty("User-Agent","yoio/11.7 (Android)");
+            c.setRequestProperty("User-Agent","yoio/11.8 (Android)");
             java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
             String line=br.readLine(); br.close();
             if(line!=null){ int v=Integer.parseInt(line.trim()); if(v>=0&&v<=100) return v; }
@@ -3370,7 +3379,7 @@ public class MainActivity extends Activity {
     String zapStatsText(){
         String[] cmds={"velha","blocos","sozinho","chance","dado","moeda","escolhe","numero","sorteio","ship","sorte","azar","nivel","qi","beleza","crush","senha","status"};
         StringBuilder sb=new StringBuilder();
-        sb.append("Versão 11.7 · Yoio 3.0 Hummingbird · motor YIO-2 (regras, sem IA)\n");
+        sb.append("Versão 11.8 · Yoio 3.0 Hummingbird · motor YIO-2 (regras, sem IA)\n");
         sb.append("Comandos usados: ").append(prefs.getInt("cmd:total",0)).append("\n");
         for(String c:cmds){ int n=prefs.getInt("cmd:"+c,0); if(n>0) sb.append("!").append(c).append(": ").append(n).append("\n"); }
         String hist=prefs.getString("cmd:hist","");
@@ -3420,9 +3429,176 @@ public class MainActivity extends Activity {
             +" x "+prefs.getInt("velha:derrotas",0)+" yoio · empates "
             +prefs.getInt("velha:empates",0);
     }
-    void velhaResponder(String ans){
-        Msg reply=new Msg(false,ans); current.msgs.add(reply); saveChats();
+    void velhaResponder(String ans){ velhaResponder(ans,true); }
+    void velhaResponder(String ans,boolean comCard){
+        Msg reply=new Msg(false,ans);
+        if(comCard) reply.velha=velhaSnapshot();
+        current.msgs.add(reply); saveChats();
         addBubble(reply); scrollToBottom();
+    }
+    String velhaSnapshot(){
+        StringBuilder sb=new StringBuilder();
+        for(int v:velha().tabuleiro()) sb.append(v);
+        sb.append("|").append(velha().ativo()?1:0)
+          .append("|").append(velha().ultimaJogadaYoio())
+          .append("|").append(velhaNivelNome());
+        return sb.toString();
+    }
+    boolean velhaEhUltimoCard(Msg m){
+        if(current==null) return false;
+        for(int i=current.msgs.size()-1;i>=0;i--){
+            Msg x=current.msgs.get(i);
+            if(x.velha!=null) return x==m;
+        }
+        return false;
+    }
+    void velhaDesativar(View v){
+        v.setEnabled(false);
+        if(v instanceof ViewGroup){
+            ViewGroup g=(ViewGroup)v;
+            for(int i=0;i<g.getChildCount();i++) velhaDesativar(g.getChildAt(i));
+        }
+    }
+    // 11.8: card clicavel do jogo da velha — so tocar na casa.
+    View buildVelhaCard(final Msg m,int cardW){
+        String[] partes=(m.velha==null?"":m.velha).split("\\|");
+        final int[] tab=new int[9];
+        if(partes.length>0) for(int i=0;i<9&&i<partes[0].length();i++)
+            tab[i]=Character.getNumericValue(partes[0].charAt(i));
+        boolean ativoSnap=partes.length>1&&"1".equals(partes[1]);
+        int ultima=-1; try{ ultima=Integer.parseInt(partes[2]); }catch(Exception ignored){}
+        String nivel=partes.length>3?partes[3]:"normal";
+        boolean clicavel=ativoSnap&&velha().ativo()&&velhaEhUltimoCard(m);
+        int vencedor=com.pedroca.yoio.motor.JogoDaVelha.vencedor(tab);
+        boolean[] linhaVence=new boolean[9];
+        int[][] linhas={{0,1,2},{3,4,5},{6,7,8},{0,3,6},{1,4,7},{2,5,8},{0,4,8},{2,4,6}};
+        if(vencedor!=0) for(int[] l:linhas)
+            if(tab[l[0]]==vencedor&&tab[l[1]]==vencedor&&tab[l[2]]==vencedor)
+                for(int c:l) linhaVence[c]=true;
+
+        LinearLayout card=new LinearLayout(this); card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(strokeRound(surface(),tonal(),24));
+        card.setPadding(dp(14),dp(12),dp(14),dp(12));
+        LinearLayout head=new LinearLayout(this); head.setOrientation(LinearLayout.HORIZONTAL);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        TextView titulo=tv("🎲 Jogo da velha",16,textC(),true);
+        head.addView(titulo,lp(0,ViewGroup.LayoutParams.WRAP_CONTENT,1));
+        TextView nivelTv=tv("nível "+nivel,12,muted(),false);
+        head.addView(nivelTv);
+        card.addView(head,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
+        String status=vencedor==1?"Tu ganhou ✨":vencedor==2?"Yoio ganhou 🐰"
+            :(!ativoSnap?"Empate / encerrado":"Tua vez: toca numa casa livre 👆");
+        TextView statusTv=tv(status+"  ·  tu X · yoio O",13,muted(),false);
+        statusTv.setPadding(0,dp(2),0,dp(10));
+        card.addView(statusTv);
+        int gap=dp(8);
+        int cell=(cardW-dp(28)-gap*2)/3;
+        for(int r=0;r<3;r++){
+            LinearLayout row=new LinearLayout(this); row.setOrientation(LinearLayout.HORIZONTAL);
+            for(int c=0;c<3;c++){
+                final int idx=r*3+c;
+                String simbolo=tab[idx]==1?"X":tab[idx]==2?"O":String.valueOf(idx+1);
+                int cor=tab[idx]==1?accent():tab[idx]==2?textC():muted();
+                TextView celula=tv(simbolo,tab[idx]==0?15:30,cor,tab[idx]!=0);
+                celula.setGravity(Gravity.CENTER);
+                int fundo=linhaVence[idx]?accent():(idx==ultima?tonal():bg());
+                celula.setBackground(strokeRound(fundo,tonal(),18));
+                if(linhaVence[idx]) celula.setTextColor(Color.WHITE);
+                celula.setContentDescription("Casa "+(idx+1)+(tab[idx]==0?", livre":tab[idx]==1?", X":", O"));
+                LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(cell,cell);
+                cp.setMargins(c==0?0:gap,r==0?0:gap,0,0);
+                if(clicavel&&tab[idx]==0){
+                    celula.setClickable(true);
+                    celula.setOnClickListener(new View.OnClickListener(){
+                        public void onClick(View v){
+                            velhaDesativar((View)v.getParent().getParent());
+                            velhaJogar(idx+1);
+                        }});
+                }
+                row.addView(celula,cp);
+            }
+            card.addView(row,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
+        TextView placar=tv(velhaPlacar(),12,muted(),false);
+        placar.setPadding(0,dp(10),0,dp(8));
+        card.addView(placar);
+        LinearLayout botoes=new LinearLayout(this); botoes.setOrientation(LinearLayout.HORIZONTAL);
+        TextView revanche=tv("↻ Revanche",14,Color.WHITE,true);
+        revanche.setGravity(Gravity.CENTER); revanche.setBackground(round(accent(),999));
+        revanche.setPadding(0,dp(10),0,dp(10)); revanche.setClickable(true);
+        revanche.setOnClickListener(new View.OnClickListener(){public void onClick(View v){
+            velhaComecar(null,"revanche"); }});
+        LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(0,ViewGroup.LayoutParams.WRAP_CONTENT,1);
+        botoes.addView(revanche,bp);
+        if(ativoSnap){
+            TextView sair=tv("Sair",14,textC(),true);
+            sair.setGravity(Gravity.CENTER); sair.setBackground(round(tonal(),999));
+            sair.setPadding(0,dp(10),0,dp(10)); sair.setClickable(true);
+            sair.setOnClickListener(new View.OnClickListener(){public void onClick(View v){
+                velha().encerrar(); velhaSalvar();
+                velhaResponder("Tá, encerrei o jogo 🐰\n"+velhaPlacar());
+            }});
+            LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(0,ViewGroup.LayoutParams.WRAP_CONTENT,1);
+            sp.setMargins(dp(8),0,0,0); botoes.addView(sair,sp);
+        }
+        card.addView(botoes,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
+        LinearLayout niveis=new LinearLayout(this); niveis.setOrientation(LinearLayout.HORIZONTAL);
+        niveis.setPadding(0,dp(8),0,0);
+        String[][] opcoes={{"Fácil","facil"},{"Normal","normal"},{"Difícil","dificil"}};
+        for(int i=0;i<opcoes.length;i++){
+            final String cod=opcoes[i][1];
+            boolean atual=opcoes[i][0].equalsIgnoreCase(nivel)
+                ||("Fácil".equals(opcoes[i][0])&&"fácil".equals(nivel));
+            TextView chip=tv(opcoes[i][0],13,atual?Color.WHITE:textC(),atual);
+            chip.setGravity(Gravity.CENTER);
+            chip.setBackground(round(atual?accent():tonal(),999));
+            chip.setPadding(0,dp(7),0,dp(7)); chip.setClickable(true);
+            chip.setOnClickListener(new View.OnClickListener(){public void onClick(View v){
+                velhaComecar(cod,"!velha "+cod); }});
+            LinearLayout.LayoutParams np=new LinearLayout.LayoutParams(0,ViewGroup.LayoutParams.WRAP_CONTENT,1);
+            if(i>0) np.setMargins(dp(6),0,0,0);
+            niveis.addView(chip,np);
+        }
+        card.addView(niveis,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
+        if(!clicavel&&ativoSnap) card.setAlpha(0.75f);
+        return card;
+    }
+    void velhaJogar(int casa){
+        com.pedroca.yoio.motor.JogoDaVelha.Resultado r=velha().jogarUsuario(casa);
+        if(r==com.pedroca.yoio.motor.JogoDaVelha.Resultado.OCUPADA){
+            velhaResponder("Casa "+casa+" já tá ocupada, vei 😭 toca noutra casa livre 👆");
+            return;
+        }
+        if(r==com.pedroca.yoio.motor.JogoDaVelha.Resultado.USUARIO_VENCEU)
+            prefs.edit().putInt("velha:vitorias",prefs.getInt("velha:vitorias",0)+1).apply();
+        else if(r==com.pedroca.yoio.motor.JogoDaVelha.Resultado.YOIO_VENCEU)
+            prefs.edit().putInt("velha:derrotas",prefs.getInt("velha:derrotas",0)+1).apply();
+        else if(r==com.pedroca.yoio.motor.JogoDaVelha.Resultado.EMPATE)
+            prefs.edit().putInt("velha:empates",prefs.getInt("velha:empates",0)+1).apply();
+        velhaSalvar();
+        switch(r){
+            case USUARIO_VENCEU:
+                velhaResponder(zapPick(new String[]{
+                    "Tu ganhou, divo ✨😭","Affs, tu fechou a linha 🐰💅",
+                    "Perdi essa, parabéns vei ✨"})
+                    +"\n"+velhaPlacar()+"\nToca em Revanche pra outra.");
+                break;
+            case YOIO_VENCEU:
+                velhaResponder(zapPick(new String[]{
+                    "Ganhei essa 🐰✨","Fechei a linha, vei 💅","Deu eu dessa vez 🐰"})
+                    +"\n"+velhaPlacar()+"\nToca em Revanche pra outra.");
+                break;
+            case EMPATE:
+                velhaResponder(zapPick(new String[]{
+                    "Deu velha! Empate 🐰","Empatou, ninguém fechou 😭"})
+                    +"\n"+velhaPlacar()+"\nToca em Revanche pra outra.");
+                break;
+            default:
+                velhaResponder(zapPick(new String[]{
+                    "Joguei no ","Minha vez: casa ","Fui de "})
+                    +(velha().ultimaJogadaYoio()+1)+" 🐰 Tua vez: toca numa casa livre 👆");
+                break;
+        }
     }
     com.pedroca.yoio.motor.JogoDaVelha.Dificuldade velhaNivel(String nome){
         if("facil".equals(nome)) return com.pedroca.yoio.motor.JogoDaVelha.Dificuldade.FACIL;
@@ -3442,10 +3618,8 @@ public class MainActivity extends Activity {
         velhaSalvar();
         velhaResponder(zapPick(new String[]{
             "Jogo da velha, bora 🐰","Aceito o desafio ✨","Partiu jogo da velha 🎲"})
-            +" Tu é o X e começa, eu sou o O (nível "+velhaNivelNome()+").\n\n"
-            +velha().desenhar()
-            +"\n\nManda o número da casa (1 a 9). !velha facil/normal/dificil troca o nível, "
-            +"!velha placar vê o placar, sair do jogo encerra.");
+            +" Tu é o X e começa, eu sou o O (nível "+velhaNivelNome()+"). "
+            +"É só tocar na casa livre 👆");
     }
     boolean handleVelhaCommand(String raw){
         if(raw==null) return false;
@@ -3456,8 +3630,8 @@ public class MainActivity extends Activity {
                 ||n.equals("placar da velha")){
             zapCount("velha",text);
             velhaResponder(velhaPlacar()
-                +(velha().ativo()?"\n\n"+velha().desenhar()+"\n\nTua vez, manda o número da casa."
-                    :"\nManda jogo da velha pra jogar."));
+                +(velha().ativo()?"\nTua vez: toca numa casa livre 👆"
+                    :"\nManda jogo da velha pra jogar."),velha().ativo());
             return true;
         }
         // comecar (com nivel opcional)
@@ -3477,9 +3651,7 @@ public class MainActivity extends Activity {
         if(comecar){
             if(velha().ativo()&&nivel==null){
                 velhaResponder("Já tem jogo rolando, vei 🐰 nível "+velhaNivelNome()
-                    +".\n\n"+velha().desenhar()
-                    +"\n\nTua vez: manda o número da casa livre. "
-                    +"!velha facil/normal/dificil começa outro, sair do jogo encerra.");
+                    +". Tua vez: toca numa casa livre 👆");
                 return true;
             }
             velhaComecar(nivel,text);
@@ -3492,7 +3664,7 @@ public class MainActivity extends Activity {
             velha().encerrar(); velhaSalvar();
             velhaResponder(zapPick(new String[]{
                 "Tá, encerrei o jogo 🐰","Jogo encerrado, sem ressentimento ✨"})
-                +"\n"+velhaPlacar()+"\nManda jogo da velha quando quiser outra.");
+                +"\n"+velhaPlacar()+"\nToca em Revanche quando quiser outra.");
             return true;
         }
         if(n.equals("novo jogo")||n.equals("reiniciar o jogo")||n.equals("jogar de novo")){
@@ -3509,47 +3681,7 @@ public class MainActivity extends Activity {
         else if(n.equals("canto inferior esquerdo")) casa=7;
         else if(n.equals("canto inferior direito")) casa=9;
         if(casa<0) return false;
-        com.pedroca.yoio.motor.JogoDaVelha.Resultado r=velha().jogarUsuario(casa);
-        if(r==com.pedroca.yoio.motor.JogoDaVelha.Resultado.OCUPADA){
-            velhaResponder("Casa "+casa+" já tá ocupada, vei 😭 escolhe outra:\n\n"
-                +velha().desenhar());
-            return true;
-        }
-        if(r==com.pedroca.yoio.motor.JogoDaVelha.Resultado.USUARIO_VENCEU)
-            prefs.edit().putInt("velha:vitorias",prefs.getInt("velha:vitorias",0)+1).apply();
-        else if(r==com.pedroca.yoio.motor.JogoDaVelha.Resultado.YOIO_VENCEU)
-            prefs.edit().putInt("velha:derrotas",prefs.getInt("velha:derrotas",0)+1).apply();
-        else if(r==com.pedroca.yoio.motor.JogoDaVelha.Resultado.EMPATE)
-            prefs.edit().putInt("velha:empates",prefs.getInt("velha:empates",0)+1).apply();
-        velhaSalvar();
-        String tabuleiro=velha().desenhar();
-        switch(r){
-            case USUARIO_VENCEU:
-                velhaResponder(zapPick(new String[]{
-                    "Tu ganhou, divo ✨😭","Affs, tu fechou a linha 🐰💅",
-                    "Perdi essa, parabéns vei ✨"})
-                    +"\n\n"+tabuleiro+"\n\n"+velhaPlacar()
-                    +"\nManda revanche ou jogo da velha pra outra.");
-                break;
-            case YOIO_VENCEU:
-                velhaResponder(zapPick(new String[]{
-                    "Ganhei essa 🐰✨","Fechei a linha, vei 💅","Deu eu dessa vez 🐰"})
-                    +"\n\n"+tabuleiro+"\n\n"+velhaPlacar()
-                    +"\nManda revanche ou jogo da velha pra outra.");
-                break;
-            case EMPATE:
-                velhaResponder(zapPick(new String[]{
-                    "Deu velha! Empate 🐰","Empatou, ninguém fechou 😭"})
-                    +"\n\n"+tabuleiro+"\n\n"+velhaPlacar()
-                    +"\nManda revanche ou jogo da velha pra outra.");
-                break;
-            default:
-                velhaResponder(zapPick(new String[]{
-                    "Joguei no ","Minha vez: casa ","Fui de "})
-                    +(velha().ultimaJogadaYoio()+1)+" 🐰\n\n"+tabuleiro
-                    +"\n\nTua vez: manda o número da casa livre.");
-                break;
-        }
+        velhaJogar(casa);
         return true;
     }
 
@@ -3568,7 +3700,7 @@ public class MainActivity extends Activity {
                     java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                         "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                     c.setConnectTimeout(2500); c.setReadTimeout(2500);
-                    c.setRequestProperty("User-Agent","yoio/11.7 (Android)");
+                    c.setRequestProperty("User-Agent","yoio/11.8 (Android)");
                     java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
                     String line=br.readLine(); br.close();
                     if(line!=null){ String d=line.replaceAll("[^0-9]",""); if(d.length()==8){ senha=d; via=true; } }
@@ -17462,6 +17594,7 @@ public class MainActivity extends Activity {
                 sb.append(m.user?"U":"B").append("\t").append(enc(m.text)).append("\n");
                 if(m.images!=null) for(Img im:m.images)
                     sb.append("I").append("\t").append(enc(im.url)).append("\t").append(enc(im.caption)).append("\t").append(enc(im.link)).append("\n");
+                if(m.velha!=null) sb.append("V").append("\t").append(enc(m.velha)).append("\n");
                 if(m.cards!=null) for(LinkCard cd:m.cards)
                     sb.append("L").append("\t").append(enc(cd.url)).append("\t").append(enc(cleanPreviewText(cd.title,140)))
                       .append("\t").append(enc(cleanPreviewText(cd.desc,220))).append("\t").append(enc(cd.image))
@@ -17618,6 +17751,9 @@ public class MainActivity extends Activity {
                         cleanPreviewText(p.length>2?dec(p[2]):"",140),
                         cleanPreviewText(p.length>3?dec(p[3]):"",220),
                         p.length>4?dec(p[4]):"",p.length>5?dec(p[5]):""));
+            }
+            else if(p[0].equals("V")){
+                if(cur!=null&&!cur.msgs.isEmpty()) cur.msgs.get(cur.msgs.size()-1).velha=dec(p[1]);
             }
             else if(p[0].equals("U")||p[0].equals("B")){ if(cur!=null)cur.msgs.add(new Msg(p[0].equals("U"),dec(p[1]))); }
             else { cur=new Chat(); try{cur.id=Long.parseLong(p[0]);}catch(Exception e){cur.id=System.currentTimeMillis();}

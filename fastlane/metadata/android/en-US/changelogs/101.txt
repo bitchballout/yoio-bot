@@ -1,0 +1,1 @@
+11.8: tic-tac-toe is now a tappable card — send “jogo da velha” or !velha and the board appears in chat; just tap a free cell. The card shows X, O, the last move, the winning line, the score and rematch, quit and level buttons. Typing the cell number still works. No AI.

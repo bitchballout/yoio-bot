@@ -59,11 +59,11 @@ Comandos de sorte**.
 | `!blocos <frase>` | Analisa a frase no tabu de blocos |
 | `!blocos monta <tema>` | Gera frase nova encaixando blocos palavra/classe/intenção/memória |
 
-## Jogo da velha (11.6)
+## Jogo da velha (11.6, card clicável na 11.8)
 
 | Comando | O que faz |
 | --- | --- |
-| `jogo da velha` / `!velha` | Começa a partida no chat: você é o X e começa, o yoio é o O |
+| `jogo da velha` / `!velha` | Abre o card do tabuleiro no chat: você é o X e começa, o yoio é o O — é só tocar na casa livre (botões de revanche, sair e nível no próprio card) |
 | `1` a `9` | Joga na casa do tabuleiro (também `centro` e `canto superior esquerdo` etc.) |
 | `!velha facil` | Yoio joga quase aleatório |
 | `!velha normal` | Ganha e bloqueia, mas erra às vezes de propósito (dá pra ganhar dele) |

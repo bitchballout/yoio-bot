@@ -1,0 +1,1 @@
+11.8: jogo da velha virou card clicável — manda “jogo da velha” ou !velha e aparece o tabuleiro no chat, é só tocar na casa livre. Card com X, O, última jogada, linha vencedora, placar e botões de revanche, sair e nível. Digitar o número continua funcionando. Sem IA.
