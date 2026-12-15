@@ -1,0 +1,1 @@
+11.9: username-only login — the e-mail field and magic link were removed from the sign-in screen. It is just username + password now. Existing username sessions stay signed in; Settings now shows your username where the e-mail used to be. No AI.

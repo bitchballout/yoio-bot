@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.pedroca.yoio" android:versionCode="101" android:versionName="11.8">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.pedroca.yoio" android:versionCode="102" android:versionName="11.9">
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34"/>
     <application android:label="yoio" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:allowBackup="true">
@@ -7,12 +7,6 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
-            </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW"/>
-                <category android:name="android.intent.category.DEFAULT"/>
-                <category android:name="android.intent.category.BROWSABLE"/>
-                <data android:scheme="com.pedroca.yoio" android:host="dev-ihs4esj2pt6xr63w.us.auth0.com" android:pathPrefix="/android/com.pedroca.yoio/callback"/>
             </intent-filter>
         </activity>
     <receiver android:name=".YoioWidget" android:exported="true">

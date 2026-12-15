@@ -1,0 +1,1 @@
+11.9: login só com username — tirei o campo de e-mail e o link mágico da tela de entrada. Agora é só username + senha. Quem já entrava por username continua logado; nas Configurações, onde tinha e-mail agora mostra o username. Sem IA.

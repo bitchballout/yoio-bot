@@ -9,8 +9,8 @@ Changelog: https://yoio.is-a.bot/changelog
 
 AntiFeatures:
   NonFreeNet:
-    en-US: Optional account/magic-link login uses the developer's server and the
-      proprietary Clerk/Auth0 services, and answers may query public search
+    en-US: Optional username-only account login uses the developer's server, and
+      answers may query public search
       APIs (Wikipedia, Wikidata, DuckDuckGo and others). The chatbot itself
       runs locally with rules, no AI, and works without an account.
 
@@ -18,14 +18,14 @@ RepoType: git
 Repo: https://github.com/bitchballout/yoio-bot.git
 
 Builds:
-  - versionName: '11.5'
-    versionCode: 98
-    commit: 995b8c416240cf7175603d8f445ee6cf57fb43a2
+  - versionName: '11.9'
+    versionCode: 102
+    commit: v11.9
     build:
       - ANDROID_HOME=$$SDK$$ bash build-fdroid.sh
     output: yoio-unsigned.apk
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: '11.5'
-CurrentVersionCode: 98
+CurrentVersion: '11.9'
+CurrentVersionCode: 102

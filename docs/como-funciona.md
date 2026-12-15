@@ -59,8 +59,8 @@ gerada por outra empresa. Tudo roda com regras escritas no código, no motor
 
 ## Conta
 
-Login por nome de usuário com senha guardada no banco do site (hash com sal),
-e link mágico opcional. A senha gerada fica em **Configurações → Minha senha**,
+Login só por nome de usuário com senha guardada no banco do site (hash com sal),
+sem e-mail e sem link mágico (removidos na 11.9). A senha gerada fica em **Configurações → Minha senha**,
 logo acima de Sair da conta. Veja
 [pais-idioma-e-senha.md](pais-idioma-e-senha.md).
 

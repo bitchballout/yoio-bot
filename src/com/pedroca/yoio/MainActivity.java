@@ -258,7 +258,7 @@ public class MainActivity extends Activity {
 
     SharedPreferences prefs;
     boolean dark=false;
-    String email="";
+    String usuario=""; // 11.9: identidade da sessao = "@username" (sem e-mail)
     List<Chat> chats=new ArrayList<Chat>();
     Chat current=null;
     FrameLayout root;
@@ -293,7 +293,7 @@ public class MainActivity extends Activity {
     int drawerToken=0;
     boolean whatsNewShownThisSession=false;
     AlertDialog whatsNewDialog=null;
-    static final int WHATS_NEW_VERSION=101;
+    static final int WHATS_NEW_VERSION=102;
     String pais=""; String idioma="pt"; boolean paisFromSettings=false;
     final Runnable reminderRunnable=new Runnable(){public void run(){ checkReminders(); }};
     long answerSeqCounter=0; long answerDeliverSeq=1;
@@ -379,7 +379,7 @@ public class MainActivity extends Activity {
                 Object v=prefs.getAll().get(k);
                 if(v!=null&&!(v instanceof Boolean)){ if(e==null)e=prefs.edit(); e.remove(k); }
             }
-            String[] strKeys={"email","chats"};
+            String[] strKeys={"username","chats"};
             for(String k:strKeys){
                 Object v=prefs.getAll().get(k);
                 if(v!=null&&!(v instanceof String)){ if(e==null)e=prefs.edit(); e.remove(k); }
@@ -400,7 +400,7 @@ public class MainActivity extends Activity {
     // Popup de novidades: primeira abertura da versao nova.
     // "Ok" marca como visto; "Depois" fecha e volta na proxima abertura.
     void maybeShowWhatsNew(){
-        if(whatsNewShownThisSession||email.length()==0||!"main".equals(screen)) return;
+        if(whatsNewShownThisSession||usuario.length()==0||!"main".equals(screen)) return;
         if(prefs.getInt("whatsnew:seen_version",0)>=WHATS_NEW_VERSION) return;
         handler.postDelayed(new Runnable(){public void run(){
             if(whatsNewShownThisSession||isFinishing()||!"main".equals(screen)) return;
@@ -423,6 +423,7 @@ public class MainActivity extends Activity {
         TextView sub=tv("Versão "+version+" · modelo Yoio 3.0 Hummingbird (Beija-Flor) · motor YIO-2",13,muted(),false);
         sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(4),0,dp(12)); box.addView(sub);
         String[] items={
+            "11.9: login só com username 👤 tirei o e-mail da tela de entrada e o link mágico — agora é só username + senha, sem campo de e-mail. Quem já entrava por username continua logado normal; nas Configurações, onde tinha e-mail agora mostra seu username.",
             "11.8: jogo da velha virou card clicável 🎲 manda “jogo da velha” ou !velha e aparece o tabuleiro no chat — é só tocar na casa livre que tu quer, sem digitar número. O card mostra X, O, a última jogada dele, a linha vencedora, placar e botões de revanche, sair e nível (fácil/normal/difícil). Digitar o número da casa continua funcionando pra quem preferir. Sem IA, só regra e contagem.",
             "11.7: ele aprendeu a palavra de concordar 🤝 agora entende “concordo”, “eu concordo contigo”, “concordo demais” e o “tá” curto (“tá”, “tá bom”, “tá certo”, “tá combinado”) como concordância, responde na hora sem pesquisar e usa a palavra de volta variando. “Você concorda?” ele responde “concordo. tá certo isso aí.” E não confunde: “não concordo” é o contrário, e “tá chovendo” continua sendo o tá de está. Manda “concordo” ou só “tá” pra testar. Sem IA, só regra.",
             "11.6: jogo da velha contra o yoio 🎲 e conta com chats no banco — entrando com username e senha, as conversas sincronizam com o servidor (yoio.is-a.bot/conta mostra os chats salvos) e voltam em outro aparelho. Manda “jogo da velha” ou !velha manda “jogo da velha” ou !velha que ele abre o tabuleiro no chat — tu é o X e começa, manda o número da casa (1 a 9) e ele responde na hora. Níveis: !velha facil, !velha normal (ganha e bloqueia, mas erra às vezes pra tu ter chance) e !velha dificil (minimax, nunca perde, no máximo empata). Placar salvo no aparelho com !velha placar, revanche pede outra e sair do jogo encerra. Sem IA, só regra e contagem.",
@@ -451,7 +452,6 @@ public class MainActivity extends Activity {
             "Pesquisa nova no motor: “dados população” (IBGE), “pypi requests” (pacote Python), “docs fetch” (documentação MDN), “npm react” e “github yoio”.",
             "Motor melhorado: reação curta não pesquisa mais à toa (67, que, mds), “mais/continua/por quê?” usa o último assunto, ele entende triste/cansado/ansioso, escolhe em “X ou Y” usando seus gostos e corrige mais palavras novas.",
             "Ele aprendeu um pacote novo de palavras e significados: username, hero image, link mágico, fomo, ghosting, lore, plot twist, glitch, aesthetic, euem e muito mais. Manda “significado de lore”.",
-            "Login novo: username entra na hora, e o link mágico do Clerk ficou opcional pra quem quiser entrar pelo e-mail.",
             "Nova resposta dele: se falarem “Apaga sua própria existência, por favor”, ele responde só “euem”.",
             "Link previews novos: 1 link continua card largo, 2 links ficam lado a lado e, com 3, 4, 5, 6, 7, 8, 9, 10 ou mais links, os cards viram um carrossel que rola pro lado — é só arrastar. Toque num card pra abrir a matéria ou o site.",
             "GAG reforçado: “gag”, “gagged”, “fiquei gag”, “ficou gag” e “tô gag” agora explicam ficar chocado, sem palavras, impactado — manda “oq significa gag” ou só “fiquei gag”. E o pacote grande de gírias pesquisadas continua:  abreviações de mensagem (oq, smt, mds, vey, msg, amg, cmg, glr, ss, qt, nn, clr, trd, aq, bnt, pft, pls, hrs, pprt, sla, dnv, sm, cm, add, cvs, qria, qser, vms, vc, pq, tbm, hj, agr, dps, kd, obg, pfv, ctz, blz, sdds, fds, tmj), gírias de rede e geração nova (delulu, gag, rizz, tankar, brainrot, 67) e do Brasil todo, com significado e exemplo. Manda “oq significa vey” ou “gíria delulu”.",
@@ -535,14 +535,25 @@ public class MainActivity extends Activity {
         pais=prefs.getString("pais",""); idioma=prefs.getString("idioma","pt");
         dark=prefs.getBoolean("dark",false);
         adblockOn=prefs.getBoolean("adblock",true);
-        email=prefs.getString("email","");
+        // 11.9: login so com username. Migra sessao antiga "@user";
+        // sessao so de e-mail (link magico) nao entra mais: volta pro login.
+        usuario="";
+        String userSalvo=prefs.getString("username","");
+        if(userSalvo.length()==0) userSalvo=prefs.getString("conta:usuario","");
+        String emailAntigo=prefs.getString("email","");
+        if(userSalvo.length()==0&&emailAntigo.startsWith("@")&&emailAntigo.indexOf('.')<0)
+            userSalvo=emailAntigo.substring(1);
+        if(userSalvo.length()>0) usuario="@"+userSalvo.replaceFirst("^@","");
+        prefs.edit().remove("email")
+            .remove("auth0:verifier").remove("auth0:state").remove("auth0:pending_email")
+            .remove("auth0:access_token").remove("auth0:id_token").remove("auth0:refresh_token")
+            .apply();
         loadChats();
         if(prefs.getInt("brain:aulas",0)<5790||prefs.getInt("brain:dict_version",0)<3){
             new Thread(new Runnable(){public void run(){ try{ trainBrainWeights(); }catch(Throwable ignored){} }}).start();
         }
-        if(handleAuth0Intent(getIntent())){ checkReminders(); return; }
         if(pais.length()==0) showCountry(false);
-        else if(email.length()==0) showLogin(); else showMain();
+        else if(usuario.length()==0) showLogin(); else showMain();
         checkReminders();
     }
 
@@ -553,94 +564,8 @@ public class MainActivity extends Activity {
         w.getDecorView().setSystemUiVisibility(flags);
     }
 
-    // ---- Auth0 Magic Link (passwordless email, PKCE, sem segredo) ----
-    static final String AUTH0_DOMAIN="dev-ihs4esj2pt6xr63w.us.auth0.com";
-    static final String AUTH0_CLIENT_ID="zuM6y3KMKmbEwIuJXMpv8jvcsUTO7xs6";
-    static final String AUTH0_REDIRECT="com.pedroca.yoio://dev-ihs4esj2pt6xr63w.us.auth0.com/android/com.pedroca.yoio/callback";
-    String auth0Random(){
-        byte[] b=new byte[32]; new java.security.SecureRandom().nextBytes(b);
-        return Base64.encodeToString(b,Base64.URL_SAFE|Base64.NO_WRAP|Base64.NO_PADDING);
-    }
-    void startAuth0MagicLink(String e,final TextView error){
-        try{
-            String verifier=auth0Random(), state=auth0Random();
-            byte[] digest=java.security.MessageDigest.getInstance("SHA-256").digest(verifier.getBytes("UTF-8"));
-            String challenge=Base64.encodeToString(digest,Base64.URL_SAFE|Base64.NO_WRAP|Base64.NO_PADDING);
-            prefs.edit().putString("auth0:verifier",verifier).putString("auth0:state",state)
-                .putString("auth0:pending_email",e).apply();
-            String url="https://"+AUTH0_DOMAIN+"/authorize?response_type=code"
-                +"&client_id="+URLEncoder.encode(AUTH0_CLIENT_ID,"UTF-8")
-                +"&redirect_uri="+URLEncoder.encode(AUTH0_REDIRECT,"UTF-8")
-                +"&scope="+URLEncoder.encode("openid profile email offline_access","UTF-8")
-                +"&connection=email"
-                +"&login_hint="+URLEncoder.encode(e,"UTF-8")
-                +"&code_challenge="+URLEncoder.encode(challenge,"UTF-8")
-                +"&code_challenge_method=S256"
-                +"&state="+URLEncoder.encode(state,"UTF-8");
-            startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(url)));
-            if(error!=null){ error.setTextColor(muted()); error.setText("Link mágico a caminho: abra o e-mail e toque no link pra voltar pro yoio."); }
-        }catch(Exception ex){
-            if(error!=null){ error.setTextColor(Color.rgb(190,40,40)); error.setText("Não consegui abrir o Auth0 agora."); }
-        }
-    }
-    boolean handleAuth0Intent(Intent intent){
-        try{
-            if(intent==null||intent.getData()==null) return false;
-            Uri data=intent.getData();
-            if(!"com.pedroca.yoio".equals(data.getScheme())) return false;
-            final String code=data.getQueryParameter("code");
-            String state=data.getQueryParameter("state");
-            String err=data.getQueryParameter("error_description");
-            if(err==null) err=data.getQueryParameter("error");
-            if(code==null||code.length()==0){
-                final String msg=err==null?"Login cancelado.":err;
-                handler.post(new Runnable(){public void run(){ showLogin(); Toast.makeText(MainActivity.this,msg,Toast.LENGTH_LONG).show(); }});
-                return true;
-            }
-            if(state==null||!state.equals(prefs.getString("auth0:state",""))){
-                handler.post(new Runnable(){public void run(){ showLogin(); Toast.makeText(MainActivity.this,"Link inválido ou expirado. Peça outro.",Toast.LENGTH_LONG).show(); }});
-                return true;
-            }
-            showLogin();
-            Toast.makeText(this,"Confirmando seu link mágico...",Toast.LENGTH_SHORT).show();
-            new Thread(new Runnable(){public void run(){
-                try{
-                    String verifier=prefs.getString("auth0:verifier","");
-                    String body="grant_type=authorization_code"
-                        +"&client_id="+URLEncoder.encode(AUTH0_CLIENT_ID,"UTF-8")
-                        +"&code_verifier="+URLEncoder.encode(verifier,"UTF-8")
-                        +"&code="+URLEncoder.encode(code,"UTF-8")
-                        +"&redirect_uri="+URLEncoder.encode(AUTH0_REDIRECT,"UTF-8");
-                    HttpURLConnection c=(HttpURLConnection)new URL("https://"+AUTH0_DOMAIN+"/oauth/token").openConnection();
-                    c.setRequestMethod("POST"); c.setDoOutput(true);
-                    c.setRequestProperty("Content-Type","application/x-www-form-urlencoded");
-                    c.getOutputStream().write(body.getBytes("UTF-8"));
-                    String resp=readAll(c);
-                    JSONObject tok=new JSONObject(resp);
-                    final String access=tok.optString("access_token","");
-                    if(access.length()==0) throw new Exception(resp);
-                    HttpURLConnection u=(HttpURLConnection)new URL("https://"+AUTH0_DOMAIN+"/userinfo").openConnection();
-                    u.setRequestProperty("Authorization","Bearer "+access);
-                    JSONObject info=new JSONObject(readAll(u));
-                    final String mail=info.optString("email",prefs.getString("auth0:pending_email",""));
-                    prefs.edit().putString("auth0:access_token",access)
-                        .putString("auth0:id_token",tok.optString("id_token",""))
-                        .putString("auth0:refresh_token",tok.optString("refresh_token",""))
-                        .remove("auth0:verifier").remove("auth0:state").apply();
-                    handler.post(new Runnable(){public void run(){
-                        email=mail; prefs.edit().putString("email",email).apply(); if(pais.length()==0) showCountry(false); else showMain();
-                        Toast.makeText(MainActivity.this,"Entrou pelo link mágico.",Toast.LENGTH_SHORT).show();
-                    }});
-                }catch(final Exception ex){
-                    handler.post(new Runnable(){public void run(){
-                        showLogin();
-                        Toast.makeText(MainActivity.this,"Não confirmou o link. Confira o Auth0 e peça outro.",Toast.LENGTH_LONG).show();
-                    }});
-                }
-            }}).start();
-            return true;
-        }catch(Exception ex){ return false; }
-    }
+    // 11.9: sem login por e-mail/link magico (Clerk/Auth0 removidos).
+    // Entrada e so username + senha no banco da conta.
     String readAll(HttpURLConnection c) throws Exception {
         java.io.InputStream in=c.getResponseCode()>=400?c.getErrorStream():c.getInputStream();
         if(in==null) return "";
@@ -651,42 +576,8 @@ public class MainActivity extends Activity {
     }
     @Override protected void onNewIntent(Intent intent){
         super.onNewIntent(intent); setIntent(intent);
-        if(!handleAuth0Intent(intent)&&email.length()==0){ if(pais.length()==0) showCountry(false); else showLogin(); }
+        if(usuario.length()==0){ if(pais.length()==0) showCountry(false); else showLogin(); }
     }
-
-    // ---- Clerk Magic Link (login em WebView, app principal nativo) ----
-    public class ClerkBridge {
-        @android.webkit.JavascriptInterface public void onClerkEmail(final String mail){
-            handler.post(new Runnable(){public void run(){
-                email=mail; prefs.edit().putString("email",email).apply(); if(pais.length()==0) showCountry(false); else showMain();
-                Toast.makeText(MainActivity.this,"Entrou pelo link mágico.",Toast.LENGTH_SHORT).show();
-            }});
-        }
-    }
-    void showClerkLogin(String mail){
-        screen="login"; applyBars();
-        WebView wv=new WebView(this);
-        wv.getSettings().setJavaScriptEnabled(true);
-        wv.getSettings().setDomStorageEnabled(true);
-        android.webkit.CookieManager.getInstance().setAcceptCookie(true);
-        android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(wv,true);
-        wv.addJavascriptInterface(new ClerkBridge(),"YoioAndroid");
-        wv.setWebViewClient(new WebViewClient());
-        String safe=mail.replace("\\","\\\\").replace("'","\\'");
-        String html="<!doctype html><html lang='pt-BR'><head><meta charset='utf-8'>"
-          +"<meta name='viewport' content='width=device-width,initial-scale=1'>"
-          +"<style>body{margin:0;font-family:sans-serif;background:#fff;color:#1c1e1c;display:flex;flex-direction:column;align-items:center;padding:28px 12px}h1{font-size:25px;margin:8px 0 4px}p{color:#6e736e;text-align:center}</style>"
-          +"<script async crossorigin='anonymous' data-clerk-publishable-key='pk_test_c2hhcmluZy10aHJ1c2gtODc3MC5jbGVyay5hY2NvdW50cy5kZXYk' src='https://cdn.jsdelivr.net/npm/@clerk/clerk-js@6.50.4/dist/clerk.browser.js'></script></head>"
-          +"<body><h1>Acesso ao yoio</h1><p>Sem senha: entra pelo link mágico no e-mail.</p><div id='clerk'></div>"
-          +"<script>async function start(){while(!window.Clerk)await new Promise(r=>setTimeout(r,100));await Clerk.load();"
-          +"const done=()=>{const e=Clerk.user&&Clerk.user.primaryEmailAddress&&Clerk.user.primaryEmailAddress.emailAddress;if(e){YoioAndroid.onClerkEmail(e);return true}return false};"
-          +"if(done())return;Clerk.addListener(()=>done());"
-          +"Clerk.mountSignIn(document.getElementById('clerk'),{routing:'hash',initialValues:{emailAddress:'"+safe+"'}});}"
-          +"start().catch(e=>{document.getElementById('clerk').textContent='Não carregou o Clerk. Tenta de novo.'});</script></body></html>";
-        wv.loadDataWithBaseURL("https://www.yoio.giize.com/",html,"text/html","UTF-8",null);
-        setContentView(wv);
-    }
-
 
     // ---- País / idiomas (10.1): BR e EUA em botões circulares,
     // Search aceita QUALQUER país digitado (nunca bloqueia). ----
@@ -806,15 +697,12 @@ public class MainActivity extends Activity {
         else if("gen_msg".equals(key)) v=new String[]{"Sua senha atual, por favor não revele a ninguém.\n\n%s","Keep this password safe, it is only yours:\n\n%s\n\nIt is already in the password field. Do not share it.","Guarda esta contraseña, es solo tuya:\n\n%s\n\nYa está en el campo de contraseña. No la compartas.","Garde ce mot de passe, il n'est qu'à toi :\n\n%s\n\nIl est déjà dans le champ. Ne le partage pas.","Bewahre dieses Passwort gut auf, es gehört nur dir:\n\n%s\n\nEs steht schon im Passwortfeld. Teile es mit niemandem.","Conserva questa password, è solo tua:\n\n%s\n\nÈ già nel campo password. Non condividerla.","このパスワードを大切に保管してね：\n\n%s\n\nパスワード欄に入力済み。誰にも教えないで。","이 비밀번호를 잘 보관하세요:\n\n%s\n\n비밀번호 칸에 이미 입력됐어요. 공유하지 마세요.","保管好这个密码，它只属于你：\n\n%s\n\n已填入密码框。不要分享给任何人。","Сохраните этот пароль, он только ваш:\n\n%s\n\nОн уже в поле пароля. Никому не сообщайте.","احتفظ بكلمة المرور هذه، فهي لك وحدك:\n\n%s\n\nتم وضعها في حقل كلمة المرور. لا تشاركها.","इस पासवर्ड को संभालकर रखें, यह सिर्फ़ आपका है:\n\n%s\n\nयह पासवर्ड फ़ील्ड में भर दिया गया है। किसी से साझा न करें।"};
         else if("gen_local".equals(key)) v=new String[]{"(sem internet: gerei aqui no aparelho mesmo)","(offline: generated right here on your device)","(sin internet: generada en tu dispositivo)","(hors ligne : généré sur ton appareil)","(offline: direkt auf deinem Gerät generiert)","(offline: generata sul tuo dispositivo)","（オフライン：端末で生成したよ）","(오프라인: 기기에서 생성했어요)","（离线：在你的设备上生成的）","(офлайн: сгенерировано на устройстве)","(دون إنترنت: تم إنشاؤها على جهازك)","(ऑफ़लाइन: आपके डिवाइस पर बनाया गया)"};
         else if("continue".equals(key)) v=new String[]{"Continuar","Continue","Continuar","Continuer","Weiter","Continua","続ける","계속","继续","Продолжить","متابعة","जारी रखें"};
-        else if("email_opt".equals(key)) v=new String[]{"E-mail (opcional)","E-mail (optional)","Correo (opcional)","E-mail (optionnel)","E-Mail (optional)","E-mail (opzionale)","メール（任意）","이메일 (선택)","邮箱（可选）","E-mail (необязательно)","البريد الإلكتروني (اختياري)","ईमेल (वैकल्पिक)"};
-        else if("magic".equals(key)) v=new String[]{"Entrar com link mágico","Sign in with magic link","Entrar con enlace mágico","Entrer avec un lien magique","Mit Magic Link anmelden","Entra con link magico","マジックリンクでログイン","매직 링크로 로그인","用魔法链接登录","Войти по волшебной ссылке","الدخول برابط سحري","मैजिक लिंक से लॉग इन करें"};
-        else if("login_note".equals(key)) v=new String[]{"Conta real no banco: username + senha. Link mágico é opcional, pelo Clerk.","Real account: username + password. Magic link is optional, via Clerk.","Cuenta real: usuario + contraseña. El enlace mágico es opcional, por Clerk.","Vrai compte : nom d'utilisateur + mot de passe. Lien magique optionnel, via Clerk.","Echtes Konto: Benutzername + Passwort. Magic Link optional, über Clerk.","Account vero: nome utente + password. Link magico opzionale, via Clerk.","本物のアカウント：ユーザー名＋パスワード。マジックリンクは任意（Clerk）。","실제 계정: 사용자 이름 + 비밀번호. 매직 링크는 선택(Clerk).","真实账户：用户名 + 密码。魔法链接可选（Clerk）。","Настоящий аккаунт: имя пользователя + пароль. Волшебная ссылка необязательна (Clerk).","حساب حقيقي: اسم المستخدم + كلمة المرور. الرابط السحري اختياري عبر Clerk.","असली खाता: यूज़रनेम + पासवर्ड। मैजिक लिंक वैकल्पिक है (Clerk)।"};
+        else if("login_note".equals(key)) v=new String[]{"Conta real no banco: só username + senha, sem e-mail.","Real account: username + password only, no e-mail.","Cuenta real: solo usuario + contraseña, sin correo.","Vrai compte : nom d'utilisateur + mot de passe seulement, sans e-mail.","Echtes Konto: nur Benutzername + Passwort, keine E-Mail.","Account vero: solo nome utente + password, senza e-mail.","本物のアカウント：ユーザー名＋パスワードだけ、メールなし。","실제 계정: 사용자 이름 + 비밀번호만, 이메일 없음.","真实账户：只要用户名 + 密码，没有邮箱。","Настоящий аккаунт: только имя пользователя + пароль, без e-mail.","حساب حقيقي: اسم المستخدم + كلمة المرور فقط، دون بريد إلكتروني.","असली खाता: सिर्फ़ यूज़रनेम + पासवर्ड, ईमेल नहीं।"};
         else if("err_user".equals(key)) v=new String[]{"Username inválido: letras, números, ponto, hífen ou _.","Invalid username: letters, numbers, dot, hyphen or _.","Usuario inválido: letras, números, punto, guión o _.","Nom d'utilisateur invalide : lettres, chiffres, point, tiret ou _.","Ungültiger Benutzername: Buchstaben, Zahlen, Punkt, Bindestrich oder _.","Nome utente non valido: lettere, numeri, punto, trattino o _.","ユーザー名が無効：英数字、ドット、ハイフン、_ のみ。","잘못된 사용자 이름: 문자, 숫자, 점, 하이픈, _ 만 가능.","用户名无效：只能用字母、数字、点、连字符或 _。","Недопустимое имя пользователя: буквы, цифры, точка, дефис или _.","اسم مستخدم غير صالح: أحرف وأرقام ونقطة وشرطة أو _.","अमान्य यूज़रनेम: अक्षर, अंक, डॉट, हाइफ़न या _।"};
         else if("err_passmin".equals(key)) v=new String[]{"Senha da conta real: mínimo 4 caracteres.","Password: at least 4 characters.","Contraseña: mínimo 4 caracteres.","Mot de passe : 4 caractères minimum.","Passwort: mindestens 4 Zeichen.","Password: minimo 4 caratteri.","パスワードは4文字以上。","비밀번호는 최소 4자.","密码至少 4 个字符。","Пароль: минимум 4 символа.","كلمة المرور: 4 أحرف على الأقل.","पासवर्ड: कम से कम 4 अक्षर।"};
         else if("checking".equals(key)) v=new String[]{"Conferindo conta no banco...","Checking your account...","Comprobando tu cuenta...","Vérification du compte...","Konto wird geprüft...","Controllo account...","アカウント確認中...","계정 확인 중...","正在核对账户...","Проверка аккаунта...","جارٍ التحقق من الحساب...","खाता जांचा जा रहा है..."};
         else if("err_wrong".equals(key)) v=new String[]{"Senha errada pra esse username.","Wrong password for that username.","Contraseña incorrecta para ese usuario.","Mot de passe incorrect pour ce nom d'utilisateur.","Falsches Passwort für diesen Benutzernamen.","Password errata per questo nome utente.","そのユーザー名のパスワードが違うよ。","그 사용자 이름의 비밀번호가 틀렸어요.","该用户名的密码不正确。","Неверный пароль для этого имени пользователя.","كلمة مرور خاطئة لاسم المستخدم هذا.","इस यूज़रनेम का पासवर्ड गलत है।"};
         else if("err_conn".equals(key)) v=new String[]{"Sem conexão com o banco de contas.","No connection to the account server.","Sin conexión con el servidor de cuentas.","Pas de connexion au serveur de comptes.","Keine Verbindung zum Konto-Server.","Nessuna connessione al server degli account.","アカウントサーバーに接続できないよ。","계정 서버에 연결할 수 없어요.","无法连接账户服务器。","Нет соединения с сервером аккаунтов.","لا اتصال بخادم الحسابات.","खाता सर्वर से कनेक्शन नहीं है।"};
-        else if("err_email".equals(key)) v=new String[]{"Informe um e-mail válido pro link mágico.","Enter a valid e-mail for the magic link.","Escribe un correo válido para el enlace mágico.","Entre un e-mail valide pour le lien magique.","Gib eine gültige E-Mail für den Magic Link ein.","Inserisci un e-mail valida per il link magico.","マジックリンク用に有効なメールを入力してね。","매직 링크용 유효한 이메일을 입력하세요.","请输入有效的邮箱以获取魔法链接。","Введите действительный e-mail для волшебной ссылки.","أدخل بريدًا إلكترونيًا صالحًا للرابط السحري.","मैजिक लिंक के लिए सही ईमेल डालें।"};
         else if("settings".equals(key)) v=new String[]{"Configurações","Settings","Ajustes","Réglages","Einstellungen","Impostazioni","設定","설정","设置","Настройки","الإعدادات","सेटिंग्स"};
         else if("chats".equals(key)) v=new String[]{"Conversas","Chats","Conversaciones","Conversations","Chats","Conversazioni","会話","대화","对话","Чаты","المحادثات","चैट"};
         else if("new_chat".equals(key)) v=new String[]{"+  Nova conversa","+  New chat","+  Nueva conversación","+  Nouvelle conversation","+  Neuer Chat","+  Nuova conversazione","+  新しい会話","+  새 대화","+  新对话","+  Новый чат","+  محادثة جديدة","+  नई चैट"};
@@ -868,7 +756,7 @@ public class MainActivity extends Activity {
         idioma=idiomaDoPais(pais);
         prefs.edit().putString("pais",pais).putString("idioma",idioma).apply();
         if(paisFromSettings){ paisFromSettings=false; showSettings(); }
-        else if(email.length()==0) showLogin(); else showMain();
+        else if(usuario.length()==0) showLogin(); else showMain();
     }
     void showCountry(final boolean fromSettings){
         paisFromSettings=fromSettings;
@@ -944,7 +832,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/11.8 (Android)");
+                c.setRequestProperty("User-Agent","yoio/11.9 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String digitos=readAll(c).replaceAll("[^0-9]","");
                     if(digitos.length()>=8){ senha=digitos.substring(0,8); via=true; }
@@ -974,7 +862,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/11.8 (Android)");
+                c.setRequestProperty("User-Agent","yoio/11.9 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String resp=readAll(c);
                     String digitos=resp.replaceAll("[^0-9]","");
@@ -1030,15 +918,6 @@ public class MainActivity extends Activity {
         TextView btn=tv(tr("continue"),17,Color.WHITE,true); btn.setGravity(Gravity.CENTER);
         btn.setBackground(round(accent(),28)); btn.setPadding(0,dp(16),0,dp(16));
         page.addView(btn,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
-        final EditText mail=new EditText(this); mail.setHint(tr("email_opt")); mail.setTextColor(textC());
-        mail.setHintTextColor(muted()); mail.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
-        mail.setBackground(strokeRound(surface(),dark?Color.rgb(80,85,80):Color.rgb(210,215,210),16));
-        mail.setPadding(dp(18),dp(16),dp(18),dp(16)); mail.setTextSize(17);
-        LinearLayout.LayoutParams mp=lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
-        mp.setMargins(0,dp(26),0,dp(12)); page.addView(mail,mp);
-        TextView magic=tv(tr("magic"),16,textC(),true); magic.setGravity(Gravity.CENTER);
-        magic.setBackground(round(tonal(),28)); magic.setPadding(0,dp(15),0,dp(15));
-        page.addView(magic,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
         TextView note=tv(tr("login_note"),13,muted(),false);
         note.setPadding(0,dp(20),0,0); page.addView(note);
         btn.setOnClickListener(new View.OnClickListener(){public void onClick(View v){
@@ -1061,8 +940,8 @@ public class MainActivity extends Activity {
                     String token=""; try{ token=new JSONObject(resp).optString("token",""); }catch(Throwable ignored){}
                     final String tokenFinal=token;
                     handler.post(new Runnable(){public void run(){
-                        if(code==200){ email="@"+u;
-                            prefs.edit().putString("username",u).putString("email",email)
+                        if(code==200){ usuario="@"+u;
+                            prefs.edit().putString("username",u).remove("email")
                                 .putString("conta:token",tokenFinal)
                                 .putString("conta:usuario",u.toLowerCase(Locale.US)).apply();
                             sincronizarChatsDaConta();
@@ -1073,11 +952,6 @@ public class MainActivity extends Activity {
                     handler.post(new Runnable(){public void run(){ error.setText(tr("err_conn")); }});
                 }
             }}).start();
-        }});
-        magic.setOnClickListener(new View.OnClickListener(){public void onClick(View v){
-            String e=mail.getText().toString().trim().toLowerCase(Locale.US);
-            if(!Pattern.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",e)){error.setText(tr("err_email"));return;}
-            showClerkLogin(e);
         }});
         FrameLayout hero=new FrameLayout(this);
         ImageView heroImg=new ImageView(this);
@@ -1207,7 +1081,7 @@ public class MainActivity extends Activity {
 
         drawer.addView(centeredAvatarRow(72,0,12));
         TextView chatsTitle=tv(tr("chats"),20,textC(),true); drawer.addView(chatsTitle);
-        TextView account=tv(email,13,muted(),false); account.setPadding(0,dp(4),0,dp(16)); drawer.addView(account);
+        TextView account=tv(usuario,13,muted(),false); account.setPadding(0,dp(4),0,dp(16)); drawer.addView(account);
         TextView newBtn=tv(tr("new_chat"),16,textC(),true); newBtn.setBackground(round(tonal(),24));
         newBtn.setPadding(dp(16),dp(13),dp(16),dp(13)); drawer.addView(newBtn);
         newBtn.setOnClickListener(new View.OnClickListener(){public void onClick(View v){newChat(true);renderMessages();closeDrawer();}});
@@ -1338,9 +1212,9 @@ public class MainActivity extends Activity {
             final String r=remota==null?null:remota.trim();
             handler.post(new Runnable(){public void run(){
                 if(r==null) infoDialog("Atualização","Não consegui verificar agora (sem internet?). Você está na 11.8.");
-                else if(r.equals("11.8")||r.compareTo("11.8")<0) infoDialog("Atualização","Tá certinho ✅ você está na versão mais nova: 11.8");
+                else if(r.equals("11.9")||r.compareTo("11.9")<0) infoDialog("Atualização","Tá certinho ✅ você está na versão mais nova: 11.9");
                 else dialogBuilder().setTitle("Atualização")
-                    .setMessage("Você está desatualizado: sua versão é 11.8, a mais nova é "+r+".")
+                    .setMessage("Você está desatualizado: sua versão é 11.9, a mais nova é "+r+".")
                     .setPositiveButton("Atualizar agora",new android.content.DialogInterface.OnClickListener(){
                         public void onClick(android.content.DialogInterface d,int w){
                             try{ startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
@@ -1359,7 +1233,7 @@ public class MainActivity extends Activity {
         LinearLayout upd=new LinearLayout(this); upd.setOrientation(LinearLayout.VERTICAL);
         upd.setBackground(round(0xff2e7d32,28)); upd.setPadding(dp(18),dp(16),dp(18),dp(16));
         upd.addView(tv("Atualização do yoio",18,0xffffffff,true));
-        TextView updSub=tv("Você está na 11.8 · atualiza aqui dentro mesmo",14,0xffffffff,false);
+        TextView updSub=tv("Você está na 11.9 · atualiza aqui dentro mesmo",14,0xffffffff,false);
         updSub.setPadding(0,dp(4),0,dp(10)); upd.addView(updSub);
         TextView updBtn=tv("Verificar e atualizar",15,0xffffffff,true);
         updBtn.setBackground(round(0x33000000,20)); updBtn.setPadding(dp(16),dp(10),dp(16),dp(10));
@@ -1368,7 +1242,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams updP=lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
         updP.setMargins(0,dp(6),0,dp(10)); box.addView(upd,updP);
         updBtn.setOnClickListener(new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
-        settingRow(box,"Verificar atualização","Você está na 11.8 · toque para ver se está certinho ou desatualizado",
+        settingRow(box,"Verificar atualização","Você está na 11.9 · toque para ver se está certinho ou desatualizado",
             new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
         settingRow(box,tr("country_setting"),(pais.length()>0?pais+" · ":"")+idiomaAtual().toUpperCase(Locale.US),
             new View.OnClickListener(){public void onClick(View v){showCountry(true);}});
@@ -1382,7 +1256,7 @@ public class MainActivity extends Activity {
             new View.OnClickListener(){public void onClick(View v){showAbout();}});
         settingRow(box,"Minha senha","Senha atual · toque pra ver (não releve a ninguém)",
             new View.OnClickListener(){public void onClick(View v){mostrarMinhaSenha();}});
-        settingRow(box,"Sair da conta",ACCOUNT_FUNCTIONS+" funções de conta, sessão e dados locais · "+email,
+        settingRow(box,"Sair da conta",ACCOUNT_FUNCTIONS+" funções de conta, sessão e dados locais · "+usuario,
             new View.OnClickListener(){public void onClick(View v){showAccount();}});
     }
 
@@ -1544,34 +1418,24 @@ public class MainActivity extends Activity {
 
     void showAccount(){
         LinearLayout box=settingsPage("Sair da conta",ACCOUNT_FUNCTIONS+" funções de conta, sessão e dados locais.");
-        // 1 Ver e-mail
-        settingRow(box,"1. Ver e-mail",email,new View.OnClickListener(){public void onClick(View v){
-            infoDialog("E-mail da conta",email.length()>0?email:"Nenhum e-mail salvo.");
+        // 1 Ver username (11.9: sem e-mail, so user)
+        settingRow(box,"1. Ver username",usuario,new View.OnClickListener(){public void onClick(View v){
+            infoDialog("Username da conta",usuario.length()>0?usuario:"Nenhum username salvo.");
         }});
-        // 2 Copiar e-mail
-        settingRow(box,"2. Copiar e-mail","Copia o e-mail da conta",new View.OnClickListener(){public void onClick(View v){
+        // 2 Copiar username
+        settingRow(box,"2. Copiar username","Copia o username da conta",new View.OnClickListener(){public void onClick(View v){
             android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
-            if(cm!=null) cm.setPrimaryClip(android.content.ClipData.newPlainText("email",email));
-            toast("E-mail copiado.");
+            if(cm!=null) cm.setPrimaryClip(android.content.ClipData.newPlainText("username",usuario));
+            toast("Username copiado.");
         }});
-        // 3 Trocar e-mail
-        settingRow(box,"3. Trocar e-mail",email,new View.OnClickListener(){public void onClick(View v){
-            final EditText input=new EditText(MainActivity.this); input.setText(email);
-            input.setSingleLine(true); input.setPadding(dp(18),dp(14),dp(18),dp(14));
-            input.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
-            dialogBuilder().setTitle("Trocar e-mail").setView(input)
-                .setPositiveButton("Salvar",new android.content.DialogInterface.OnClickListener(){
-                    public void onClick(android.content.DialogInterface d,int w){
-                        String e=input.getText().toString().trim().toLowerCase(Locale.US);
-                        if(!Pattern.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",e)){ toast("Informe um e-mail válido."); return; }
-                        email=e; prefs.edit().putString("email",email).apply(); showAccount();
-                    }})
-                .setNegativeButton("Cancelar",null).show();
+        // 3 Login so com username
+        settingRow(box,"3. Login só com username","Sem e-mail: entra com username + senha",new View.OnClickListener(){public void onClick(View v){
+            infoDialog("Login só com username","O yoio não usa e-mail pra entrar. Sua conta é o username "+usuario+" com a sua senha — é só isso que precisa pra logar aqui e em yoio.is-a.bot/conta.");
         }});
         // 4 Sair da conta
-        settingRow(box,"4. Sair da conta","Volta para o login só com e-mail",new View.OnClickListener(){public void onClick(View v){
+        settingRow(box,"4. Sair da conta","Volta para o login só com username",new View.OnClickListener(){public void onClick(View v){
             confirmAction("Sair da conta?","Você volta para a tela de login. Conversas e dados locais continuam neste aparelho.",
-                new Runnable(){public void run(){ sairDaContaBanco(); email=""; prefs.edit().remove("email").remove("conta:token").remove("conta:usuario").apply(); showLogin(); }});
+                new Runnable(){public void run(){ sairDaContaBanco(); usuario=""; prefs.edit().remove("email").remove("username").remove("conta:token").remove("conta:usuario").apply(); showLogin(); }});
         }});
         // Minha senha (logo abaixo de Sair da conta)
         settingRow(box,"Minha senha","Senha atual · toque pra ver (não releve a ninguém)",
@@ -1666,7 +1530,7 @@ public class MainActivity extends Activity {
                                 } else if(val instanceof String) e.putString(k,(String)val);
                             }
                             e.apply();
-                            dark=prefs.getBoolean("dark",false); email=prefs.getString("email","");
+                            dark=prefs.getBoolean("dark",false); String uImp=prefs.getString("username",""); usuario=uImp.length()>0?"@"+uImp.replaceFirst("^@",""):""; prefs.edit().remove("email").apply();
                             loadChats(); current=chats.isEmpty()?null:chats.get(0);
                             toast("Dados importados."); showAccount();
                         }catch(Exception ex){ toast("JSON inválido, nada foi importado."); }
@@ -1716,7 +1580,7 @@ public class MainActivity extends Activity {
             confirmAction("Apagar todos os dados e sair?","Conta, conversas, memória, notas, tarefas, lembretes, treino e ajustes serão apagados deste aparelho.",
                 new Runnable(){public void run(){
                     prefs.edit().clear().apply();
-                    chats.clear(); current=null; email=""; dark=false; imageCache.clear();
+                    chats.clear(); current=null; usuario=""; dark=false; imageCache.clear();
                     showLogin();
                 }});
         }});
@@ -3349,7 +3213,7 @@ public class MainActivity extends Activity {
             java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                 "https://www.random.org/integers/?num=1&min=0&max=100&col=1&base=10&format=plain&rnd=new").openConnection();
             c.setConnectTimeout(2500); c.setReadTimeout(2500);
-            c.setRequestProperty("User-Agent","yoio/11.8 (Android)");
+            c.setRequestProperty("User-Agent","yoio/11.9 (Android)");
             java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
             String line=br.readLine(); br.close();
             if(line!=null){ int v=Integer.parseInt(line.trim()); if(v>=0&&v<=100) return v; }
@@ -3379,7 +3243,7 @@ public class MainActivity extends Activity {
     String zapStatsText(){
         String[] cmds={"velha","blocos","sozinho","chance","dado","moeda","escolhe","numero","sorteio","ship","sorte","azar","nivel","qi","beleza","crush","senha","status"};
         StringBuilder sb=new StringBuilder();
-        sb.append("Versão 11.8 · Yoio 3.0 Hummingbird · motor YIO-2 (regras, sem IA)\n");
+        sb.append("Versão 11.9 · Yoio 3.0 Hummingbird · motor YIO-2 (regras, sem IA)\n");
         sb.append("Comandos usados: ").append(prefs.getInt("cmd:total",0)).append("\n");
         for(String c:cmds){ int n=prefs.getInt("cmd:"+c,0); if(n>0) sb.append("!").append(c).append(": ").append(n).append("\n"); }
         String hist=prefs.getString("cmd:hist","");
@@ -3700,7 +3564,7 @@ public class MainActivity extends Activity {
                     java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                         "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                     c.setConnectTimeout(2500); c.setReadTimeout(2500);
-                    c.setRequestProperty("User-Agent","yoio/11.8 (Android)");
+                    c.setRequestProperty("User-Agent","yoio/11.9 (Android)");
                     java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
                     String line=br.readLine(); br.close();
                     if(line!=null){ String d=line.replaceAll("[^0-9]",""); if(d.length()==8){ senha=d; via=true; } }
@@ -13643,7 +13507,7 @@ public class MainActivity extends Activity {
     void checkReminders(){
         // Nao consome lembrete vencido fora da tela principal/login:
         // ele espera e aparece quando voltar pro chat.
-        if(current==null||messagesBox==null||!"main".equals(screen)||email.length()==0){
+        if(current==null||messagesBox==null||!"main".equals(screen)||usuario.length()==0){
             handler.removeCallbacks(reminderRunnable);
             handler.postDelayed(reminderRunnable,30000);
             return;
@@ -15965,7 +15829,7 @@ public class MainActivity extends Activity {
                             cfgBool("autonomy",true)&&!monologueOn(),
                             System.currentTimeMillis(),last2,sizeAtSchedule,
                             target.msgs.size(),current==target,
-                            "main".equals(screen)&&email.length()>0,
+                            "main".equals(screen)&&usuario.length()>0,
                             quizActive||noSearchActive||trainingActive||awaitingButtonTest,
                             digitando)) return;
                     String topic=brainTopicPhrase(userText);
@@ -16009,7 +15873,7 @@ public class MainActivity extends Activity {
                 ||awaitingButtonTest||monologueBusy;
             if(!com.pedroca.yoio.motor.Autonomia.podeMonologar(
                     monologueOn()&&cfgBool("autonomy",true),
-                    "main".equals(screen)&&email.length()>0,
+                    "main".equals(screen)&&usuario.length()>0,
                     target!=null&&current==target,ocupado,monologueCount)){
                 if(monologueOn()&&monologueCount>=
                         com.pedroca.yoio.motor.Autonomia.MONOLOGO_MAX_SESSAO){
@@ -17464,7 +17328,7 @@ public class MainActivity extends Activity {
         if(t.contains("qual e meu nome")||t.contains("qual meu nome")||t.contains("como me chamo")||t.equals("meu nome")){
             String name=prefs.getString("mem:name","");
             if(name.length()>0) return "O seu nome é "+name+".";
-            return "Você ainda não me disse o seu nome. O acesso é somente por e-mail ("+email+"); diga \"meu nome é ...\" e eu guardo.";
+            return "Você ainda não me disse o seu nome. O acesso é só com username ("+usuario+"), sem e-mail; diga \"meu nome é ...\" e eu guardo.";
         }
         if(t.contains("o que eu gosto")||t.contains("do que eu gosto")||t.contains("meus gostos")){
             String likes=listText("mem:likes");
@@ -17473,7 +17337,7 @@ public class MainActivity extends Activity {
         }
         if(t.contains("o que voce lembra")||t.contains("o que vc lembra")||t.contains("lembra de mim")||t.contains("sobre mim")||t.contains("sua memoria")){
             StringBuilder sb=new StringBuilder("O que guardo de você:");
-            sb.append("\n• E-mail: ").append(email);
+            sb.append("\n• Username: ").append(usuario);
             String name=prefs.getString("mem:name","");
             if(name.length()>0) sb.append("\n• Nome: ").append(name);
             String likes=listText("mem:likes");
@@ -17542,8 +17406,8 @@ public class MainActivity extends Activity {
             return "Eu sou o yoio, um bot de regras livre aqui dentro do app: monto textos e respostas com as minhas palavras, memória e pesquisa por trás. Não sou IA e não mando nada para fora daqui.";
         if(t.contains("voce e uma ia")||t.contains("vc e uma ia")||t.contains("e uma ia"))
             return "Não. Sou um bot de regras, nos moldes clássicos do AIML e do RiveScript, sem modelo de linguagem.";
-        if(t.contains("meu email")) return "O e-mail da conta é "+email+".";
-        if(t.contains("meu nome")) return "O acesso é somente por e-mail, portanto não tenho o seu nome cadastrado.";
+        if(t.contains("meu email")||t.contains("meu e-mail")) return "Não uso e-mail pra entrar, só username: o seu é "+usuario+".";
+        if(t.contains("meu nome")) return "O acesso é só com username ("+usuario+"), sem e-mail, portanto não tenho o seu nome cadastrado.";
         if(t.contains("que horas")||t.equals("horas"))
             return "Agora são "+new SimpleDateFormat("HH:mm",Locale.US).format(new Date())+".";
         if(t.contains("que dia")||t.contains("data de hoje"))
