@@ -1,0 +1,1 @@
+13.0: motor YIO-3 — grafo de relações (café puxa acordar), gramática PCFG, Markov bidirecional e realizador de português. Manda !variantes café e vê a mesma ideia em frases diferentes. Modelo público segue Yoio 3.0 Hummingbird, sem IA e sem lib nova.

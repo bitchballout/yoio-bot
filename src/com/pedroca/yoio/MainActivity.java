@@ -295,7 +295,7 @@ public class MainActivity extends Activity {
     int drawerToken=0;
     boolean whatsNewShownThisSession=false;
     AlertDialog whatsNewDialog=null;
-    static final int WHATS_NEW_VERSION=108;
+    static final int WHATS_NEW_VERSION=109;
     String pais=""; String idioma="pt"; boolean paisFromSettings=false;
     final Runnable reminderRunnable=new Runnable(){public void run(){ checkReminders(); }};
     long answerSeqCounter=0; long answerDeliverSeq=1;
@@ -423,9 +423,10 @@ public class MainActivity extends Activity {
         String version="4.4";
         try{ String v=getPackageManager().getPackageInfo(getPackageName(),0).versionName;
              if(v!=null&&v.length()>0) version=v; }catch(Exception ignored){}
-        TextView sub=tv("Versão "+version+" · modelo Yoio 3.0 Hummingbird (Beija-Flor) · motor YIO-2",13,muted(),false);
+        TextView sub=tv("Versão "+version+" · modelo Yoio 3.0 Hummingbird (Beija-Flor) · motor YIO-3",13,muted(),false);
         sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(4),0,dp(12)); box.addView(sub);
         String[] items={
+            "13.0: motor YIO-3 🐦✨ nova geração do cérebro de regras, ainda por trás do Yoio 3.0 Hummingbird e ainda sem IA. Agora ele monta frase por pipeline: descobre a ideia num grafo de relações aprendidas (café puxa acordar), sorteia o esqueleto numa gramática probabilística (PCFG), escreve com Markov bidirecional + realizador de português que conjuga o verbo, e o Tabu de Blocos filtra concordância e repetição. Manda !variantes café pra ver a mesma ideia em frases diferentes: “eu preciso de café pra acordar”, “sem café eu não acordo direito”… Sem lib nova.",
             "12.5: conversa de pessoa normal 🐰 testei ele como quem nunca viu: opinião agora é conversa (não pesquisa) e só sai frase coerente do tema, sem palavra do assunto anterior vazando — “o que você acha de música pop?” responde do tema, com bom/boa ou ruim. Cansaço, sono e tristeza acolhem no motor em qualquer gênero (“hoje estou cansada”, “não dormi nada”, “tô exausta”), sem pesquisar. E ele não ecoa mais a tua pergunta anterior como resposta. “Oi, tudo bem?” responde o tudo bem e chama pelo teu nome. Sem lib nova e sem IA.",
             "12.4: ele lê teu jeito e tu controla a memória 🐦👀 abreviacao agora e normalizada so pra analise gramatical (!pos vc dormiu pq tava cansado tb mostra vc -> você, pq -> porque, tava -> estava, tb -> também), sem mudar nada do que ele guarda — tua frase original continua na memoria. E nas Configuracoes tem a tela nova “O que eu lembro de tu”: ve nome, fatos, gostos, ensinados, frases e o indice de busca local, apaga item a item ou limpa tudo, sem apagar conta, user nem senha. Sem lib nova e sem IA.",
             "12.3: tecnologia nova de verdade 🧠 POS Tagger do Apache OpenNLP com modelo português dentro do app (!pos eu dormi nada hoje mostra a classe de cada palavra, mapeada pros blocos), busca nas tuas conversas salvas com SQLite FTS5 (!busca-local musica, sem internet) e HTML da pesquisa parseado com JSoup em vez de só regex. TF-IDF, BM25 e Levenshtein já moravam no motor e seguem ligados. Sem IA/LLM, só regra e estatística clássica.",
@@ -846,7 +847,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/12.5 (Android)");
+                c.setRequestProperty("User-Agent","yoio/13.0 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String digitos=readAll(c).replaceAll("[^0-9]","");
                     if(digitos.length()>=8){ senha=digitos.substring(0,8); via=true; }
@@ -876,7 +877,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/12.5 (Android)");
+                c.setRequestProperty("User-Agent","yoio/13.0 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String resp=readAll(c);
                     String digitos=resp.replaceAll("[^0-9]","");
@@ -1242,10 +1243,10 @@ public class MainActivity extends Activity {
             catch(Throwable ignored){}
             final String r=remota==null?null:remota.trim();
             handler.post(new Runnable(){public void run(){
-                if(r==null) infoDialog("Atualização","Não consegui verificar agora (sem internet?). Você está na 12.5.");
-                else if(r.equals("12.5")||r.compareTo("12.5")<0) infoDialog("Atualização","Tá certinho ✅ você está na versão mais nova: 12.5");
+                if(r==null) infoDialog("Atualização","Não consegui verificar agora (sem internet?). Você está na 13.0.");
+                else if(r.equals("13.0")||r.compareTo("13.0")<0) infoDialog("Atualização","Tá certinho ✅ você está na versão mais nova: 13.0");
                 else dialogBuilder().setTitle("Atualização")
-                    .setMessage("Você está desatualizado: sua versão é 12.5, a mais nova é "+r+".")
+                    .setMessage("Você está desatualizado: sua versão é 13.0, a mais nova é "+r+".")
                     .setPositiveButton("Atualizar agora",new android.content.DialogInterface.OnClickListener(){
                         public void onClick(android.content.DialogInterface d,int w){
                             try{ startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
@@ -1422,7 +1423,7 @@ public class MainActivity extends Activity {
         box.addView(centeredAvatarRow(96,4,14));
         settingRow(box,"yoio","Versão "+version,null);
         settingRow(box,"O que é","Um bot de regras com o jeito dele: conversa, pesquisa em fontes tradicionais, entra em sites públicos e monta os próprios textos e respostas.",null);
-        settingRow(box,"Sem IA","Não usa IA nem modelo de linguagem. O motor interno YIO-2 é AIML/RiveScript + gramática + Markov + memória + pesquisa, tudo por regras.",null);
+        settingRow(box,"Sem IA","Não usa IA nem modelo de linguagem. O motor interno YIO-3 é AIML/RiveScript + gramática + Markov + memória + pesquisa, tudo por regras.",null);
         settingRow(box,"Treino",""+aulas+" aulas/rodadas contadas neste aparelho.",null);
         settingRow(box,"Vocabulário",""+vocab+" palavras com sentido, categoria, sinônimo e antônimo.",null);
         settingRow(box,"Dicionário privado",brainVocab().length+" palavras, "+privateDictSenses().length
@@ -1446,9 +1447,9 @@ public class MainActivity extends Activity {
             +apisLigadas().length+" APIs ligadas, com fallback entre fontes.",null);
         settingRow(box,"Personalização do app","5 opções de ícone na pasta icones: 3D, neon, clássico, escuro e Material You",null);
         settingRow(box,"Ícone do app","🟢 Verde neon · Material You temático no Samsung · avatar do yoio",null);
-        settingRow(box,"Informações do yoio","Yoio 3.0 Hummingbird (Beija-Flor) · motor YIO-2 de regras, sem IA · contas reais no banco · memória longa · pesquisa em subprocesso · offline com cache · site www.yoio.giize.com · código github.com/bitchballout/yoio-bot e yoio-motor",null);
+        settingRow(box,"Informações do yoio","Yoio 3.0 Hummingbird (Beija-Flor) · motor YIO-3 de regras, sem IA · contas reais no banco · memória longa · pesquisa em subprocesso · offline com cache · site www.yoio.giize.com · código github.com/bitchballout/yoio-bot e yoio-motor",null);
         settingRow(box,"Modelo","Yoio 3.0 Hummingbird (modelo público)",null);
-        settingRow(box,"Motor interno","YIO-2 — segunda geração do cérebro de regras do yoio, por trás do Yoio 3.0 Hummingbird. Não é IA nem LLM.",null);
+        settingRow(box,"Motor interno","YIO-3 — terceira geração do cérebro de regras do yoio, por trás do Yoio 3.0 Hummingbird: grafo de relações, gramática PCFG, Markov bidirecional e realizador de português. Não é IA nem LLM.",null);
         settingRow(box,"Gírias","Dicionário interno de gírias pt-BR e de internet com significado e exemplo. Manda “gíria se pá”, “explica a gíria tmj” ou “o que significa farmar aura”. Se ele não souber, busca no Dicionário Informal, no Wikcionário e na web, explica e guarda a gíria aprendida neste aparelho.",null);
         settingRow(box,"Modo Simsimi local","Ligado por padrão, no estilo Simsimi sem usar o site: pares pergunta/resposta guardados neste aparelho, busca por semelhança e aprendizado da conversa. A API oficial do Simsimi pede chave, então não ligo no simsimi.vn nem burlo acesso. Pra desligar, fala: desliga simsimi.",null);
         settingRow(box,"Novidades desta versão","Rever o popup de atualizações",
@@ -3276,7 +3277,7 @@ public class MainActivity extends Activity {
             java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                 "https://www.random.org/integers/?num=1&min=0&max=100&col=1&base=10&format=plain&rnd=new").openConnection();
             c.setConnectTimeout(2500); c.setReadTimeout(2500);
-            c.setRequestProperty("User-Agent","yoio/12.5 (Android)");
+            c.setRequestProperty("User-Agent","yoio/13.0 (Android)");
             java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
             String line=br.readLine(); br.close();
             if(line!=null){ int v=Integer.parseInt(line.trim()); if(v>=0&&v<=100) return v; }
@@ -3306,7 +3307,7 @@ public class MainActivity extends Activity {
     String zapStatsText(){
         String[] cmds={"velha","blocos","sozinho","chance","dado","moeda","escolhe","numero","sorteio","ship","sorte","azar","nivel","qi","beleza","crush","senha","status"};
         StringBuilder sb=new StringBuilder();
-        sb.append("Versão 12.5 · Yoio 3.0 Hummingbird · motor YIO-2 (regras, sem IA)\n");
+        sb.append("Versão 13.0 · Yoio 3.0 Hummingbird · motor YIO-3 (regras, sem IA)\n");
         sb.append("Comandos usados: ").append(prefs.getInt("cmd:total",0)).append("\n");
         for(String c:cmds){ int n=prefs.getInt("cmd:"+c,0); if(n>0) sb.append("!").append(c).append(": ").append(n).append("\n"); }
         String hist=prefs.getString("cmd:hist","");
@@ -4163,7 +4164,7 @@ public class MainActivity extends Activity {
                     java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                         "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                     c.setConnectTimeout(2500); c.setReadTimeout(2500);
-                    c.setRequestProperty("User-Agent","yoio/12.5 (Android)");
+                    c.setRequestProperty("User-Agent","yoio/13.0 (Android)");
                     java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
                     String line=br.readLine(); br.close();
                     if(line!=null){ String d=line.replaceAll("[^0-9]",""); if(d.length()==8){ senha=d; via=true; } }
@@ -17100,13 +17101,14 @@ public class MainActivity extends Activity {
             {"como voce esta","Estou bem, só montando palavra com palavra. E você?"},
             {"qual seu nome","Eu sou o yoio, modelo Yoio 3.0 Hummingbird. Nome curto, cérebro em construção."},
             {"quem e voce","Sou o yoio, modelo Yoio 3.0 Hummingbird, um bot de regras que aprende conversando."},
-            {"qual seu modelo","Meu modelo público é o Yoio 3.0 Hummingbird, e por trás roda o motor interno YIO-2."},
-            {"o que e yio 2","O YIO-2 é meu motor interno, a segunda geração do meu cérebro de regras, aberta na versão 10.0. O modelo público continua Yoio 3.0 Hummingbird."},
-            {"o que e yio 1","O YIO-1 foi a primeira geração do meu motor interno. Agora quem roda por trás é o YIO-2, desde a 10.0."},
-            {"qual seu motor","Meu motor interno é o YIO-2, por trás do modelo Yoio 3.0 Hummingbird."},
+            {"qual seu modelo","Meu modelo público é o Yoio 3.0 Hummingbird, e por trás roda o motor interno YIO-3."},
+            {"o que e yio 3","O YIO-3 é meu motor interno, a terceira geração do meu cérebro de regras, aberta na versão 13.0: grafo de relações, gramática PCFG, Markov bidirecional e realizador de português. O modelo público continua Yoio 3.0 Hummingbird."},
+            {"o que e yio 2","O YIO-2 foi a segunda geração do meu motor interno, da 10.0 até a 12.5. Agora quem roda por trás é o YIO-3, desde a 13.0."},
+            {"o que e yio 1","O YIO-1 foi a primeira geração do meu motor interno. Agora quem roda por trás é o YIO-3, desde a 13.0."},
+            {"qual seu motor","Meu motor interno é o YIO-3, por trás do modelo Yoio 3.0 Hummingbird."},
             {"quem te criou","Por alguém aí. Não vou entregar o nome, ele prefere ficar nos bastidores."},
             {"quem criou voce","Fui feito por alguém aí, meio misterioso. Eu só apareci e comecei a recortar palavra."},
-            {"qual seu modelo","Yoio 3.0 Hummingbird por fora, YIO-2 por dentro."},
+            {"qual seu modelo","Yoio 3.0 Hummingbird por fora, YIO-3 por dentro."},
             {"quantos anos voce tem","Idade de gente eu não tenho. Nasci em versão, e a atual é Yoio 3.0 Hummingbird."},
             {"onde voce mora","Moro aqui no aplicativo, entre a memória e o dicionário."},
             {"o que voce gosta","Gosto de palavra nova, música pop eletrônica e conversa que rende assunto. E você?"},
@@ -17653,14 +17655,14 @@ public class MainActivity extends Activity {
                 "Alguém aí me montou e me soltou pra aprender conversando. Nome? Segredo de bot.");
         if(t.matches(".*\\b(yio ?[12]|motor interno|seu motor|qual motor|motor do yoio|o que roda por tras|por tras do modelo)\\b.*"))
             return probe?"x":selfPick(
-                "Por trás do Yoio 3.0 Hummingbird roda o YIO-2, meu motor interno: segunda geração do meu cérebro de regras, memória, dicionário, Markov e pesquisa. Sem IA, sem LLM.",
-                "YIO-2 é o nome do meu motor por dentro, desde a 10.0. O modelo que aparece é o Yoio 3.0 Hummingbird.",
-                "Meu motor interno é o YIO-2. Nome de geração, cérebro de recorte.");
+                "Por trás do Yoio 3.0 Hummingbird roda o YIO-3, meu motor interno: terceira geração do meu cérebro de regras, memória, dicionário, Markov e pesquisa. Sem IA, sem LLM.",
+                "YIO-3 é o nome do meu motor por dentro, desde a 13.0. O modelo que aparece é o Yoio 3.0 Hummingbird.",
+                "Meu motor interno é o YIO-3. Nome de geração, cérebro de recorte.");
         if(t.matches(".*\\b(qual (e )?(o )?seu modelo|qual modelo voce e|que modelo voce e|seu modelo|modelo do yoio|versao do yoio|qual sua versao|que versao voce e)\\b.*"))
             return probe?"x":selfPick(
-                "Meu modelo público é o Yoio 3.0 Hummingbird, e por trás roda o motor interno YIO-2. Aprendo experimentando conversa e pesquisa.",
-                "Yoio 3.0 Hummingbird por fora, YIO-2 por dentro. Nome chique, cérebro de recorte.",
-                "Sou o Yoio 3.0 Hummingbird, com motor interno YIO-2: bot de regras, memória e pesquisa, sem IA.");
+                "Meu modelo público é o Yoio 3.0 Hummingbird, e por trás roda o motor interno YIO-3. Aprendo experimentando conversa e pesquisa.",
+                "Yoio 3.0 Hummingbird por fora, YIO-3 por dentro. Nome chique, cérebro de recorte.",
+                "Sou o Yoio 3.0 Hummingbird, com motor interno YIO-3: bot de regras, memória e pesquisa, sem IA.");
         if(t.matches("^(quem e voce|quem e vc|o que e voce|o que voce e|se apresenta|se apresente|apresenta voce|fala de voce|me fala de voce|conta de voce|quem e o yoio|o que e o yoio)$")
                 ||t.contains("quem e voce")||t.contains("fala sobre voce")||t.contains("fale sobre voce"))
             return probe?"x":selfPick(
@@ -18042,7 +18044,7 @@ public class MainActivity extends Activity {
         if(t.contains("triste")||t.contains("mal hoje"))
             return "Sinto muito que esteja assim. Sou apenas um bot e não substituo uma pessoa de confiança; conversar com alguém próximo pode ajudar.";
         if(t.equals("ajuda")||t.contains("o que voce sabe")||t.contains("o que vc sabe"))
-            return "Fala do seu jeito que eu me viro, imitando IA sem ser IA: monto e reescrevo textos, resumo texto seu, dou ideias e histórias, calculo e raciocino por regras, traduzo, lembro do contexto, pesquiso e entro nos sites por trás, organizo listas/tarefas/notas/lembretes, analiso sentimento e intenção e entendo gíria. Gírias: manda “gíria se pá”, “explica a gíria tmj”, “o que significa farmar aura” ou “o que é divo na gíria” que eu explico com exemplo; se não souber, busco no Dicionário Informal, no Wikcionário e na web e guardo pra depois. Comandos de pesquisa: pesquisa/procure/busca X, dá uma pesquisada em X, pesquisa profunda sobre X, solução para X, como resolver X, o que fazer quando X, explica melhor X, compara X com Y, diferença entre X e Y, notícias sobre X, o que aconteceu com X, top músicas, clima detalhado em X, restaurantes perto de X, dicionário aberto casa, estudos científicos sobre X (OpenAlex), artigos médicos sobre X (PubMed), arxiv X, artigos biomédicos sobre X (Europe PMC), prêmio Nobel de Marie Curie, quem ganhou o prêmio Nobel de literatura em 2023, site antigo orkut.com e como era o google.com em 2005 (Wayback Machine), preview de exemplo.com (Microlink), duckduckgo SOPHIE, mapa do MASP e restaurantes perto da Avenida Paulista (OpenStreetMap), !zoar Roblox (Desciclopédia, paródia, só nesse comando), mostra foto de X, vídeo de X, tutorial de X, preço de X, verifica X e é verdade que X. Se falar de dor, pesquiso solução + o que você falou. Meu dicionário privado também responde: sentidos de banco, qual o sentido de manga em: comi uma manga madura, palavra do dia, categorias, palavras parecidas com casa, família de música, exemplo com saudade, textos do cérebro e ensina palavra xablau = legal demais. Imagem, áudio e vídeo eu não gero. Pode mandar textão também, eu leio por partes. Jogo da velha: manda “jogo da velha” ou !velha (facil/normal/dificil) e joga mandando o número da casa de 1 a 9; !velha placar mostra o placar salvo. Comandos de sorte estilo zap bot: !chance eu passar (ou qual a chance de chover hoje), !dado, !dado 20, !moeda, !escolhe pizza ou sushi, !numero 1 100, !sorteio ana, bia, caio, !ship ana + bia, !sorte, !azar, !nivel, !qi, !beleza, !crush, !senha (pop-up da senha salva neste aparelho), !status, dados da minha conta, qual meu nome, qual meu user e muda meu nome pra X. Modelo público Yoio 3.0 Hummingbird, motor interno YIO-2 (segunda geração do cérebro de regras, sem IA/LLM). Modo Simsimi local já vem ligado: ensina simsimi oi = fala aí, pares simsimi e desliga simsimi.";
+            return "Fala do seu jeito que eu me viro, imitando IA sem ser IA: monto e reescrevo textos, resumo texto seu, dou ideias e histórias, calculo e raciocino por regras, traduzo, lembro do contexto, pesquiso e entro nos sites por trás, organizo listas/tarefas/notas/lembretes, analiso sentimento e intenção e entendo gíria. Gírias: manda “gíria se pá”, “explica a gíria tmj”, “o que significa farmar aura” ou “o que é divo na gíria” que eu explico com exemplo; se não souber, busco no Dicionário Informal, no Wikcionário e na web e guardo pra depois. Comandos de pesquisa: pesquisa/procure/busca X, dá uma pesquisada em X, pesquisa profunda sobre X, solução para X, como resolver X, o que fazer quando X, explica melhor X, compara X com Y, diferença entre X e Y, notícias sobre X, o que aconteceu com X, top músicas, clima detalhado em X, restaurantes perto de X, dicionário aberto casa, estudos científicos sobre X (OpenAlex), artigos médicos sobre X (PubMed), arxiv X, artigos biomédicos sobre X (Europe PMC), prêmio Nobel de Marie Curie, quem ganhou o prêmio Nobel de literatura em 2023, site antigo orkut.com e como era o google.com em 2005 (Wayback Machine), preview de exemplo.com (Microlink), duckduckgo SOPHIE, mapa do MASP e restaurantes perto da Avenida Paulista (OpenStreetMap), !zoar Roblox (Desciclopédia, paródia, só nesse comando), mostra foto de X, vídeo de X, tutorial de X, preço de X, verifica X e é verdade que X. Se falar de dor, pesquiso solução + o que você falou. Meu dicionário privado também responde: sentidos de banco, qual o sentido de manga em: comi uma manga madura, palavra do dia, categorias, palavras parecidas com casa, família de música, exemplo com saudade, textos do cérebro e ensina palavra xablau = legal demais. Imagem, áudio e vídeo eu não gero. Pode mandar textão também, eu leio por partes. Jogo da velha: manda “jogo da velha” ou !velha (facil/normal/dificil) e joga mandando o número da casa de 1 a 9; !velha placar mostra o placar salvo. Comandos de sorte estilo zap bot: !chance eu passar (ou qual a chance de chover hoje), !dado, !dado 20, !moeda, !escolhe pizza ou sushi, !numero 1 100, !sorteio ana, bia, caio, !ship ana + bia, !sorte, !azar, !nivel, !qi, !beleza, !crush, !senha (pop-up da senha salva neste aparelho), !status, dados da minha conta, qual meu nome, qual meu user e muda meu nome pra X. Modelo público Yoio 3.0 Hummingbird, motor interno YIO-3 (terceira geração do cérebro de regras, sem IA/LLM). Modo Simsimi local já vem ligado: ensina simsimi oi = fala aí, pares simsimi e desliga simsimi.";
         if(t.contains("obrigad")) return "De nada. Estou à disposição.";
         if(t.contains("tchau")) return "Até logo. Cuide-se.";
         if(simsimiModeOn()){

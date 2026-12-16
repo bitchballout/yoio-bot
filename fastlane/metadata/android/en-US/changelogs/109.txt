@@ -1,0 +1,1 @@
+13.0: YIO-3 engine — relation graph (coffee pulls wake up), PCFG grammar, bidirectional Markov and a Portuguese surface realizer. Try !variantes cafe for the same idea in different sentences. Public model stays Yoio 3.0 Hummingbird, no AI, no new library.

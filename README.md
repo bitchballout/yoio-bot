@@ -8,7 +8,7 @@
 
 Um chatbot brasileiro, de código aberto, feito com regras e sem IA, tentando ser comunicativo para o mundo todo.
 
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-12.5-brightgreen)](https://github.com/bitchballout/yoio-bot/releases)
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-13.0-brightgreen)](https://github.com/bitchballout/yoio-bot/releases)
 [![Modelo](https://img.shields.io/badge/modelo-Yoio%203.0%20Hummingbird-blue)](https://yoio.is-a.bot/sobre)
 [![Motor](https://img.shields.io/badge/motor-YIO--2-purple)](https://github.com/bitchballout/yoio-motor)
 [![Brasileiro](https://img.shields.io/badge/origem-Brasil-green)](https://yoio.is-a.bot)
@@ -23,6 +23,29 @@ Um chatbot brasileiro, de código aberto, feito com regras e sem IA, tentando se
 ---
 
 Homepage oficial: https://yoio.is-a.bot/
+
+## 13.0: motor YIO-3
+
+Nova geração do motor de regras (o modelo público continua **Yoio 3.0
+Hummingbird**; bem-te-vi-1 vem depois). Pipeline de montagem em 4 etapas,
+tudo local e sem IA:
+
+1. **Ideia** — grafo local de relações (`Relacoes`): sementes do dia a dia
+   (café → acordar) + co-ocorrência aprendida na conversa e na pesquisa.
+   Honesto: não é ConceptNet/Wikidata ao vivo; é o grafo aprendido no
+   aparelho, no mesmo espírito.
+2. **Esqueleto** — gramática gerativa probabilística (`GramaticaPCFG`):
+   produções `S -> [PRON][VERB][NOUN][PREP][VERB_INF]` com probabilidade,
+   sorteadas da distribuição.
+3. **Escrita** — Markov bidirecional (`MarkovBidirecional`, cresce a frase
+   ao redor do tema) + realizador de português próprio (`RealizadorPt`,
+   inspirado no SimpleNLG, que é inglês): conjuga o verbo e preenche o
+   esqueleto — "eu preciso de café pra acordar".
+4. **Filtro** — Tabu de Blocos valida concordância de gênero/número e o
+   anti-repetição descarta o que acabou de ser dito.
+
+`!variantes café` mostra a mesma ideia em estruturas diferentes,
+reranqueadas e sem repetir recente. Sem biblioteca externa nova.
 
 ## 12.5: conversa de pessoa normal
 
@@ -194,8 +217,8 @@ Quem controla o yoio? **As regras decidem, o Markov monta o texto.** Sem IA.
 O **yoio** é um chatbot brasileiro, de código aberto, pessoal, gratuito e não comercial, construído inteiramente com regras. Não utiliza inteligência artificial nem modelos de linguagem: ele aprende com a conversa, monta as próprias frases com um motor de Markov, pesquisa por dentro e responde com o jeito dele.
 
 - **Modelo:** Yoio 3.0 Hummingbird (Beija-Flor)
-- **Versão atual:** 12.5
-- **Motor:** YIO-2, segunda geração (repositório [yoio-motor](https://github.com/bitchballout/yoio-motor))
+- **Versão atual:** 13.0
+- **Motor:** YIO-3, terceira geração (repositório [yoio-motor](https://github.com/bitchballout/yoio-motor))
 - **Plataforma:** Android nativo em Java, sem WebView no app principal
 - **Conta:** login só com username + senha, sem e-mail; nome de exibição separado do @username (ele pergunta “qual e seu nome!” uma vez), dados da conta no chat e chats sincronizados no banco (yoio.is-a.bot/conta)
 - **Pesquisa interna:** web, Wikipédia, IBGE, GitHub, npm, PyPI, MDN e outras fontes públicas
@@ -239,7 +262,7 @@ O **yoio** é um chatbot brasileiro, de código aberto, pessoal, gratuito e não
 
 **yoio** is a Brazilian, open-source (MIT) rule-based chatbot for Android —
 no AI, no language models. It learns from conversation, builds its own
-replies with a Markov engine (YIO-2, model Yoio 3.0 Hummingbird), searches
+replies with a Markov engine (YIO-3, model Yoio 3.0 Hummingbird), searches
 public sources internally and answers in Portuguese. Website:
 [yoio.is-a.bot](https://yoio.is-a.bot). Contributions welcome —
 see [CONTRIBUTING.md](CONTRIBUTING.md).

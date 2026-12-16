@@ -5,7 +5,7 @@
 **As regras decidem, o Markov monta o texto.** O yoio não é uma IA e não usa
 modelo de linguagem nenhum: não há LLM, não há API de IA, não há resposta
 gerada por outra empresa. Tudo roda com regras escritas no código, no motor
-**YIO-2**.
+**YIO-3**.
 
 ## O caminho de uma mensagem
 
@@ -69,7 +69,7 @@ gerada por outra empresa. Tudo roda com regras escritas no código, no motor
 - "quem te criou?" → ironicamente, **"por alguém aí"**. O criador não é
   revelado pelo bot.
 - "Apaga sua própria existência, por favor" → **"euem"**.
-- Modelo: **Yoio 3.0 Hummingbird (Beija-Flor)**. Motor: **YIO-2** (a geração
+- Modelo: **Yoio 3.0 Hummingbird (Beija-Flor)**. Motor: **YIO-3** (a geração
   anterior era a YIO-1).
 
 ## Conta
@@ -317,6 +317,30 @@ conversa e pesquisa e persiste junto do contexto. No app: `!blocos`,
 - **Orçamento de APK**: teto ~4 MB; 12.4 tem 3.241.476 bytes
   (margem de ~759 KB). Fases seguintes sem biblioteca externa
   nova: foco em regras, corpus limpo e queries SQLite.
+
+## 13.0 — Motor YIO-3: ideia, esqueleto, escrita, filtro
+
+O motor interno virou **YIO-3** (terceira geração; o modelo público segue
+Yoio 3.0 Hummingbird). A montagem de frase ganhou um pipeline em 4 etapas:
+
+1. **Ideia** (`Relacoes`): grafo local de relações — sementes (café →
+   acordar, sono → descansar) mais co-ocorrência aprendida na conversa e
+   na pesquisa cortada. Não é ConceptNet/Wikidata ao vivo: montar funciona
+   offline, então a relação mora no aparelho.
+2. **Esqueleto** (`GramaticaPCFG`): gramática gerativa probabilística;
+   cada estrutura `S -> [PRON][VERB][NOUN][PREP][VERB_INF]` tem
+   probabilidade e é sorteada da distribuição.
+3. **Escrita** (`MarkovBidirecional` + `RealizadorPt`): o Markov cresce a
+   frase pros dois lados ao redor do tema; o realizador de português
+   (próprio, inspirado no SimpleNLG inglês) conjuga o verbo — preciso,
+   quero, durmo — e preenche o esqueleto.
+4. **Filtro** (Tabu de Blocos): concordância de gênero/número valida a
+   frase e o anti-repetição descarta variante igual ao que acabou de sair.
+
+Comando novo: `!variantes café` — a mesma ideia em frases diferentes
+("eu preciso de café pra acordar", "café me ajuda a acordar", "sem café
+eu não acordo direito"), reranqueadas. Sem biblioteca externa nova e sem
+IA: regra, grafo e estatística clássica.
 
 ## 12.5 — Pessoa normal: opinião, acolhimento e anti-eco
 

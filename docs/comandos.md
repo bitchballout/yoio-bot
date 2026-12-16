@@ -49,7 +49,7 @@ próxima resposta curta vira o nome. Também dá pra editar em
 
 | Comando | O que faz |
 | --- | --- |
-| `!status` | Versão, motor YIO-2, contagem por comando e histórico recente |
+| `!status` | Versão, motor YIO-3, contagem por comando e histórico recente |
 | `!comandos` / `!ajuda` | Lista de comandos |
 | `!zoar <tema>` | Desciclopédia, rotulada como paródia, nunca fonte séria |
 | `pesquisa <tema>` | Pesquisa forçada (também `procura`, `busca`, `explica`, `compara`, `notícias`, `imagens`, `solução`, `como resolver`, `o que fazer`) |
