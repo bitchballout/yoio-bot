@@ -143,7 +143,7 @@ public class MainActivity extends Activity {
         String tema=null; int i=t.indexOf(" sobre ");
         if(i>=0) tema=t.substring(i+7).trim();
         if(tema==null||tema.length()==0) tema=prefs==null?"":prefs.getString("mem:last_topic","");
-        java.util.List<String> vars=motorYio1.montarVariacoes(tema,10,5);
+        java.util.List<String> vars=motorYio1.montarVariacoes(tema,motorYio1.variante().palavrasMontagem(10),motorYio1.variante().candidatas);
         String melhor=null; double melhorNota=-1;
         for(String v:vars){ double nota=motorYio1.montador.fluencia(v)
                 +motorYio1.montador.novidade(v);
@@ -295,7 +295,7 @@ public class MainActivity extends Activity {
     int drawerToken=0;
     boolean whatsNewShownThisSession=false;
     AlertDialog whatsNewDialog=null;
-    static final int WHATS_NEW_VERSION=109;
+    static final int WHATS_NEW_VERSION=110;
     String pais=""; String idioma="pt"; boolean paisFromSettings=false;
     final Runnable reminderRunnable=new Runnable(){public void run(){ checkReminders(); }};
     long answerSeqCounter=0; long answerDeliverSeq=1;
@@ -347,6 +347,16 @@ public class MainActivity extends Activity {
     String cfgStr(String k,String d){return prefs==null?d:prefs.getString("cfg:"+k,d);}
     int cfgInt(String k,int d){return prefs==null?d:prefs.getInt("cfg:"+k,d);}
     String botName(){String n=cfgStr("botname","yoio").trim();return n.length()==0?"yoio":n;}
+    // 13.1: variante DE MODELO salva no aparelho (padrao Normal).
+    com.pedroca.yoio.motor.VarianteModelo varianteAtual(){
+        return com.pedroca.yoio.motor.VarianteModelo.de(
+            prefs==null?"normal":prefs.getString("modelo:variante","normal"));}
+    void aplicarVarianteSalva(){ motorYio1.definirVariante(varianteAtual()); }
+    void trocarVariante(String id){
+        com.pedroca.yoio.motor.VarianteModelo v=
+            com.pedroca.yoio.motor.VarianteModelo.de(id);
+        if(prefs!=null) prefs.edit().putString("modelo:variante",v.id).apply();
+        motorYio1.definirVariante(v);}
     int chatFontSize(){int f=cfgInt("font",16);return f<13?13:(f>20?20:f);}
     String applyPersonalization(String ans){
         if(ans==null||ans.length()==0) return ans;
@@ -426,6 +436,7 @@ public class MainActivity extends Activity {
         TextView sub=tv("Versão "+version+" · modelo Yoio 3.0 Hummingbird (Beija-Flor) · motor YIO-3",13,muted(),false);
         sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(4),0,dp(12)); box.addView(sub);
         String[] items={
+            "13.1: variantes de modelo 🐦✨ agora tu escolhe o jeito do motor YIO-3 nas Configurações ou com !modelo: Leve (rápido e quietinho, pra celular fraco e bateria), Normal (o equilíbrio de sempre, é o padrão) e Max (pensa mais antes de falar, frase mais elaborada). Muda de verdade: quantidade de frases candidatas, tamanho, memória de contexto e autonomia. Trocar não apaga memória nem conta. E o !variantes café continua mostrando a mesma ideia em frases diferentes. Sem IA e sem lib nova.",
             "13.0: motor YIO-3 🐦✨ nova geração do cérebro de regras, ainda por trás do Yoio 3.0 Hummingbird e ainda sem IA. Agora ele monta frase por pipeline: descobre a ideia num grafo de relações aprendidas (café puxa acordar), sorteia o esqueleto numa gramática probabilística (PCFG), escreve com Markov bidirecional + realizador de português que conjuga o verbo, e o Tabu de Blocos filtra concordância e repetição. Manda !variantes café pra ver a mesma ideia em frases diferentes: “eu preciso de café pra acordar”, “sem café eu não acordo direito”… Sem lib nova.",
             "12.5: conversa de pessoa normal 🐰 testei ele como quem nunca viu: opinião agora é conversa (não pesquisa) e só sai frase coerente do tema, sem palavra do assunto anterior vazando — “o que você acha de música pop?” responde do tema, com bom/boa ou ruim. Cansaço, sono e tristeza acolhem no motor em qualquer gênero (“hoje estou cansada”, “não dormi nada”, “tô exausta”), sem pesquisar. E ele não ecoa mais a tua pergunta anterior como resposta. “Oi, tudo bem?” responde o tudo bem e chama pelo teu nome. Sem lib nova e sem IA.",
             "12.4: ele lê teu jeito e tu controla a memória 🐦👀 abreviacao agora e normalizada so pra analise gramatical (!pos vc dormiu pq tava cansado tb mostra vc -> você, pq -> porque, tava -> estava, tb -> também), sem mudar nada do que ele guarda — tua frase original continua na memoria. E nas Configuracoes tem a tela nova “O que eu lembro de tu”: ve nome, fatos, gostos, ensinados, frases e o indice de busca local, apaga item a item ou limpa tudo, sem apagar conta, user nem senha. Sem lib nova e sem IA.",
@@ -534,6 +545,7 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle b){
         super.onCreate(b);
         prefs=getSharedPreferences("yoio_native",MODE_PRIVATE);
+        aplicarVarianteSalva(); // 13.1: Leve/Normal/Max salvo
         carregarMemoriaMotor();
         // 11.0: lista pt-BR (pythonprobr/palavras, MPL-2.0) no dicionario
         new Thread(new Runnable(){public void run(){ try{
@@ -847,7 +859,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/13.0 (Android)");
+                c.setRequestProperty("User-Agent","yoio/13.1 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String digitos=readAll(c).replaceAll("[^0-9]","");
                     if(digitos.length()>=8){ senha=digitos.substring(0,8); via=true; }
@@ -877,7 +889,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/13.0 (Android)");
+                c.setRequestProperty("User-Agent","yoio/13.1 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String resp=readAll(c);
                     String digitos=resp.replaceAll("[^0-9]","");
@@ -1243,10 +1255,10 @@ public class MainActivity extends Activity {
             catch(Throwable ignored){}
             final String r=remota==null?null:remota.trim();
             handler.post(new Runnable(){public void run(){
-                if(r==null) infoDialog("Atualização","Não consegui verificar agora (sem internet?). Você está na 13.0.");
-                else if(r.equals("13.0")||r.compareTo("13.0")<0) infoDialog("Atualização","Tá certinho ✅ você está na versão mais nova: 13.0");
+                if(r==null) infoDialog("Atualização","Não consegui verificar agora (sem internet?). Você está na 13.1.");
+                else if(r.equals("13.1")||r.compareTo("13.1")<0) infoDialog("Atualização","Tá certinho ✅ você está na versão mais nova: 13.1");
                 else dialogBuilder().setTitle("Atualização")
-                    .setMessage("Você está desatualizado: sua versão é 13.0, a mais nova é "+r+".")
+                    .setMessage("Você está desatualizado: sua versão é 13.1, a mais nova é "+r+".")
                     .setPositiveButton("Atualizar agora",new android.content.DialogInterface.OnClickListener(){
                         public void onClick(android.content.DialogInterface d,int w){
                             try{ startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
@@ -1261,11 +1273,22 @@ public class MainActivity extends Activity {
         LinearLayout box=settingsPage("Configurações","Personalização do Bot, Sobre e Sair da conta.");
         settingRow(box,"Personalização do Bot",PERSONALIZATION_FUNCTIONS+" funções para ajustar o jeito do "+botName(),
             new View.OnClickListener(){public void onClick(View v){showPersonalization();}});
+        // 13.1: variantes de modelo, escolha simples pra pessoa normal
+        settingRow(box,"Modelo",varianteAtual().nome+" · "+varianteAtual().descricao+" · toque pra trocar",
+            new View.OnClickListener(){public void onClick(View v){
+                choiceSetting("Modelo do yoio",
+                    new String[]{"Leve — rápido e quietinho, pra celular fraco e bateria",
+                        "Normal — o equilíbrio de sempre",
+                        "Max — pensa mais antes de falar, frase mais elaborada"},
+                    new String[]{"leve","normal","max"},varianteAtual().id,
+                    new java.util.function.Consumer<String>(){public void accept(String val){
+                        trocarVariante(val); showSettings(); }});
+            }});
         // Widget Material de atualização dentro do app
         LinearLayout upd=new LinearLayout(this); upd.setOrientation(LinearLayout.VERTICAL);
         upd.setBackground(round(0xff2e7d32,28)); upd.setPadding(dp(18),dp(16),dp(18),dp(16));
         upd.addView(tv("Atualização do yoio",18,0xffffffff,true));
-        TextView updSub=tv("Você está na 12.5 · atualiza aqui dentro mesmo",14,0xffffffff,false);
+        TextView updSub=tv("Você está na 13.1 · atualiza aqui dentro mesmo",14,0xffffffff,false);
         updSub.setPadding(0,dp(4),0,dp(10)); upd.addView(updSub);
         TextView updBtn=tv("Verificar e atualizar",15,0xffffffff,true);
         updBtn.setBackground(round(0x33000000,20)); updBtn.setPadding(dp(16),dp(10),dp(16),dp(10));
@@ -1274,7 +1297,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams updP=lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
         updP.setMargins(0,dp(6),0,dp(10)); box.addView(upd,updP);
         updBtn.setOnClickListener(new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
-        settingRow(box,"Verificar atualização","Você está na 12.5 · toque para ver se está certinho ou desatualizado",
+        settingRow(box,"Verificar atualização","Você está na 13.1 · toque para ver se está certinho ou desatualizado",
             new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
         settingRow(box,tr("country_setting"),(pais.length()>0?pais+" · ":"")+idiomaAtual().toUpperCase(Locale.US),
             new View.OnClickListener(){public void onClick(View v){showCountry(true);}});
@@ -3277,7 +3300,7 @@ public class MainActivity extends Activity {
             java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                 "https://www.random.org/integers/?num=1&min=0&max=100&col=1&base=10&format=plain&rnd=new").openConnection();
             c.setConnectTimeout(2500); c.setReadTimeout(2500);
-            c.setRequestProperty("User-Agent","yoio/13.0 (Android)");
+            c.setRequestProperty("User-Agent","yoio/13.1 (Android)");
             java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
             String line=br.readLine(); br.close();
             if(line!=null){ int v=Integer.parseInt(line.trim()); if(v>=0&&v<=100) return v; }
@@ -3305,9 +3328,10 @@ public class MainActivity extends Activity {
         }catch(Throwable ignored){}
     }
     String zapStatsText(){
-        String[] cmds={"velha","blocos","sozinho","chance","dado","moeda","escolhe","numero","sorteio","ship","sorte","azar","nivel","qi","beleza","crush","senha","status"};
+        String[] cmds={"velha","blocos","sozinho","modelo","chance","dado","moeda","escolhe","numero","sorteio","ship","sorte","azar","nivel","qi","beleza","crush","senha","status"};
         StringBuilder sb=new StringBuilder();
-        sb.append("Versão 13.0 · Yoio 3.0 Hummingbird · motor YIO-3 (regras, sem IA)\n");
+        sb.append("Versão 13.1 · Yoio 3.0 Hummingbird · motor "+varianteAtual().nome+" (regras, sem IA)\n");
+        sb.append("Modelo: ").append(varianteAtual().nome).append(" — ").append(varianteAtual().descricao).append(" · troca com !modelo leve/normal/max\n");
         sb.append("Comandos usados: ").append(prefs.getInt("cmd:total",0)).append("\n");
         for(String c:cmds){ int n=prefs.getInt("cmd:"+c,0); if(n>0) sb.append("!").append(c).append(": ").append(n).append("\n"); }
         String hist=prefs.getString("cmd:hist","");
@@ -4164,7 +4188,7 @@ public class MainActivity extends Activity {
                     java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                         "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                     c.setConnectTimeout(2500); c.setReadTimeout(2500);
-                    c.setRequestProperty("User-Agent","yoio/13.0 (Android)");
+                    c.setRequestProperty("User-Agent","yoio/13.1 (Android)");
                     java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
                     String line=br.readLine(); br.close();
                     if(line!=null){ String d=line.replaceAll("[^0-9]",""); if(d.length()==8){ senha=d; via=true; } }
@@ -4290,7 +4314,7 @@ public class MainActivity extends Activity {
         if(n.equals("!comandos")||n.equals("!ajuda")){
             zapReply(text,"status",false,new java.util.function.Function<Integer,String>(){
                 public String apply(Integer pct){
-                    return "comandos de sorte e jogo 🐰\n!velha — jogo da velha contra mim, manda o número da casa (1 a 9) · !velha facil/normal/dificil · !velha placar\n!chance eu passar · qual a chance de chover hoje\n!dado · !dado 20 · !moeda\n!escolhe pizza ou sushi · !numero 1 100\n!sorteio ana, bia, caio · !ship ana + bia\n!sorte !azar !nivel !qi !beleza !crush\n!senha · !status · !zoar tema\nconta: dados da minha conta · qual meu nome · qual meu user · muda meu nome pra X\n!sozinho liga/desliga — monólogo Markov pesquisando e gerando\n!blocos — tabu de blocos tipo Scratch · !blocos monta musica\n!leitura frase — entidade, negação, tempo, número e rota\n!radical palavra — stemming · !tfidf frase — frases parecidas\n!bayes frase — rota Naive Bayes · !hmm frase — classes HMM/Viterbi · !bm25 frase — mais relevantes\n!corrige palavra — corretor de digitação · !prefixo inicio — completar na Trie · !resumo texto — TextRank";
+                    return "comandos de sorte e jogo 🐰\n!velha — jogo da velha contra mim, manda o número da casa (1 a 9) · !velha facil/normal/dificil · !velha placar\n!chance eu passar · qual a chance de chover hoje\n!dado · !dado 20 · !moeda\n!escolhe pizza ou sushi · !numero 1 100\n!sorteio ana, bia, caio · !ship ana + bia\n!sorte !azar !nivel !qi !beleza !crush\n!senha · !status · !zoar tema\n!modelo — variante do motor: !modelo leve / normal / max (ou Configurações > Modelo)\n!variantes café — a mesma ideia em frases diferentes\nconta: dados da minha conta · qual meu nome · qual meu user · muda meu nome pra X\n!sozinho liga/desliga — monólogo Markov pesquisando e gerando\n!blocos — tabu de blocos tipo Scratch · !blocos monta musica\n!leitura frase — entidade, negação, tempo, número e rota\n!radical palavra — stemming · !tfidf frase — frases parecidas\n!bayes frase — rota Naive Bayes · !hmm frase — classes HMM/Viterbi · !bm25 frase — mais relevantes\n!corrige palavra — corretor de digitação · !prefixo inicio — completar na Trie · !resumo texto — TextRank";
                 }});
             return true;
         }
@@ -4343,6 +4367,7 @@ public class MainActivity extends Activity {
         }
         if(!zoarCmd&&handleFluxoNome(text)) return;
         if(!zoarCmd&&handleContaCommand(text)) return;
+        if(!zoarCmd&&handleModeloCommand(text)) return;
         if(!zoarCmd&&handleBlocosCommand(text)) return;
         if(!zoarCmd&&handleSozinhoCommand(text)) return;
         if(!zoarCmd&&handleVelhaCommand(text)) return;
@@ -16391,7 +16416,7 @@ public class MainActivity extends Activity {
     String gerarFalaSozinha(String seedBase){
         String[] temas={"musica","lore","sonho","cidade","escola","futuro",
             "memoria","natureza","conversa","noite","amizade","tempo"};
-        for(int tentativa=0;tentativa<6;tentativa++){
+        for(int tentativa=0;tentativa<(varianteAtual().ehLeve()?3:varianteAtual().ehMax()?10:6);tentativa++){
             String topic=chooseOwnTopic(seedBase==null||seedBase.length()==0
                 ?temas[random.nextInt(temas.length)]:seedBase);
             String seed=topic.trim().split(" ")[0];
@@ -16427,7 +16452,7 @@ public class MainActivity extends Activity {
             long now=System.currentTimeMillis();
             long last=prefs==null?0:prefs.getLong("brain:last_followup",0);
             if(!com.pedroca.yoio.motor.Autonomia.podeAgendar(
-                    cfgBool("autonomy",true),now,last,canonical(userText),ocupado)) return;
+                    cfgBool("autonomy",true),now,last,canonical(userText),ocupado,varianteAtual().autonomiaCooldownMs)) return;
             if(autonomousRunnable!=null) handler.removeCallbacks(autonomousRunnable);
             final int sizeAtSchedule=target.msgs.size();
             autonomousRunnable=new Runnable(){public void run(){
@@ -16441,7 +16466,7 @@ public class MainActivity extends Activity {
                             target.msgs.size(),current==target,
                             "main".equals(screen)&&usuario.length()>0,
                             quizActive||noSearchActive||trainingActive||awaitingButtonTest,
-                            digitando)) return;
+                            digitando,varianteAtual().autonomiaCooldownMs)) return;
                     String topic=brainTopicPhrase(userText);
                     String msg=gerarFalaSozinha(topic.length()>0?topic:"conversa");
                     if(msg==null) return;
@@ -16458,7 +16483,7 @@ public class MainActivity extends Activity {
                 }catch(Throwable ignored){}
             }};
             handler.postDelayed(autonomousRunnable,
-                com.pedroca.yoio.motor.Autonomia.SILENCIO_MS);
+                varianteAtual().autonomiaSilencioMs);
         }catch(Throwable ignored){}
     }
     void setMonologue(boolean on,final Chat target){
@@ -16533,12 +16558,36 @@ public class MainActivity extends Activity {
                         target.msgs.add(reply); saveChats(); addBubble(reply);
                         scrollToBottom(); renderChatList();
                     }
-                    scheduleMonologue(
-                        com.pedroca.yoio.motor.Autonomia.MONOLOGO_INTERVALO_MS);
+                    scheduleMonologue(varianteAtual().monologoIntervaloMs);
                 }});
             }});
         }catch(Throwable ignored){ monologueBusy=false;
             if(monologueOn()) scheduleMonologue(15000); }
+    }
+    // 13.1 !modelo: variante DE MODELO (Leve/Normal/Max), salva
+    // no aparelho. !variantes continua sendo frase, nao modelo.
+    boolean handleModeloCommand(String raw){
+        String t=canonical(raw);
+        if(!t.equals("!modelo")&&!t.startsWith("!modelo ")) return false;
+        zapCount("modelo",raw.trim());
+        String alvo=raw.trim().length()>7?raw.trim().substring(7).trim():"";
+        String ans;
+        if(alvo.length()==0){
+            ans="modelo atual: "+varianteAtual().nome+" — "+varianteAtual().descricao
+                +"\n"+varianteAtual().listaComAtual()
+                +"\ntroca com !modelo leve, !modelo normal ou !modelo max"
+                +" (ou nas Configurações > Modelo). Trocar não apaga memória nem conta.";
+        }else{
+            trocarVariante(alvo);
+            ans="pronto, agora tô no "+varianteAtual().nome+" 🐰 "
+                +varianteAtual().descricao+". Memória e conta continuam as mesmas.";
+        }
+        ans=com.pedroca.yoio.motor.Estilo.semVei(ans);
+        final Chat target=current;
+        Msg reply=new Msg(false,ans);
+        if(target!=null){ target.msgs.add(reply); saveChats();
+            if(current==target){ addBubble(reply); scrollToBottom(); } }
+        return true;
     }
     // 10.8 !blocos: tabu tipo Scratch na cabeca dele.
     // !blocos = quadro da ultima frase; !blocos <frase> analisa;

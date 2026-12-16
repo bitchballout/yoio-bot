@@ -318,6 +318,29 @@ conversa e pesquisa e persiste junto do contexto. No app: `!blocos`,
   (margem de ~759 KB). Fases seguintes sem biblioteca externa
   nova: foco em regras, corpus limpo e queries SQLite.
 
+## 13.1 — Variantes de modelo: Leve, Normal, Max
+
+`motor/VarianteModelo.java`: três variantes **de modelo** do YIO-3,
+escolhidas em Configurações → Modelo ou com `!modelo leve|normal|max`
+e salvas no aparelho (`modelo:variante`; padrão Normal, quem já usava
+não muda nada até escolher). Trocar não apaga memória nem conta — só
+muda os parâmetros de montagem:
+
+| | Leve | Normal | Max |
+| --- | --- | --- | --- |
+| Candidatas no reranking | 2 | 5 | 12 |
+| Teto de palavras da montagem | 9 | 16 | 20 |
+| Temas de contexto no viés | 1 | 3 | 8 |
+| Frases do `!variantes` | 3 | 5 | 8 |
+| Frases da história montada | 2 | 3 | 5 |
+| Silêncio pra autonomia | 120s | 40s | 25s |
+| Cooldown da autonomia | 30 min | 10 min | 5 min |
+
+Leve é pra celular fraco/bateria (frase curta, autonomia quieta);
+Max explora mais candidatas e PCFG antes de responder, com frase
+mais elaborada. `!status` mostra a variante atual. As variantes de
+frase da 13.0 (`!variantes café`) continuam — são outra coisa.
+
 ## 13.0 — Motor YIO-3: ideia, esqueleto, escrita, filtro
 
 O motor interno virou **YIO-3** (terceira geração; o modelo público segue

@@ -8,9 +8,9 @@
 
 Um chatbot brasileiro, de código aberto, feito com regras e sem IA, tentando ser comunicativo para o mundo todo.
 
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-13.0-brightgreen)](https://github.com/bitchballout/yoio-bot/releases)
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-13.1-brightgreen)](https://github.com/bitchballout/yoio-bot/releases)
 [![Modelo](https://img.shields.io/badge/modelo-Yoio%203.0%20Hummingbird-blue)](https://yoio.is-a.bot/sobre)
-[![Motor](https://img.shields.io/badge/motor-YIO--2-purple)](https://github.com/bitchballout/yoio-motor)
+[![Motor](https://img.shields.io/badge/motor-YIO--3-purple)](https://github.com/bitchballout/yoio-motor)
 [![Brasileiro](https://img.shields.io/badge/origem-Brasil-green)](https://yoio.is-a.bot)
 [![Open source](https://img.shields.io/badge/open%20source-c%C3%B3digo%20aberto-blue)](https://github.com/bitchballout/yoio-bot)
 [![Sem IA](https://img.shields.io/badge/sem%20IA-regras-orange)](https://yoio.is-a.bot)
@@ -23,6 +23,26 @@ Um chatbot brasileiro, de código aberto, feito com regras e sem IA, tentando se
 ---
 
 Homepage oficial: https://yoio.is-a.bot/
+
+## 13.1: variantes de modelo
+
+O motor YIO-3 agora tem **variantes de modelo** selecionáveis em
+**Configurações → Modelo** ou com `!modelo` (a escolha fica salva no
+aparelho; trocar não apaga memória nem conta):
+
+- **YIO-3 Leve** — rápido e quietinho, pra celular fraco e bateria:
+  2 frases candidatas no reranking, frase mais curta (teto de
+  9 palavras), autonomia bem mais espaçada.
+- **YIO-3 Normal** — o equilíbrio de sempre (padrão de quem já
+  usava): 5 candidatas, contexto de 3 temas.
+- **YIO-3 Max** — pensa mais antes de falar, frase mais elaborada:
+  12 candidatas, opinião com mais tentativas, contexto de 8 temas,
+  histórias mais longas e autonomia mais presente.
+
+`!status` mostra a variante atual. As variantes **de frase** do
+`!variantes café` continuam existindo — e a quantidade delas também
+segue a variante (3 no Leve, 5 no Normal, mais no Max). Sem IA nas
+três e sem biblioteca nova.
 
 ## 13.0: motor YIO-3
 
@@ -217,7 +237,7 @@ Quem controla o yoio? **As regras decidem, o Markov monta o texto.** Sem IA.
 O **yoio** é um chatbot brasileiro, de código aberto, pessoal, gratuito e não comercial, construído inteiramente com regras. Não utiliza inteligência artificial nem modelos de linguagem: ele aprende com a conversa, monta as próprias frases com um motor de Markov, pesquisa por dentro e responde com o jeito dele.
 
 - **Modelo:** Yoio 3.0 Hummingbird (Beija-Flor)
-- **Versão atual:** 13.0
+- **Versão atual:** 13.1
 - **Motor:** YIO-3, terceira geração (repositório [yoio-motor](https://github.com/bitchballout/yoio-motor))
 - **Plataforma:** Android nativo em Java, sem WebView no app principal
 - **Conta:** login só com username + senha, sem e-mail; nome de exibição separado do @username (ele pergunta “qual e seu nome!” uma vez), dados da conta no chat e chats sincronizados no banco (yoio.is-a.bot/conta)
