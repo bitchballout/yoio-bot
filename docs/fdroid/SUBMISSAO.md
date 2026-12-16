@@ -1,45 +1,54 @@
 # Submissão do yoio ao F-Droid
 
-Estado em 2026-12-14: RFP aberta e aguardando revisão humana —
+Estado em 2026-12-16: RFP aberta e aguardando revisão humana —
 https://gitlab.com/fdroid/rfp/-/work_items/5006 ("yoio (com.pedroca.yoio)"),
 status To do, sem responsável atribuído. Só houve o relatório automático do
 F-Droid Bot (2026-12-12) e um comentário nosso em 2026-12-14 atualizando a
-versão pra 11.5 e pedindo revisão quando houver disponibilidade. Não existe
-botão de pedir review/atribuir responsável pra conta do autor; quem atribui
-é a equipe. Não pingar mantenedores (spam) — se passar muito tempo sem
-resposta humana, um único comentário curto de follow-up na própria issue.
+versão e pedindo revisão quando houver disponibilidade. Não pingar
+mantenedores (spam).
 
-## O que está pronto neste repo (11.5, versionCode 98)
+Além do RFP, o merge request no fdroiddata está preparado:
+`docs/fdroid/MERGE-REQUEST.md` tem branch, commit, título e a descrição
+completa no template atual ("App inclusion"), com checklist honesto.
+
+## O que está pronto neste repo (12.1, versionCode 104)
 - Licença MIT, código público, zero dependências e zero binários
   (.jar/.so/.aar). Única exceção de licença: a lista de palavras embutida
   (`assets/palavras-ptbr.txt.gz`) é MPL-2.0, com texto e NOTICE em `assets/`.
 - `build-fdroid.sh`: build a partir do repo (aapt2 + javac + d8 + zipalign),
-  gera `yoio-unsigned.apk`. Testado em 2026-12-14 a partir do HEAD:
-  BUILD_OK, 1.708.490 bytes, package com.pedroca.yoio, 11.5/98, só a
-  permissão INTERNET, minSdk 24, targetSdk 34.
-- Fastlane pt-BR e en-US: título, descrições (atualizadas pra 11.5), ícone,
-  8 prints, changelogs até o versionCode 98.
+  gera `yoio-unsigned.apk`. Testado em 2026-12-16 a partir de clone limpo da
+  tag v12.1 (commit `710622f225992e01a77c7f621bb6633e49c01157`): BUILD_OK,
+  1.732.490 bytes, package com.pedroca.yoio, 12.1/104, permissões INTERNET +
+  ACCESS_NETWORK_STATE, minSdk 24, targetSdk 34, sem assinatura.
+- Fastlane pt-BR e en-US: título, descrições, ícone, 10 prints, changelogs
+  até o versionCode 104.
 - `docs/fdroid/com.pedroca.yoio.yml`: metadata pronto pra copiar pra
-  `metadata/com.pedroca.yoio.yml` no fdroiddata — build 11.5/98 no commit
-  da tag v11.5 (`995b8c4`), AutoUpdateMode Version + UpdateCheckMode Tags,
-  AntiFeature NonFreeNet declarado (login opcional no servidor do dev +
-  Clerk/Auth0, APIs públicas de pesquisa; sem conta funciona).
+  `metadata/com.pedroca.yoio.yml` no fdroiddata — categoria Messaging,
+  build 12.1/104 no commit completo da tag v12.1, AutoUpdateMode Version +
+  UpdateCheckMode Tags, AntiFeature NonFreeNet declarado (conta opcional só
+  com username no servidor do dev + APIs públicas de pesquisa; sem conta
+  funciona; Clerk/Auth0 removidos na 11.9), MaintainerNotes com o build sem
+  Gradle, a lista MPL-2.0 e o atualizador manual.
 
-## Se um revisor pedir o merge request no fdroiddata
-1. Fork de https://gitlab.com/fdroid/fdroiddata, branch `com.pedroca.yoio`.
-2. Adicionar `metadata/com.pedroca.yoio.yml` (conteúdo de
-   `docs/fdroid/com.pedroca.yoio.yml`), commit `New App: com.pedroca.yoio`.
-3. Merge request pra `fdroid/fdroiddata:master`, template "App inclusion",
-   título `New app: yoio`. A CI deles builda e testa.
+## Abrir o merge request no fdroiddata
+1. Fork de https://gitlab.com/fdroid/fdroiddata (público), branch
+   `com.pedroca.yoio` (não protegida, nunca na master do fork).
+2. Adicionar só `metadata/com.pedroca.yoio.yml`, commit
+   `New App: com.pedroca.yoio`, push e esperar a pipeline do fork passar.
+3. Merge request pra `fdroid/fdroiddata:master`, título `New app: yoio`,
+   descrição de `docs/fdroid/MERGE-REQUEST.md` (liga o RFP #5006).
 
 ## Riscos que os revisores podem apontar (honesto)
-- **3 meses de desenvolvimento público**: a política pede isso (ou usuários
-  comprovados). O yoio é de dezembro/2026; podem pedir pra esperar.
-- **Auto-update dentro do app**: o botão "Verificar e atualizar" baixa o APK
-  do GitHub. A política só permite com opt-in explicando que ignora as
-  checagens do F-Droid; provável pedido de remoção numa build F-Droid.
-- **NonFreeNet**: login opcional (servidor do dev + Clerk/Auth0) e APIs de
-  pesquisa — declarado como anti-feature, não desqualifica.
-- Chaves publicáveis do Clerk/Auth0 no código: públicas por design, mas
-  eles vão ver.
+- **6 meses de desenvolvimento público**: o template atual do fdroiddata
+  pede app mantido publicamente por pelo menos 6 meses (ou exceção
+  declarada). O yoio é de dezembro/2026; o MR declara isso sem reivindicar
+  exceção — podem pedir pra esperar ou fechar até lá.
+- **Auto-update dentro do app**: o botão "Verificar e atualizar" é manual,
+  confere a versão no GitHub e, se o usuário confirmar, abre o download do
+  APK da release no navegador. Não baixa nem instala sozinho, mas ignora as
+  checagens do F-Droid; provável pedido de remoção/gate na build F-Droid.
+- **NonFreeNet**: conta opcional (servidor do dev) e APIs de pesquisa —
+  declarado como anti-feature, não desqualifica.
+- **Reproducible builds**: não configurado; sem `Binaries:` na receita.
+  Se entrar assinado pela chave do F-Droid, não dá pra ligar depois.
 - Application ID `com.pedroca.yoio` não é domínio próprio (só recomendado).

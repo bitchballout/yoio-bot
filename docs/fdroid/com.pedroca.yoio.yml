@@ -1,5 +1,5 @@
 Categories:
-  - Internet
+  - Messaging
 License: MIT
 AuthorName: Pedroca
 WebSite: https://yoio.is-a.bot
@@ -10,9 +10,9 @@ Changelog: https://yoio.is-a.bot/changelog
 AntiFeatures:
   NonFreeNet:
     en-US: Optional username-only account login uses the developer's server, and
-      answers may query public search
-      APIs (Wikipedia, Wikidata, DuckDuckGo and others). The chatbot itself
-      runs locally with rules, no AI, and works without an account.
+      answers may query public search APIs (Wikipedia, Wikidata, DuckDuckGo and
+      others). The chatbot itself runs locally with rules, no AI, and works
+      without an account.
 
 RepoType: git
 Repo: https://github.com/bitchballout/yoio-bot.git
@@ -20,10 +20,19 @@ Repo: https://github.com/bitchballout/yoio-bot.git
 Builds:
   - versionName: '12.1'
     versionCode: 104
-    commit: v12.1
+    commit: 710622f225992e01a77c7f621bb6633e49c01157
     build:
       - ANDROID_HOME=$$SDK$$ bash build-fdroid.sh
     output: yoio-unsigned.apk
+
+MaintainerNotes: |-
+  No Gradle and no dependencies: build-fdroid.sh in the repo root builds with
+  aapt2 + javac + d8 + zipalign and produces the unsigned yoio-unsigned.apk.
+  The bundled Portuguese word list (assets/palavras-ptbr.txt.gz) is MPL-2.0,
+  with license text and NOTICE in assets/; the rest of the app is MIT.
+  The in-app "Verificar e atualizar" button is manual only: it checks the
+  version file on GitHub and, if the user confirms, opens the GitHub release
+  APK download in the browser. It never downloads or installs by itself.
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
