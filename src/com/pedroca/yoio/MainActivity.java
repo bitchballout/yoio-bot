@@ -295,7 +295,7 @@ public class MainActivity extends Activity {
     int drawerToken=0;
     boolean whatsNewShownThisSession=false;
     AlertDialog whatsNewDialog=null;
-    static final int WHATS_NEW_VERSION=107;
+    static final int WHATS_NEW_VERSION=108;
     String pais=""; String idioma="pt"; boolean paisFromSettings=false;
     final Runnable reminderRunnable=new Runnable(){public void run(){ checkReminders(); }};
     long answerSeqCounter=0; long answerDeliverSeq=1;
@@ -426,6 +426,7 @@ public class MainActivity extends Activity {
         TextView sub=tv("Versão "+version+" · modelo Yoio 3.0 Hummingbird (Beija-Flor) · motor YIO-2",13,muted(),false);
         sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(4),0,dp(12)); box.addView(sub);
         String[] items={
+            "12.5: conversa de pessoa normal 🐰 testei ele como quem nunca viu: opinião agora é conversa (não pesquisa) e só sai frase coerente do tema, sem palavra do assunto anterior vazando — “o que você acha de música pop?” responde do tema, com bom/boa ou ruim. Cansaço, sono e tristeza acolhem no motor em qualquer gênero (“hoje estou cansada”, “não dormi nada”, “tô exausta”), sem pesquisar. E ele não ecoa mais a tua pergunta anterior como resposta. “Oi, tudo bem?” responde o tudo bem e chama pelo teu nome. Sem lib nova e sem IA.",
             "12.4: ele lê teu jeito e tu controla a memória 🐦👀 abreviacao agora e normalizada so pra analise gramatical (!pos vc dormiu pq tava cansado tb mostra vc -> você, pq -> porque, tava -> estava, tb -> também), sem mudar nada do que ele guarda — tua frase original continua na memoria. E nas Configuracoes tem a tela nova “O que eu lembro de tu”: ve nome, fatos, gostos, ensinados, frases e o indice de busca local, apaga item a item ou limpa tudo, sem apagar conta, user nem senha. Sem lib nova e sem IA.",
             "12.3: tecnologia nova de verdade 🧠 POS Tagger do Apache OpenNLP com modelo português dentro do app (!pos eu dormi nada hoje mostra a classe de cada palavra, mapeada pros blocos), busca nas tuas conversas salvas com SQLite FTS5 (!busca-local musica, sem internet) e HTML da pesquisa parseado com JSoup em vez de só regex. TF-IDF, BM25 e Levenshtein já moravam no motor e seguem ligados. Sem IA/LLM, só regra e estatística clássica.",
             "12.2: motor mais esperto 🧩 o Markov agora recua do bigrama pro unigrama (backoff de Katz) em vez de encerrar a frase no meio, e palavra ligada ao tema quente ou à entidade da conversa pesa 3x. Ele monta 5 frases candidatas e escolhe a melhor: +3 se falar do tema, +2 se encaixar inteira no Tabu de Blocos sem terminar pendurada, −4 se repetir as últimas respostas. E os blocos ganharam gênero e número: “ela está cansada” e “música é boa” encaixam, “eles dorme” e “música é bom” não — manda !blocos pra ver. Sem IA, só regra.",
@@ -845,7 +846,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/12.4 (Android)");
+                c.setRequestProperty("User-Agent","yoio/12.5 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String digitos=readAll(c).replaceAll("[^0-9]","");
                     if(digitos.length()>=8){ senha=digitos.substring(0,8); via=true; }
@@ -875,7 +876,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/12.4 (Android)");
+                c.setRequestProperty("User-Agent","yoio/12.5 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String resp=readAll(c);
                     String digitos=resp.replaceAll("[^0-9]","");
@@ -1241,10 +1242,10 @@ public class MainActivity extends Activity {
             catch(Throwable ignored){}
             final String r=remota==null?null:remota.trim();
             handler.post(new Runnable(){public void run(){
-                if(r==null) infoDialog("Atualização","Não consegui verificar agora (sem internet?). Você está na 12.4.");
-                else if(r.equals("12.4")||r.compareTo("12.4")<0) infoDialog("Atualização","Tá certinho ✅ você está na versão mais nova: 12.4");
+                if(r==null) infoDialog("Atualização","Não consegui verificar agora (sem internet?). Você está na 12.5.");
+                else if(r.equals("12.5")||r.compareTo("12.5")<0) infoDialog("Atualização","Tá certinho ✅ você está na versão mais nova: 12.5");
                 else dialogBuilder().setTitle("Atualização")
-                    .setMessage("Você está desatualizado: sua versão é 12.4, a mais nova é "+r+".")
+                    .setMessage("Você está desatualizado: sua versão é 12.5, a mais nova é "+r+".")
                     .setPositiveButton("Atualizar agora",new android.content.DialogInterface.OnClickListener(){
                         public void onClick(android.content.DialogInterface d,int w){
                             try{ startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
@@ -1263,7 +1264,7 @@ public class MainActivity extends Activity {
         LinearLayout upd=new LinearLayout(this); upd.setOrientation(LinearLayout.VERTICAL);
         upd.setBackground(round(0xff2e7d32,28)); upd.setPadding(dp(18),dp(16),dp(18),dp(16));
         upd.addView(tv("Atualização do yoio",18,0xffffffff,true));
-        TextView updSub=tv("Você está na 12.4 · atualiza aqui dentro mesmo",14,0xffffffff,false);
+        TextView updSub=tv("Você está na 12.5 · atualiza aqui dentro mesmo",14,0xffffffff,false);
         updSub.setPadding(0,dp(4),0,dp(10)); upd.addView(updSub);
         TextView updBtn=tv("Verificar e atualizar",15,0xffffffff,true);
         updBtn.setBackground(round(0x33000000,20)); updBtn.setPadding(dp(16),dp(10),dp(16),dp(10));
@@ -1272,7 +1273,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams updP=lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
         updP.setMargins(0,dp(6),0,dp(10)); box.addView(upd,updP);
         updBtn.setOnClickListener(new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
-        settingRow(box,"Verificar atualização","Você está na 12.4 · toque para ver se está certinho ou desatualizado",
+        settingRow(box,"Verificar atualização","Você está na 12.5 · toque para ver se está certinho ou desatualizado",
             new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
         settingRow(box,tr("country_setting"),(pais.length()>0?pais+" · ":"")+idiomaAtual().toUpperCase(Locale.US),
             new View.OnClickListener(){public void onClick(View v){showCountry(true);}});
@@ -3275,7 +3276,7 @@ public class MainActivity extends Activity {
             java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                 "https://www.random.org/integers/?num=1&min=0&max=100&col=1&base=10&format=plain&rnd=new").openConnection();
             c.setConnectTimeout(2500); c.setReadTimeout(2500);
-            c.setRequestProperty("User-Agent","yoio/12.4 (Android)");
+            c.setRequestProperty("User-Agent","yoio/12.5 (Android)");
             java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
             String line=br.readLine(); br.close();
             if(line!=null){ int v=Integer.parseInt(line.trim()); if(v>=0&&v<=100) return v; }
@@ -3305,7 +3306,7 @@ public class MainActivity extends Activity {
     String zapStatsText(){
         String[] cmds={"velha","blocos","sozinho","chance","dado","moeda","escolhe","numero","sorteio","ship","sorte","azar","nivel","qi","beleza","crush","senha","status"};
         StringBuilder sb=new StringBuilder();
-        sb.append("Versão 12.4 · Yoio 3.0 Hummingbird · motor YIO-2 (regras, sem IA)\n");
+        sb.append("Versão 12.5 · Yoio 3.0 Hummingbird · motor YIO-2 (regras, sem IA)\n");
         sb.append("Comandos usados: ").append(prefs.getInt("cmd:total",0)).append("\n");
         for(String c:cmds){ int n=prefs.getInt("cmd:"+c,0); if(n>0) sb.append("!").append(c).append(": ").append(n).append("\n"); }
         String hist=prefs.getString("cmd:hist","");
@@ -3828,7 +3829,7 @@ public class MainActivity extends Activity {
     String versaoApp(){
         try{ String v=getPackageManager().getPackageInfo(getPackageName(),0).versionName;
              if(v!=null&&v.length()>0) return v; }catch(Exception ignored){}
-        return "12.4";
+        return "12.5";
     }
     String resumoConta(){
         return com.pedroca.yoio.motor.Conta.resumo(nomeExibicao(),usuario,
@@ -4162,7 +4163,7 @@ public class MainActivity extends Activity {
                     java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                         "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                     c.setConnectTimeout(2500); c.setReadTimeout(2500);
-                    c.setRequestProperty("User-Agent","yoio/12.4 (Android)");
+                    c.setRequestProperty("User-Agent","yoio/12.5 (Android)");
                     java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
                     String line=br.readLine(); br.close();
                     if(line!=null){ String d=line.replaceAll("[^0-9]",""); if(d.length()==8){ senha=d; via=true; } }
@@ -17811,8 +17812,9 @@ public class MainActivity extends Activity {
         if(t.matches("^(eita|uai|oxe|socorro|mds)\\??$")) return "mds.";
         if(t.contains("to triste")||t.contains("estou triste")||t.contains("to mal")||t.contains("estou mal"))
             return "quer me contar o que pegou? fico aqui.";
-        if(t.contains("to cansado")||t.contains("estou cansado")||t.contains("to exausto"))
-            return "descansa um pouco. eu guardo o assunto pra depois.";
+        // 12.5: acolhimento do motor (feminino, prefixo, sono)
+        String acolhimento=com.pedroca.yoio.motor.Acolhimento.responder(raw,0);
+        if(acolhimento!=null) return acolhimento;
         if(t.contains("to ansioso")||t.contains("estou ansioso")||t.contains("to nervoso"))
             return "respira comigo: inspira, segura, solta devagar. quer falar do que é?";
         if(t.contains("amei isso")||t.contains("adorei isso")||t.equals("amei")||t.equals("adorei"))
@@ -18008,8 +18010,12 @@ public class MainActivity extends Activity {
             return fmt(a)+" "+sym+" "+fmt(b)+" = "+rs+".";
         }
         if(t.matches("^(oi|ola|bom dia|boa tarde|boa noite).*")){
-            String name=prefs.getString("mem:name","");
-            return name.length()>0?"Olá, "+name+". Como posso ajudar você?":"Olá. Como posso ajudar você?";
+            String name=nomeExibicao();
+            if(name.length()==0) name=prefs.getString("mem:name","");
+            String chama=name.length()>0?", "+name:"";
+            if(t.contains("tudo bem")||t.contains("como voce esta"))
+                return "Oi"+chama+"! Tudo bem por aqui, e contigo?";
+            return "Oi"+chama+"! Que bom te ver por aqui. Como tu tá?";
         }
         if(t.contains("seu nome")||t.contains("quem e voce")||t.contains("quem e vc"))
             return "Eu sou o yoio, um bot de regras livre aqui dentro do app: monto textos e respostas com as minhas palavras, memória e pesquisa por trás. Não sou IA e não mando nada para fora daqui.";

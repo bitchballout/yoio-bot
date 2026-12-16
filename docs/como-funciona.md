@@ -317,3 +317,22 @@ conversa e pesquisa e persiste junto do contexto. No app: `!blocos`,
 - **Orçamento de APK**: teto ~4 MB; 12.4 tem 3.241.476 bytes
   (margem de ~759 KB). Fases seguintes sem biblioteca externa
   nova: foco em regras, corpus limpo e queries SQLite.
+
+## 12.5 — Pessoa normal: opinião, acolhimento e anti-eco
+
+- **Opinião é conversa**: o classificador trata “o que você acha
+  de X” como conversa por definição (antes somava pergunta
+  factual + “?” e caía em pesquisa). A montagem gera várias
+  candidatas e `Motor.opiniaoCoerente` só deixa passar a que fala
+  do tema, diz bom/boa ou ruim, tem verbo, concorda, encaixa
+  inteira no Tabu e não traz palavra do tema quente anterior.
+  Sem candidata coerente, `opiniaoCurta` monta do tema e da nota
+  (bom/boa conforme o gênero da palavra-tema) com motivo ligado.
+- **Acolhimento** (`motor/Acolhimento.java`): cansaço, sono,
+  tristeza e ansiedade lidos no motor, qualquer gênero, prefixo
+  e gíria, com negação por escopo e “cansado de X” figurado
+  separado. Rota conversa sempre; resposta roda entre variantes.
+- **Anti-eco**: pergunta explícita não entra no corpus do
+  Montador nem nos índices TF-IDF/BM25/Markov (fica na memória e
+  no contexto); QnA recusa par cuja resposta é pergunta; e
+  `Motor.ehEco` barra candidata igual a turno da pessoa.

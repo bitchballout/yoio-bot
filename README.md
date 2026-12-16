@@ -8,7 +8,7 @@
 
 Um chatbot brasileiro, de código aberto, feito com regras e sem IA, tentando ser comunicativo para o mundo todo.
 
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-12.4-brightgreen)](https://github.com/bitchballout/yoio-bot/releases)
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-12.5-brightgreen)](https://github.com/bitchballout/yoio-bot/releases)
 [![Modelo](https://img.shields.io/badge/modelo-Yoio%203.0%20Hummingbird-blue)](https://yoio.is-a.bot/sobre)
 [![Motor](https://img.shields.io/badge/motor-YIO--2-purple)](https://github.com/bitchballout/yoio-motor)
 [![Brasileiro](https://img.shields.io/badge/origem-Brasil-green)](https://yoio.is-a.bot)
@@ -23,6 +23,31 @@ Um chatbot brasileiro, de código aberto, feito com regras e sem IA, tentando se
 ---
 
 Homepage oficial: https://yoio.is-a.bot/
+
+## 12.5: conversa de pessoa normal
+
+Testado como quem nunca viu o yoio (sem comandos), corrigindo os
+3 problemas que o teste achou:
+
+- **Opinião coerente**: “o que você acha de X” é conversa, nunca
+  pesquisa. Candidata montada só sai se falar do tema, dizer
+  bom/boa ou ruim, ter verbo, concordar, encaixar inteira e não
+  trazer palavra do assunto anterior (antes “capital” vazava pra
+  opinião sobre música). Sem candidata coerente, ele monta opinião
+  curta do tema e da nota dele, com motivo ligado ao tema.
+- **Acolhimento no motor** (`motor/Acolhimento.java`): cansaço,
+  sono e tristeza em qualquer gênero, com prefixo e gíria —
+  “hoje estou cansada”, “não dormi nada”, “tô exausta”, “dormi
+  mal” — respondem na conversa, variando, sem pesquisar. Negação
+  é lida (“não estou cansada” não acolhe) e “cansada de
+  trabalhar” é figurado, sem conselho de dormir.
+- **Anti-eco**: pergunta da pessoa é memória/contexto, não
+  material de montagem nem de busca local; pergunta aprendida não
+  vira resposta no QnA. “Você é uma IA?” não devolve mais “o que
+  você faz?”.
+- Bônus: “oi, tudo bem?” responde o tudo bem e chama pelo nome;
+  confirmação do nome sem jargão de “user” pra quem chegou agora.
+- Sem biblioteca nova: orçamento de APK segue no teto de ~4 MB.
 
 ## 12.4: lê teu jeito + tu controla a memória
 
@@ -169,7 +194,7 @@ Quem controla o yoio? **As regras decidem, o Markov monta o texto.** Sem IA.
 O **yoio** é um chatbot brasileiro, de código aberto, pessoal, gratuito e não comercial, construído inteiramente com regras. Não utiliza inteligência artificial nem modelos de linguagem: ele aprende com a conversa, monta as próprias frases com um motor de Markov, pesquisa por dentro e responde com o jeito dele.
 
 - **Modelo:** Yoio 3.0 Hummingbird (Beija-Flor)
-- **Versão atual:** 12.4
+- **Versão atual:** 12.5
 - **Motor:** YIO-2, segunda geração (repositório [yoio-motor](https://github.com/bitchballout/yoio-motor))
 - **Plataforma:** Android nativo em Java, sem WebView no app principal
 - **Conta:** login só com username + senha, sem e-mail; nome de exibição separado do @username (ele pergunta “qual e seu nome!” uma vez), dados da conta no chat e chats sincronizados no banco (yoio.is-a.bot/conta)
