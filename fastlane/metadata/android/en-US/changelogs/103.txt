@@ -1,0 +1,1 @@
+12.0: visible typo corrector — a “did you mean joga?” chip under your message when it fixes your typing (tap to resend corrected; proper names are never corrected). Offline queue card: without internet, search questions are saved, can be cancelled with ✕, and are researched in order when connection returns. New store screenshots. No AI.

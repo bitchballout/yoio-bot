@@ -49,6 +49,21 @@ gerada por outra empresa. Tudo roda com regras escritas no código, no motor
 - Offline: fila de mensagens, cache e dicionário continuam funcionando sem
   internet; a pesquisa espera a conexão voltar.
 
+## Corretor visível e fila offline (12.0)
+
+- **Chip "vc quis dizer...?"** — quando o corretor fuzzy (Trie +
+  Levenshtein/Jaro-Winkler) arruma uma palavra digitada, a correção
+  aparece embaixo da mensagem ("vc jgoa muito" → chip "vc quis dizer
+  joga?"). Tocar reenvia a frase corrigida; ignorar não trava nada, a
+  resposta segue normal. Nome próprio/entidade exata (SOPHIE, Olivia
+  no meio da frase), comando e domínio nunca ganham chip.
+  Código: `motor/CorrecaoVisivel.java`.
+- **Fila offline com card** — sem internet, pergunta de pesquisa entra
+  numa fila persistida (`motor/FilaOffline.java`), com card na conversa
+  listando o que está esperando e botão ✕ pra cancelar. Quando a
+  conexão volta, ele pesquisa na ordem em que foi mandado e responde
+  no chat de cada pergunta, sem duplicar e sem perder ao fechar o app.
+
 ## Identidade
 
 - "quem te criou?" → ironicamente, **"por alguém aí"**. O criador não é

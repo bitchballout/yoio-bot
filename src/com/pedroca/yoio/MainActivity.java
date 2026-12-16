@@ -246,6 +246,8 @@ public class MainActivity extends Activity {
     static class Msg { boolean user; String text; List<Img> images=new ArrayList<Img>();
         List<LinkCard> cards=new ArrayList<LinkCard>();
         String velha=null; // 11.8: snapshot do card do jogo da velha (tabuleiro|ativo|ultima|nivel)
+        String correcao=null; // 12.0: chip "vc quis dizer...?" (chip\u0001fraseCorrigida)
+        String offline=null; // 12.0: snapshot do card offline (perguntas da fila, \u0002)
         Msg(boolean u,String t){user=u;text=t==null?"":(u?t:stripLinks(t));} }
     static class PageData {
         String title="", text="", category="", source="", metadata="", url="";
@@ -293,7 +295,7 @@ public class MainActivity extends Activity {
     int drawerToken=0;
     boolean whatsNewShownThisSession=false;
     AlertDialog whatsNewDialog=null;
-    static final int WHATS_NEW_VERSION=102;
+    static final int WHATS_NEW_VERSION=103;
     String pais=""; String idioma="pt"; boolean paisFromSettings=false;
     final Runnable reminderRunnable=new Runnable(){public void run(){ checkReminders(); }};
     long answerSeqCounter=0; long answerDeliverSeq=1;
@@ -423,6 +425,7 @@ public class MainActivity extends Activity {
         TextView sub=tv("Versão "+version+" · modelo Yoio 3.0 Hummingbird (Beija-Flor) · motor YIO-2",13,muted(),false);
         sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(4),0,dp(12)); box.addView(sub);
         String[] items={
+            "12.0: corretor visível e fila offline de verdade ✏️📴 quando ele corrige tua digitação, agora aparece o chip “vc quis dizer joga?” embaixo da tua mensagem — toca que ele reenvia a frase corrigida, ignora que a resposta segue normal (nome próprio tipo SOPHIE ele nunca “corrige”). E sem internet, pergunta de pesquisa entra na fila com card bonitinho na conversa: dá pra ver o que tá esperando, cancelar no ✕ e, quando a internet voltar, ele pesquisa tudo na ordem que tu mandou e responde no chat. Manda “vc jgoa muito” pra ver o chip. Sem IA, só regra e contagem.",
             "11.9: login só com username 👤 tirei o e-mail da tela de entrada e o link mágico — agora é só username + senha, sem campo de e-mail. Quem já entrava por username continua logado normal; nas Configurações, onde tinha e-mail agora mostra seu username.",
             "11.8: jogo da velha virou card clicável 🎲 manda “jogo da velha” ou !velha e aparece o tabuleiro no chat — é só tocar na casa livre que tu quer, sem digitar número. O card mostra X, O, a última jogada dele, a linha vencedora, placar e botões de revanche, sair e nível (fácil/normal/difícil). Digitar o número da casa continua funcionando pra quem preferir. Sem IA, só regra e contagem.",
             "11.7: ele aprendeu a palavra de concordar 🤝 agora entende “concordo”, “eu concordo contigo”, “concordo demais” e o “tá” curto (“tá”, “tá bom”, “tá certo”, “tá combinado”) como concordância, responde na hora sem pesquisar e usa a palavra de volta variando. “Você concorda?” ele responde “concordo. tá certo isso aí.” E não confunde: “não concordo” é o contrário, e “tá chovendo” continua sendo o tá de está. Manda “concordo” ou só “tá” pra testar. Sem IA, só regra.",
@@ -549,6 +552,7 @@ public class MainActivity extends Activity {
             .remove("auth0:access_token").remove("auth0:id_token").remove("auth0:refresh_token")
             .apply();
         loadChats();
+        iniciarVigiaFilaOffline(); // 12.0: drena a fila quando a internet voltar
         if(prefs.getInt("brain:aulas",0)<5790||prefs.getInt("brain:dict_version",0)<3){
             new Thread(new Runnable(){public void run(){ try{ trainBrainWeights(); }catch(Throwable ignored){} }}).start();
         }
@@ -832,7 +836,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/11.9 (Android)");
+                c.setRequestProperty("User-Agent","yoio/12.0 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String digitos=readAll(c).replaceAll("[^0-9]","");
                     if(digitos.length()>=8){ senha=digitos.substring(0,8); via=true; }
@@ -862,7 +866,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/11.9 (Android)");
+                c.setRequestProperty("User-Agent","yoio/12.0 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String resp=readAll(c);
                     String digitos=resp.replaceAll("[^0-9]","");
@@ -1211,10 +1215,10 @@ public class MainActivity extends Activity {
             catch(Throwable ignored){}
             final String r=remota==null?null:remota.trim();
             handler.post(new Runnable(){public void run(){
-                if(r==null) infoDialog("Atualização","Não consegui verificar agora (sem internet?). Você está na 11.8.");
-                else if(r.equals("11.9")||r.compareTo("11.9")<0) infoDialog("Atualização","Tá certinho ✅ você está na versão mais nova: 11.9");
+                if(r==null) infoDialog("Atualização","Não consegui verificar agora (sem internet?). Você está na 12.0.");
+                else if(r.equals("12.0")||r.compareTo("12.0")<0) infoDialog("Atualização","Tá certinho ✅ você está na versão mais nova: 12.0");
                 else dialogBuilder().setTitle("Atualização")
-                    .setMessage("Você está desatualizado: sua versão é 11.9, a mais nova é "+r+".")
+                    .setMessage("Você está desatualizado: sua versão é 12.0, a mais nova é "+r+".")
                     .setPositiveButton("Atualizar agora",new android.content.DialogInterface.OnClickListener(){
                         public void onClick(android.content.DialogInterface d,int w){
                             try{ startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
@@ -1233,7 +1237,7 @@ public class MainActivity extends Activity {
         LinearLayout upd=new LinearLayout(this); upd.setOrientation(LinearLayout.VERTICAL);
         upd.setBackground(round(0xff2e7d32,28)); upd.setPadding(dp(18),dp(16),dp(18),dp(16));
         upd.addView(tv("Atualização do yoio",18,0xffffffff,true));
-        TextView updSub=tv("Você está na 11.9 · atualiza aqui dentro mesmo",14,0xffffffff,false);
+        TextView updSub=tv("Você está na 12.0 · atualiza aqui dentro mesmo",14,0xffffffff,false);
         updSub.setPadding(0,dp(4),0,dp(10)); upd.addView(updSub);
         TextView updBtn=tv("Verificar e atualizar",15,0xffffffff,true);
         updBtn.setBackground(round(0x33000000,20)); updBtn.setPadding(dp(16),dp(10),dp(16),dp(10));
@@ -1242,7 +1246,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams updP=lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
         updP.setMargins(0,dp(6),0,dp(10)); box.addView(upd,updP);
         updBtn.setOnClickListener(new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
-        settingRow(box,"Verificar atualização","Você está na 11.9 · toque para ver se está certinho ou desatualizado",
+        settingRow(box,"Verificar atualização","Você está na 12.0 · toque para ver se está certinho ou desatualizado",
             new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
         settingRow(box,tr("country_setting"),(pais.length()>0?pais+" · ":"")+idiomaAtual().toUpperCase(Locale.US),
             new View.OnClickListener(){public void onClick(View v){showCountry(true);}});
@@ -1764,6 +1768,19 @@ public class MainActivity extends Activity {
         if(m.user) bubble.setBackground(round(tonal(),22));
         else bubble.setBackgroundColor(Color.TRANSPARENT);
         col.addView(bubble,new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,ViewGroup.LayoutParams.WRAP_CONTENT));
+        if(m.user&&m.correcao!=null){
+            LinearLayout.LayoutParams cp2=new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,ViewGroup.LayoutParams.WRAP_CONTENT);
+            cp2.gravity=Gravity.END; cp2.setMargins(dp(8),dp(2),dp(4),dp(2));
+            col.addView(buildCorrecaoChip(m),cp2);
+        }
+        if(!m.user&&m.offline!=null){
+            int screenW3=getResources().getDisplayMetrics().widthPixels;
+            int cardW3=Math.min(dp(330),Math.max(dp(260),screenW3-dp(56)));
+            LinearLayout.LayoutParams op2=new LinearLayout.LayoutParams(cardW3,ViewGroup.LayoutParams.WRAP_CONTENT);
+            op2.setMargins(dp(8),dp(2),dp(8),dp(6));
+            col.addView(buildOfflineCard(m,cardW3),op2);
+        }
         if(!m.user&&m.velha!=null){
             int screenW2=getResources().getDisplayMetrics().widthPixels;
             int cardW2=Math.min(dp(330),Math.max(dp(260),screenW2-dp(56)));
@@ -3213,7 +3230,7 @@ public class MainActivity extends Activity {
             java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                 "https://www.random.org/integers/?num=1&min=0&max=100&col=1&base=10&format=plain&rnd=new").openConnection();
             c.setConnectTimeout(2500); c.setReadTimeout(2500);
-            c.setRequestProperty("User-Agent","yoio/11.9 (Android)");
+            c.setRequestProperty("User-Agent","yoio/12.0 (Android)");
             java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
             String line=br.readLine(); br.close();
             if(line!=null){ int v=Integer.parseInt(line.trim()); if(v>=0&&v<=100) return v; }
@@ -3243,7 +3260,7 @@ public class MainActivity extends Activity {
     String zapStatsText(){
         String[] cmds={"velha","blocos","sozinho","chance","dado","moeda","escolhe","numero","sorteio","ship","sorte","azar","nivel","qi","beleza","crush","senha","status"};
         StringBuilder sb=new StringBuilder();
-        sb.append("Versão 11.9 · Yoio 3.0 Hummingbird · motor YIO-2 (regras, sem IA)\n");
+        sb.append("Versão 12.0 · Yoio 3.0 Hummingbird · motor YIO-2 (regras, sem IA)\n");
         sb.append("Comandos usados: ").append(prefs.getInt("cmd:total",0)).append("\n");
         for(String c:cmds){ int n=prefs.getInt("cmd:"+c,0); if(n>0) sb.append("!").append(c).append(": ").append(n).append("\n"); }
         String hist=prefs.getString("cmd:hist","");
@@ -3323,6 +3340,203 @@ public class MainActivity extends Activity {
             for(int i=0;i<g.getChildCount();i++) velhaDesativar(g.getChildAt(i));
         }
     }
+
+    // ---- 12.0: corretor visivel (chip "vc quis dizer...?") ----
+    // O corretor fuzzy ja arrumava por dentro (11.5); agora a
+    // correcao aparece embaixo da mensagem do usuario. Tocar
+    // reenvia a frase corrigida; ignorar nao trava nada.
+    String correcaoSnapshot(String text){
+        try{
+            if(text==null||text.length()>300) return null;
+            String t=text.trim();
+            if(t.startsWith("!")||t.startsWith("/")) return null;
+            com.pedroca.yoio.motor.ClassificadorFrase.Resultado rota=
+                motorYio1.classificarFrase(text);
+            if(rota.corrigidas==null||rota.corrigidas.isEmpty()) return null;
+            com.pedroca.yoio.motor.CorrecaoVisivel.Resultado r=
+                com.pedroca.yoio.motor.CorrecaoVisivel.montar(text,rota.corrigidas);
+            if(!r.tem()) return null;
+            if(norm(r.fraseCorrigida).equals(norm(text))) return null;
+            return r.chip()+"\u0001"+r.fraseCorrigida;
+        }catch(Throwable ignored){ return null; }
+    }
+    View buildCorrecaoChip(final Msg m){
+        String[] partes=(m.correcao==null?"":m.correcao).split("\u0001",2);
+        final String chipTexto=partes.length>0?partes[0]:"vc quis dizer?";
+        final String frase=partes.length>1?partes[1]:"";
+        TextView chip=tv("✏️ "+chipTexto+" ›",13,accent(),true);
+        chip.setBackground(round(tonal(),999));
+        chip.setPadding(dp(14),dp(7),dp(14),dp(7));
+        chip.setContentDescription(chipTexto+". Toque para reenviar corrigido: "+frase);
+        if(frase.length()>0){
+            chip.setClickable(true);
+            chip.setOnClickListener(new View.OnClickListener(){
+                public void onClick(View v){
+                    if(composer==null||current==null) return;
+                    composer.setText(frase);
+                    sendMessage();
+                }});
+        }
+        return chip;
+    }
+
+    // ---- 12.0: fila offline com card (persistida, drena em ordem) ----
+    com.pedroca.yoio.motor.FilaOffline filaOfflineCache=null;
+    boolean drenandoFilaOffline=false;
+    boolean vigiaFilaOfflineLigada=false;
+    synchronized com.pedroca.yoio.motor.FilaOffline filaOffline(){
+        if(filaOfflineCache!=null) return filaOfflineCache;
+        filaOfflineCache=com.pedroca.yoio.motor.FilaOffline.desserializar(
+            prefs.getString("motor:fila2",""));
+        // migra a fila antiga (so perguntas, sem chat) pra fila nova
+        String antiga=prefs.getString("motor:fila","");
+        if(antiga.length()>0){
+            long chatId=chats.isEmpty()?0:chats.get(0).id;
+            for(String linha:antiga.split("\n"))
+                if(linha.trim().length()>0)
+                    filaOfflineCache.enfileirar(chatId,linha.trim());
+            prefs.edit().remove("motor:fila").apply();
+            salvarFilaOffline();
+        }
+        return filaOfflineCache;
+    }
+    synchronized void salvarFilaOffline(){
+        if(filaOfflineCache==null) return;
+        prefs.edit().putString("motor:fila2",filaOfflineCache.serializar()).apply();
+    }
+    boolean enfileirarOffline(long chatId,String pergunta){
+        boolean entrou;
+        synchronized(this){
+            entrou=filaOffline().enfileirar(chatId,pergunta);
+            salvarFilaOffline();
+        }
+        return entrou;
+    }
+    String snapshotFilaOffline(long chatId){
+        java.util.List<String> perguntas;
+        synchronized(this){ perguntas=filaOffline().perguntasDoChat(chatId); }
+        StringBuilder sb=new StringBuilder();
+        for(String p:perguntas){ if(sb.length()>0)sb.append("\u0002"); sb.append(p); }
+        return sb.toString();
+    }
+    void iniciarVigiaFilaOffline(){
+        if(vigiaFilaOfflineLigada) return;
+        vigiaFilaOfflineLigada=true;
+        final Runnable vigia=new Runnable(){public void run(){
+            verificarFilaOffline();
+            handler.postDelayed(this,15000);
+        }};
+        handler.postDelayed(vigia,3000);
+    }
+    // Internet voltou: pesquisa a fila NA ORDEM, responde no chat
+    // de cada pergunta e so tira da fila o que deu certo.
+    void verificarFilaOffline(){
+        synchronized(this){
+            if(drenandoFilaOffline||filaOffline().vazia()) return;
+            if(!temInternet()) return;
+            drenandoFilaOffline=true;
+        }
+        new Thread(new Runnable(){public void run(){
+            try{
+                while(true){
+                    com.pedroca.yoio.motor.FilaOffline.Item item;
+                    synchronized(MainActivity.this){ item=filaOffline().primeiro(); }
+                    if(item==null) break;
+                    if(!temInternet()) break;
+                    String q=null;
+                    try{ q=searchQuery(item.pergunta); }catch(Throwable ignored){}
+                    String resultado=null;
+                    try{ resultado=doSearch(item.pergunta,q==null?"web:"+item.pergunta:q); }
+                    catch(Throwable ignored){}
+                    if(resultado==null||resultado.trim().length()==0) break;
+                    synchronized(MainActivity.this){
+                        filaOffline().cancelar(item.chatId,item.pergunta);
+                        salvarFilaOffline();
+                    }
+                    final long chatId=item.chatId;
+                    final String pergunta=item.pergunta;
+                    final String resposta=resultado;
+                    handler.post(new Runnable(){public void run(){
+                        Chat alvo=null;
+                        for(Chat c:chats) if(c.id==chatId){ alvo=c; break; }
+                        if(alvo==null) alvo=current;
+                        if(alvo==null) return;
+                        Msg r=new Msg(false,"voltei, vei 🐰 pesquisei o que tava na fila: “"
+                            +pergunta+"”\n\n"+resposta);
+                        alvo.msgs.add(r); saveChats();
+                        if(current==alvo&&"main".equals(screen)){
+                            addBubble(r); scrollToBottom();
+                        }
+                        if("main".equals(screen)) renderChatList();
+                    }});
+                }
+            }finally{
+                synchronized(MainActivity.this){ drenandoFilaOffline=false; }
+            }
+        }}).start();
+    }
+    View buildOfflineCard(final Msg m,int cardW){
+        LinearLayout card=new LinearLayout(this); card.setOrientation(LinearLayout.VERTICAL);
+        // olhos/neon do yoio: fundo verde neon clarinho, borda verde
+        int fundo=dark?Color.rgb(24,44,28):Color.rgb(232,255,222);
+        int borda=dark?Color.rgb(90,160,95):Color.rgb(120,200,110);
+        card.setBackground(strokeRound(fundo,borda,24));
+        card.setPadding(dp(14),dp(12),dp(14),dp(12));
+        LinearLayout head=new LinearLayout(this); head.setOrientation(LinearLayout.HORIZONTAL);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        head.addView(yoioAvatar(34));
+        TextView titulo=tv("  tô offline, vei 📴",16,textC(),true);
+        head.addView(titulo,lp(0,ViewGroup.LayoutParams.WRAP_CONTENT,1));
+        card.addView(head,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
+        TextView sub=tv("guardei pra pesquisar quando a internet voltar, na ordem:",13,muted(),false);
+        sub.setPadding(0,dp(8),0,dp(6));
+        card.addView(sub);
+        String[] perguntas=(m.offline==null?"":m.offline).split("\u0002");
+        final long chatId=current==null?0:current.id;
+        for(final String pergunta:perguntas){
+            if(pergunta.trim().length()==0) continue;
+            LinearLayout linha=new LinearLayout(this);
+            linha.setOrientation(LinearLayout.HORIZONTAL);
+            linha.setGravity(Gravity.CENTER_VERTICAL);
+            linha.setBackground(round(bg(),16));
+            linha.setPadding(dp(12),dp(8),dp(8),dp(8));
+            TextView txt=tv("⏳ "+pergunta,14,textC(),false);
+            linha.addView(txt,lp(0,ViewGroup.LayoutParams.WRAP_CONTENT,1));
+            boolean aindaNaFila;
+            synchronized(this){ aindaNaFila=filaOffline().contem(chatId,pergunta); }
+            if(aindaNaFila){
+                TextView cancelar=tv("✕",15,muted(),true);
+                cancelar.setGravity(Gravity.CENTER);
+                cancelar.setBackground(round(tonal(),999));
+                cancelar.setPadding(dp(11),dp(5),dp(11),dp(5));
+                cancelar.setContentDescription("Cancelar da fila: "+pergunta);
+                cancelar.setClickable(true);
+                cancelar.setOnClickListener(new View.OnClickListener(){
+                    public void onClick(View v){
+                        synchronized(MainActivity.this){
+                            filaOffline().cancelar(chatId,pergunta);
+                            salvarFilaOffline();
+                        }
+                        toast("Tirei da fila 🐰");
+                        renderMessages();
+                    }});
+                linha.addView(cancelar);
+            }else{
+                TextView feito=tv("✓",15,accent(),true);
+                feito.setPadding(dp(11),dp(5),dp(11),dp(5));
+                linha.addView(feito);
+            }
+            LinearLayout.LayoutParams lpLinha=new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
+            lpLinha.setMargins(0,dp(4),0,0);
+            card.addView(linha,lpLinha);
+        }
+        TextView rodape=tv("quando voltar, eu pesquiso e respondo aqui mesmo 🐰",12,muted(),false);
+        rodape.setPadding(0,dp(8),0,0);
+        card.addView(rodape);
+        return card;
+    }
+
     // 11.8: card clicavel do jogo da velha — so tocar na casa.
     View buildVelhaCard(final Msg m,int cardW){
         String[] partes=(m.velha==null?"":m.velha).split("\\|");
@@ -3564,7 +3778,7 @@ public class MainActivity extends Activity {
                     java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                         "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                     c.setConnectTimeout(2500); c.setReadTimeout(2500);
-                    c.setRequestProperty("User-Agent","yoio/11.9 (Android)");
+                    c.setRequestProperty("User-Agent","yoio/12.0 (Android)");
                     java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
                     String line=br.readLine(); br.close();
                     if(line!=null){ String d=line.replaceAll("[^0-9]",""); if(d.length()==8){ senha=d; via=true; } }
@@ -3705,7 +3919,9 @@ public class MainActivity extends Activity {
         if(text.length()==0)return;
         composer.setText("");
         if(current.msgs.isEmpty()) current.title=text.length()>38?text.substring(0,38)+"…":text;
-        Msg user=new Msg(true,text); current.msgs.add(user); saveChats();
+        Msg user=new Msg(true,text);
+        user.correcao=correcaoSnapshot(text); // 12.0: chip "vc quis dizer...?"
+        current.msgs.add(user); saveChats();
         if(current.msgs.size()==1) renderMessages(); else {addBubble(user);scrollToBottom();}
         if(norm(text).matches("^(wifi|wifi gratis|sem wifi|conecta wifi|achar wifi)$")){
             Msg w=new Msg(false,"Abri o painel de wifi pra ti: escolhe uma rede aberta/grátis aí que eu volto a pesquisar na hora.");
@@ -3768,26 +3984,11 @@ public class MainActivity extends Activity {
                 current.msgs.add(off); saveChats(); addBubble(off); scrollToBottom();
                 return;
             }
-            final Chat alvo=current; final String pergunta=text;
-            try{ String fila=prefs.getString("motor:fila","");
-                if(!fila.contains(pergunta)) prefs.edit().putString("motor:fila",fila+pergunta+"\n").apply();
-            }catch(Throwable ignored){}
-            subprocessoPesquisa.pesquisar(text,
-                new com.pedroca.yoio.motor.PesquisaSubprocesso.AoTerminar(){
-                    public void terminou(final String consulta,final String resultado){
-                        handler.post(new Runnable(){public void run(){
-                            try{ String fila=prefs.getString("motor:fila","");
-                                prefs.edit().putString("motor:fila",fila.replace(pergunta+"\n","")).apply();
-                            }catch(Throwable ignored){}
-                            if(alvo!=null&&resultado!=null&&resultado.length()>0){
-                                Msg r=new Msg(false,resultado);
-                                alvo.msgs.add(r); saveChats();
-                                if(current==alvo){addBubble(r);scrollToBottom();}
-                            }
-                        }});
-                    }
-                });
-            Msg off=new Msg(false,com.pedroca.yoio.motor.Offline.responder(motorYio1,text,subprocessoPesquisa));
+            // 12.0: entra na fila persistida e aparece o card offline;
+            // quando a internet voltar, a vigia pesquisa em ordem.
+            enfileirarOffline(current.id,text);
+            Msg off=new Msg(false,com.pedroca.yoio.motor.Offline.aviso());
+            off.offline=snapshotFilaOffline(current.id);
             current.msgs.add(off); saveChats(); addBubble(off); scrollToBottom();
             return;
         }
@@ -3800,6 +4001,7 @@ public class MainActivity extends Activity {
             ?250L+random.nextInt(350):0L;
         final Chat target=current;
         final long answerSeq=++answerSeqCounter;
+        final String[] offlineSnap=new String[]{null};
         answerExecutor.execute(new Runnable(){public void run(){
             String ans; boolean rb=true; List<Img> imgs=new ArrayList<Img>();
             List<LinkCard> cards=new ArrayList<LinkCard>();
@@ -3808,7 +4010,14 @@ public class MainActivity extends Activity {
                 pendingCards.set(new ArrayList<LinkCard>());
                 String q=plannedQuery;
                 rb=(q==null);
-                ans=(q!=null)?doSearch(effectiveText,q):answerOrDictionary(effectiveText);
+                if(q!=null&&!temInternet()){
+                    // 12.0: internet caiu antes da pesquisa: fila + card
+                    enfileirarOffline(target.id,effectiveText);
+                    offlineSnap[0]=snapshotFilaOffline(target.id);
+                    ans=com.pedroca.yoio.motor.Offline.aviso();
+                }else{
+                    ans=(q!=null)?doSearch(effectiveText,q):answerOrDictionary(effectiveText);
+                }
                 if(pendingImages.get()!=null) imgs=new ArrayList<Img>(pendingImages.get());
                 if(pendingCards.get()!=null) cards=new ArrayList<LinkCard>(pendingCards.get());
             }catch(Throwable t){
@@ -3830,6 +4039,7 @@ public class MainActivity extends Activity {
                 if(isFinishing()||isDestroyed()||!chats.contains(target)) return;
                 Msg reply=new Msg(false,answer); reply.images.addAll(answerImages);
                 reply.cards.addAll(answerCards);
+                if(offlineSnap[0]!=null) reply.offline=offlineSnap[0];
                 target.msgs.add(reply); saveChats();
                 rememberContext(text,ansOriginal);
                 try{ prefs.edit().putString("cache:"+norm(text),ansOriginal).apply(); }catch(Throwable ignored){}
@@ -17459,6 +17669,8 @@ public class MainActivity extends Activity {
                 if(m.images!=null) for(Img im:m.images)
                     sb.append("I").append("\t").append(enc(im.url)).append("\t").append(enc(im.caption)).append("\t").append(enc(im.link)).append("\n");
                 if(m.velha!=null) sb.append("V").append("\t").append(enc(m.velha)).append("\n");
+                if(m.correcao!=null) sb.append("C").append("\t").append(enc(m.correcao)).append("\n");
+                if(m.offline!=null) sb.append("O").append("\t").append(enc(m.offline)).append("\n");
                 if(m.cards!=null) for(LinkCard cd:m.cards)
                     sb.append("L").append("\t").append(enc(cd.url)).append("\t").append(enc(cleanPreviewText(cd.title,140)))
                       .append("\t").append(enc(cleanPreviewText(cd.desc,220))).append("\t").append(enc(cd.image))
@@ -17618,6 +17830,12 @@ public class MainActivity extends Activity {
             }
             else if(p[0].equals("V")){
                 if(cur!=null&&!cur.msgs.isEmpty()) cur.msgs.get(cur.msgs.size()-1).velha=dec(p[1]);
+            }
+            else if(p[0].equals("C")){
+                if(cur!=null&&!cur.msgs.isEmpty()) cur.msgs.get(cur.msgs.size()-1).correcao=dec(p[1]);
+            }
+            else if(p[0].equals("O")){
+                if(cur!=null&&!cur.msgs.isEmpty()) cur.msgs.get(cur.msgs.size()-1).offline=dec(p[1]);
             }
             else if(p[0].equals("U")||p[0].equals("B")){ if(cur!=null)cur.msgs.add(new Msg(p[0].equals("U"),dec(p[1]))); }
             else { cur=new Chat(); try{cur.id=Long.parseLong(p[0]);}catch(Exception e){cur.id=System.currentTimeMillis();}

@@ -1,0 +1,1 @@
+12.0: corretor visível — chip “vc quis dizer joga?” embaixo da mensagem quando ele corrige tua digitação (toca pra reenviar corrigido; nome próprio nunca é corrigido). Fila offline com card: sem internet a pergunta de pesquisa fica guardada, dá pra cancelar no ✕ e, quando a internet volta, ele pesquisa na ordem e responde no chat. Prints novos das telas. Sem IA.
