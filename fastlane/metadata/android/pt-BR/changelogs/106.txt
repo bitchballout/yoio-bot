@@ -1,0 +1,1 @@
+12.3: POS Tagger Apache OpenNLP com modelo português (!pos), busca nas conversas salvas com SQLite FTS5 (!busca-local) e HTML da pesquisa parseado com JSoup. TF-IDF, BM25 e Levenshtein já estavam no motor. Sem IA/LLM.

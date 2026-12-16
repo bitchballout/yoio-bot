@@ -1,5 +1,6 @@
 #!/bin/bash
-# Build do yoio a partir deste repositório, sem Gradle e sem dependências:
+# Build do yoio a partir deste repositório, sem Gradle; dependencias
+# so os jars versionados em libs/ (OpenNLP POS + JSoup, ver libs/NOTICE.txt):
 # aapt2 + javac + d8 + zipalign, gerando yoio-unsigned.apk (sem assinatura).
 # É o build usado pela receita do F-Droid (docs/fdroid/com.pedroca.yoio.yml).
 set -e
@@ -14,9 +15,9 @@ rm -rf build-fdroid && mkdir -p build-fdroid/classes build-fdroid/dex build-fdro
 "$BT/aapt2" compile --dir res -o build-fdroid/compiled/res.zip
 "$BT/aapt2" link -o build-fdroid/unsigned.apk -I "$AJAR" \
   --manifest AndroidManifest.xml -A assets build-fdroid/compiled/res.zip
-"$JAVAC" -encoding UTF-8 -source 8 -target 8 -cp "$AJAR" \
+"$JAVAC" -encoding UTF-8 -source 8 -target 8 -cp "$AJAR:libs/opennlp-pos-1.9.4.jar:libs/jsoup-1.18.3.jar" \
   -d build-fdroid/classes $(find src -name "*.java")
-"$BT/d8" --lib "$AJAR" --output build-fdroid/dex $(find build-fdroid/classes -name '*.class')
+"$BT/d8" --lib "$AJAR" --output build-fdroid/dex $(find build-fdroid/classes -name '*.class') libs/opennlp-pos-1.9.4.jar libs/jsoup-1.18.3.jar
 (cd build-fdroid/dex && zip -q ../unsigned.apk classes.dex)
 "$BT/zipalign" -f -p 4 build-fdroid/unsigned.apk yoio-unsigned.apk
 echo "BUILD_OK yoio-unsigned.apk"

@@ -1,0 +1,1 @@
+12.3: Apache OpenNLP POS tagger with a Portuguese model (!pos), local search over saved chats with SQLite FTS5 (!busca-local), and research HTML parsed with JSoup. TF-IDF, BM25 and Levenshtein were already in the engine. No AI/LLM.

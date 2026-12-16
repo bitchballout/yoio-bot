@@ -8,7 +8,7 @@
 
 Um chatbot brasileiro, de código aberto, feito com regras e sem IA, tentando ser comunicativo para o mundo todo.
 
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-12.2-brightgreen)](https://github.com/bitchballout/yoio-bot/releases)
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-12.3-brightgreen)](https://github.com/bitchballout/yoio-bot/releases)
 [![Modelo](https://img.shields.io/badge/modelo-Yoio%203.0%20Hummingbird-blue)](https://yoio.is-a.bot/sobre)
 [![Motor](https://img.shields.io/badge/motor-YIO--2-purple)](https://github.com/bitchballout/yoio-motor)
 [![Brasileiro](https://img.shields.io/badge/origem-Brasil-green)](https://yoio.is-a.bot)
@@ -23,6 +23,22 @@ Um chatbot brasileiro, de código aberto, feito com regras e sem IA, tentando se
 ---
 
 Homepage oficial: https://yoio.is-a.bot/
+
+## Tecnologia nova (12.3): OpenNLP, SQLite FTS5 e JSoup
+
+- **POS Tagger Apache OpenNLP** com modelo português dentro do
+  app: `!pos eu dormi nada hoje` mostra a classe de cada palavra
+  (tags UD mapeadas pros blocos). OpenNLP 1.9.4 (Apache-2.0, jar
+  enxuto em `libs/`); modelo treinado por nós a partir do UD
+  Portuguese-GSD (CC BY-SA 4.0) — o modelo oficial atual exige
+  Java 17 e não roda neste build Android. Ver `libs/NOTICE.txt`.
+- **SQLite com FTS5**: índice local das conversas salvas;
+  `!busca-local musica` acha onde já falaram disso, sem internet
+  (fallback FTS4/LIKE conforme o aparelho).
+- **JSoup** (MIT) parseia o HTML da pesquisa com DOM de verdade,
+  tirando nav/rodapé/script; o extrator regex antigo virou fallback.
+- TF-IDF, BM25 e distância de Levenshtein já moravam no motor
+  (11.3–11.5) e seguem ligados no caminho principal.
 
 ## Motor: backoff, reranking e concordância (12.2)
 
@@ -133,7 +149,7 @@ Quem controla o yoio? **As regras decidem, o Markov monta o texto.** Sem IA.
 O **yoio** é um chatbot brasileiro, de código aberto, pessoal, gratuito e não comercial, construído inteiramente com regras. Não utiliza inteligência artificial nem modelos de linguagem: ele aprende com a conversa, monta as próprias frases com um motor de Markov, pesquisa por dentro e responde com o jeito dele.
 
 - **Modelo:** Yoio 3.0 Hummingbird (Beija-Flor)
-- **Versão atual:** 12.2
+- **Versão atual:** 12.3
 - **Motor:** YIO-2, segunda geração (repositório [yoio-motor](https://github.com/bitchballout/yoio-motor))
 - **Plataforma:** Android nativo em Java, sem WebView no app principal
 - **Conta:** login só com username + senha, sem e-mail; nome de exibição separado do @username (ele pergunta “qual e seu nome!” uma vez), dados da conta no chat e chats sincronizados no banco (yoio.is-a.bot/conta)

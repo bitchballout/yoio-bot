@@ -273,3 +273,24 @@ conversa e pesquisa e persiste junto do contexto. No app: `!blocos`,
   número; sujeito/objeto→qualidade cobra gênero e número quando a
   qualidade flexiona. N (neutro/desconhecido) não bloqueia.
   `!blocos` mostra gênero/número e se alguma peça está brigando.
+
+## 12.3 — OpenNLP POS, SQLite FTS5 e JSoup
+
+- **POS Tagger** (`motor/PosOpenNlp.java`): Apache OpenNLP 1.9.4
+  (Apache-2.0) com modelo português treinado do UD
+  Portuguese-GSD (CC BY-SA 4.0, `tools/treinar-pos/`). O modelo
+  oficial pt atual exige OpenNLP 2.5.4/Java 17, incompatível com
+  este build Android (javac 8 + d8) — testado e documentado em
+  `libs/NOTICE.txt`. Tags UD mapeiam pras classes dos blocos;
+  comando `!pos <frase>`; sem modelo carregado, o HMM local segue.
+- **Busca local** (`motor/BuscaLocal.java` + `BancoLocal`):
+  SQLite do Android com FTS5 (`unicode61 remove_diacritics 2`),
+  fallback FTS4 e depois LIKE. Indexa as mensagens das conversas
+  salvas a cada save; `!busca-local <termo>` busca sem internet.
+  É só índice: apagar o banco não perde conversa. H2 não entrou
+  porque o SQLite já vem no Android, sem jar extra.
+- **JSoup** (`motor/HtmlJsoup.java`, MIT): texto principal da
+  pesquisa via DOM (article/main, sem nav/header/footer/script),
+  links absolutos e meta; regex antigo é o fallback.
+- TF-IDF/BM25/Levenshtein já existiam (11.3–11.5) e foram
+  reforçados com testes no caminho principal.

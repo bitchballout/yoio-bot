@@ -18,15 +18,19 @@ RepoType: git
 Repo: https://github.com/bitchballout/yoio-bot.git
 
 Builds:
-  - versionName: '12.2'
-    versionCode: 105
-    commit: v12.2
+  - versionName: '12.3'
+    versionCode: 106
+    commit: v12.3
     build:
       - ANDROID_HOME=$$SDK$$ bash build-fdroid.sh
     output: yoio-unsigned.apk
 
 MaintainerNotes: |-
-  No Gradle and no dependencies: build-fdroid.sh in the repo root builds with
+  No Gradle: build-fdroid.sh builds with aapt2 + javac + d8 + zipalign,
+  using only the versioned jars in libs/ (Apache OpenNLP 1.9.4 POS
+  subset, Apache-2.0; JSoup 1.18.3, MIT; see libs/NOTICE.txt for
+  origins and hashes). The bundled POS model (assets/yoio-pt-pos.bin)
+  was trained from UD Portuguese-GSD (CC BY-SA 4.0). Build with
   aapt2 + javac + d8 + zipalign and produces the unsigned yoio-unsigned.apk.
   The bundled Portuguese word list (assets/palavras-ptbr.txt.gz) is MPL-2.0,
   with license text and NOTICE in assets/; the rest of the app is MIT.
@@ -36,5 +40,5 @@ MaintainerNotes: |-
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: '12.2'
-CurrentVersionCode: 105
+CurrentVersion: '12.3'
+CurrentVersionCode: 106
