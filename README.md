@@ -8,7 +8,7 @@
 
 Um chatbot brasileiro, de código aberto, feito com regras e sem IA, tentando ser comunicativo para o mundo todo.
 
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-12.0-brightgreen)](https://github.com/bitchballout/yoio-bot/releases)
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-12.1-brightgreen)](https://github.com/bitchballout/yoio-bot/releases)
 [![Modelo](https://img.shields.io/badge/modelo-Yoio%203.0%20Hummingbird-blue)](https://yoio.is-a.bot/sobre)
 [![Motor](https://img.shields.io/badge/motor-YIO--2-purple)](https://github.com/bitchballout/yoio-motor)
 [![Brasileiro](https://img.shields.io/badge/origem-Brasil-green)](https://yoio.is-a.bot)
@@ -113,10 +113,10 @@ Quem controla o yoio? **As regras decidem, o Markov monta o texto.** Sem IA.
 O **yoio** é um chatbot brasileiro, de código aberto, pessoal, gratuito e não comercial, construído inteiramente com regras. Não utiliza inteligência artificial nem modelos de linguagem: ele aprende com a conversa, monta as próprias frases com um motor de Markov, pesquisa por dentro e responde com o jeito dele.
 
 - **Modelo:** Yoio 3.0 Hummingbird (Beija-Flor)
-- **Versão atual:** 12.0
+- **Versão atual:** 12.1
 - **Motor:** YIO-2, segunda geração (repositório [yoio-motor](https://github.com/bitchballout/yoio-motor))
 - **Plataforma:** Android nativo em Java, sem WebView no app principal
-- **Conta:** login por nome de usuário, chats sincronizados no banco da conta (yoio.is-a.bot/conta); login só com username + senha, sem e-mail
+- **Conta:** login só com username + senha, sem e-mail; nome de exibição separado do @username (ele pergunta “qual e seu nome!” uma vez), dados da conta no chat e chats sincronizados no banco (yoio.is-a.bot/conta)
 - **Pesquisa interna:** web, Wikipédia, IBGE, GitHub, npm, PyPI, MDN e outras fontes públicas
 
 ## O yoio respondendo

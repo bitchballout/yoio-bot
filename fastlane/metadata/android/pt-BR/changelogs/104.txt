@@ -1,0 +1,1 @@
+12.1: nome de exibição separado do @username — sem nome, ele pergunta “qual e seu nome!” e a resposta curta vira teu nome; dados da conta no chat (dados da minha conta, qual meu nome, qual meu user), !senha em pop-up da senha salva no aparelho, e ele parou de falar “vei”. Sem IA.

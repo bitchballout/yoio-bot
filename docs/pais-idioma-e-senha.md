@@ -36,6 +36,21 @@ coreano, chinês, russo, árabe e hindi.
   > sua senha atual, por favor não releve a ninguém
 
 - A senha nunca é registrada em log nem entra na exportação de dados locais.
+- A senha mostrada é a **salva neste aparelho**. No servidor, a conta
+  guarda só o **hash** (PBKDF2) — não dá pra recuperar a senha de lá.
+
+## Nome sem ser o user (12.1)
+
+- Nome de exibição separado do @username: o user continua o mesmo pra
+  entrar, o nome é como o yoio te chama e aparece no menu e em
+  **Configurações → Nome**.
+- Sem nome, ele pergunta **"qual e seu nome!"** uma vez; a próxima
+  resposta curta vira o nome ("depois" pula). Troca depois com
+  `muda meu nome pra X`, nas Configurações ou em yoio.is-a.bot/conta.
+- O nome fica no aparelho e na conta no servidor (campo `nome`,
+  `PUT /api/conta` com o token da sessão).
+- `dados da minha conta`, `qual meu nome` e `qual meu user` respondem
+  com os dados reais da conta logada, sem senha/hash/token.
 
 ## Easter egg dos EUA (10.5)
 

@@ -1,0 +1,1 @@
+12.1: display name separate from the @username — with no name set, yoio asks “qual e seu nome!” once and your short reply becomes your name; account data in chat, !senha popup for the password saved on the device, and yoio stopped saying “vei”. No AI.

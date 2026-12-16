@@ -295,7 +295,7 @@ public class MainActivity extends Activity {
     int drawerToken=0;
     boolean whatsNewShownThisSession=false;
     AlertDialog whatsNewDialog=null;
-    static final int WHATS_NEW_VERSION=103;
+    static final int WHATS_NEW_VERSION=104;
     String pais=""; String idioma="pt"; boolean paisFromSettings=false;
     final Runnable reminderRunnable=new Runnable(){public void run(){ checkReminders(); }};
     long answerSeqCounter=0; long answerDeliverSeq=1;
@@ -350,6 +350,7 @@ public class MainActivity extends Activity {
     int chatFontSize(){int f=cfgInt("font",16);return f<13?13:(f>20?20:f);}
     String applyPersonalization(String ans){
         if(ans==null||ans.length()==0) return ans;
+        ans=com.pedroca.yoio.motor.Estilo.semVei(ans); // 12.1: sem "vei" na fala dele
         if(ans.trim().equals("hey it's me, it's Verity")) return ans; // 10.5: frase exata
         String out=ans.replaceAll("(?i)(Entendi\\.\\s*)?Fico por aqui se precisar[^.]*\\.\\s*","");
         if(cfgBool("direct",true)){
@@ -425,6 +426,7 @@ public class MainActivity extends Activity {
         TextView sub=tv("Versão "+version+" · modelo Yoio 3.0 Hummingbird (Beija-Flor) · motor YIO-2",13,muted(),false);
         sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(4),0,dp(12)); box.addView(sub);
         String[] items={
+            "12.1: nome sem ser o user 👤 agora tu pode botar um nome de exibição separado do @username: se ainda não tem nome, ele pergunta “qual e seu nome!” e a próxima resposta curta vira teu nome. Também dá pra trocar falando “muda meu nome pra …”, em Configurações → Nome, e ele pega os dados da tua conta: manda “dados da minha conta”, “qual meu nome” ou “qual meu user”. E !senha (ou “qual minha senha”) abre o pop-up da senha salva neste aparelho — no servidor ela fica só como hash, não dá pra recuperar de lá. Sem IA, só regra. E ele parou de falar “vei” — entende se tu escrever, só não fala.",
             "12.0: corretor visível e fila offline de verdade ✏️📴 quando ele corrige tua digitação, agora aparece o chip “vc quis dizer joga?” embaixo da tua mensagem — toca que ele reenvia a frase corrigida, ignora que a resposta segue normal (nome próprio tipo SOPHIE ele nunca “corrige”). E sem internet, pergunta de pesquisa entra na fila com card bonitinho na conversa: dá pra ver o que tá esperando, cancelar no ✕ e, quando a internet voltar, ele pesquisa tudo na ordem que tu mandou e responde no chat. Manda “vc jgoa muito” pra ver o chip. Sem IA, só regra e contagem.",
             "11.9: login só com username 👤 tirei o e-mail da tela de entrada e o link mágico — agora é só username + senha, sem campo de e-mail. Quem já entrava por username continua logado normal; nas Configurações, onde tinha e-mail agora mostra seu username.",
             "11.8: jogo da velha virou card clicável 🎲 manda “jogo da velha” ou !velha e aparece o tabuleiro no chat — é só tocar na casa livre que tu quer, sem digitar número. O card mostra X, O, a última jogada dele, a linha vencedora, placar e botões de revanche, sair e nível (fácil/normal/difícil). Digitar o número da casa continua funcionando pra quem preferir. Sem IA, só regra e contagem.",
@@ -823,7 +825,8 @@ public class MainActivity extends Activity {
     void mostrarSenhaAtual(String senha,boolean viaRandom){
         dialogBuilder().setTitle("Sua senha atual")
             .setMessage("sua senha atual, por favor não releve a ninguém\n\n"+senha
-                +(viaRandom?"\n(números do random.org 🎲)":""))
+                +(viaRandom?"\n(números do random.org 🎲)":"")
+                +"\n\n(essa é a senha salva neste aparelho; no servidor a conta guarda só o hash, não dá pra recuperar a senha de lá)")
             .setPositiveButton("Ok",null).show();
     }
     void mostrarMinhaSenha(){
@@ -836,7 +839,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/12.0 (Android)");
+                c.setRequestProperty("User-Agent","yoio/12.1 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String digitos=readAll(c).replaceAll("[^0-9]","");
                     if(digitos.length()>=8){ senha=digitos.substring(0,8); via=true; }
@@ -866,7 +869,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/12.0 (Android)");
+                c.setRequestProperty("User-Agent","yoio/12.1 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String resp=readAll(c);
                     String digitos=resp.replaceAll("[^0-9]","");
@@ -941,14 +944,27 @@ public class MainActivity extends Activity {
                     c.getOutputStream().write(pedido.toString().getBytes("UTF-8"));
                     final int code=c.getResponseCode();
                     String resp=""; try{ resp=readAll(c); }catch(Throwable ignored){}
-                    String token=""; try{ token=new JSONObject(resp).optString("token",""); }catch(Throwable ignored){}
-                    final String tokenFinal=token;
+                    String token=""; String nomeServidor="";
+                    try{ JSONObject rj=new JSONObject(resp); token=rj.optString("token","");
+                        nomeServidor=rj.optString("nome",""); }catch(Throwable ignored){}
+                    final String tokenFinal=token; final String nomeFinal=nomeServidor;
                     handler.post(new Runnable(){public void run(){
                         if(code==200){ usuario="@"+u;
-                            prefs.edit().putString("username",u).remove("email")
+                            // 12.1: trocou de conta, nome local da outra sai
+                            boolean outraConta=!u.toLowerCase(Locale.US)
+                                .equals(prefs.getString("conta:usuario",""));
+                            SharedPreferences.Editor ed=prefs.edit()
+                                .putString("username",u).remove("email")
                                 .putString("conta:token",tokenFinal)
-                                .putString("conta:usuario",u.toLowerCase(Locale.US)).apply();
+                                .putString("conta:usuario",u.toLowerCase(Locale.US));
+                            if(outraConta) ed.remove("conta:nome")
+                                .remove("conta:aguardando_nome")
+                                .remove("conta:nome_perguntado");
+                            if(nomeFinal.length()>0) ed.putString("conta:nome",nomeFinal)
+                                .remove("conta:aguardando_nome");
+                            ed.apply();
                             sincronizarChatsDaConta();
+                            sincronizarNomeDaConta();
                             if(pais.length()==0) showCountry(false); else showMain(); }
                         else error.setText(tr("err_wrong"));
                     }});
@@ -1070,6 +1086,7 @@ public class MainActivity extends Activity {
         setContentView(root);
         renderMessages();
         maybeShowWhatsNew();
+        perguntarNomeSePrecisa(); // 12.1: "qual e seu nome!" uma vez
     }
 
     void buildDrawer(){
@@ -1085,7 +1102,10 @@ public class MainActivity extends Activity {
 
         drawer.addView(centeredAvatarRow(72,0,12));
         TextView chatsTitle=tv(tr("chats"),20,textC(),true); drawer.addView(chatsTitle);
-        TextView account=tv(usuario,13,muted(),false); account.setPadding(0,dp(4),0,dp(16)); drawer.addView(account);
+        String nomeDrawer=nomeExibicao();
+        TextView account=tv(nomeDrawer.length()>0?nomeDrawer+" · "+usuario:usuario,
+            13,muted(),false);
+        account.setPadding(0,dp(4),0,dp(16)); drawer.addView(account);
         TextView newBtn=tv(tr("new_chat"),16,textC(),true); newBtn.setBackground(round(tonal(),24));
         newBtn.setPadding(dp(16),dp(13),dp(16),dp(13)); drawer.addView(newBtn);
         newBtn.setOnClickListener(new View.OnClickListener(){public void onClick(View v){newChat(true);renderMessages();closeDrawer();}});
@@ -1215,10 +1235,10 @@ public class MainActivity extends Activity {
             catch(Throwable ignored){}
             final String r=remota==null?null:remota.trim();
             handler.post(new Runnable(){public void run(){
-                if(r==null) infoDialog("Atualização","Não consegui verificar agora (sem internet?). Você está na 12.0.");
-                else if(r.equals("12.0")||r.compareTo("12.0")<0) infoDialog("Atualização","Tá certinho ✅ você está na versão mais nova: 12.0");
+                if(r==null) infoDialog("Atualização","Não consegui verificar agora (sem internet?). Você está na 12.1.");
+                else if(r.equals("12.1")||r.compareTo("12.1")<0) infoDialog("Atualização","Tá certinho ✅ você está na versão mais nova: 12.1");
                 else dialogBuilder().setTitle("Atualização")
-                    .setMessage("Você está desatualizado: sua versão é 12.0, a mais nova é "+r+".")
+                    .setMessage("Você está desatualizado: sua versão é 12.1, a mais nova é "+r+".")
                     .setPositiveButton("Atualizar agora",new android.content.DialogInterface.OnClickListener(){
                         public void onClick(android.content.DialogInterface d,int w){
                             try{ startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
@@ -1237,7 +1257,7 @@ public class MainActivity extends Activity {
         LinearLayout upd=new LinearLayout(this); upd.setOrientation(LinearLayout.VERTICAL);
         upd.setBackground(round(0xff2e7d32,28)); upd.setPadding(dp(18),dp(16),dp(18),dp(16));
         upd.addView(tv("Atualização do yoio",18,0xffffffff,true));
-        TextView updSub=tv("Você está na 12.0 · atualiza aqui dentro mesmo",14,0xffffffff,false);
+        TextView updSub=tv("Você está na 12.1 · atualiza aqui dentro mesmo",14,0xffffffff,false);
         updSub.setPadding(0,dp(4),0,dp(10)); upd.addView(updSub);
         TextView updBtn=tv("Verificar e atualizar",15,0xffffffff,true);
         updBtn.setBackground(round(0x33000000,20)); updBtn.setPadding(dp(16),dp(10),dp(16),dp(10));
@@ -1246,7 +1266,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams updP=lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
         updP.setMargins(0,dp(6),0,dp(10)); box.addView(upd,updP);
         updBtn.setOnClickListener(new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
-        settingRow(box,"Verificar atualização","Você está na 12.0 · toque para ver se está certinho ou desatualizado",
+        settingRow(box,"Verificar atualização","Você está na 12.1 · toque para ver se está certinho ou desatualizado",
             new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
         settingRow(box,tr("country_setting"),(pais.length()>0?pais+" · ":"")+idiomaAtual().toUpperCase(Locale.US),
             new View.OnClickListener(){public void onClick(View v){showCountry(true);}});
@@ -1258,7 +1278,14 @@ public class MainActivity extends Activity {
             new View.OnClickListener(){public void onClick(View v){showWhatsNew(true);}});
         settingRow(box,"Sobre","Sobre o yoio",
             new View.OnClickListener(){public void onClick(View v){showAbout();}});
-        settingRow(box,"Minha senha","Senha atual · toque pra ver (não releve a ninguém)",
+        settingRow(box,"Nome",nomeExibicao().length()>0
+                ?nomeExibicao()+" · nome de exibição, separado do "+usuario
+                :"Ainda não botou · toque pra botar um nome sem ser o user",
+            new View.OnClickListener(){public void onClick(View v){editarNomeExibicao();}});
+        settingRow(box,"Dados da conta","Nome, user, país, conversas · toque pra ver",
+            new View.OnClickListener(){public void onClick(View v){
+                infoDialog("Dados da conta",resumoConta()); }});
+        settingRow(box,"Minha senha","Senha atual salva neste aparelho · toque pra ver (não releve a ninguém)",
             new View.OnClickListener(){public void onClick(View v){mostrarMinhaSenha();}});
         settingRow(box,"Sair da conta",ACCOUNT_FUNCTIONS+" funções de conta, sessão e dados locais · "+usuario,
             new View.OnClickListener(){public void onClick(View v){showAccount();}});
@@ -1422,6 +1449,14 @@ public class MainActivity extends Activity {
 
     void showAccount(){
         LinearLayout box=settingsPage("Sair da conta",ACCOUNT_FUNCTIONS+" funções de conta, sessão e dados locais.");
+        // 12.1: nome de exibicao (separado do user) + dados da conta
+        settingRow(box,"Nome",nomeExibicao().length()>0
+                ?nomeExibicao()+" · separado do "+usuario+" · toque pra trocar"
+                :"Ainda não botou · toque pra botar um nome sem ser o user",
+            new View.OnClickListener(){public void onClick(View v){editarNomeExibicao();}});
+        settingRow(box,"Dados da conta","Nome, user, país, conversas · toque pra ver",
+            new View.OnClickListener(){public void onClick(View v){
+                infoDialog("Dados da conta",resumoConta()); }});
         // 1 Ver username (11.9: sem e-mail, so user)
         settingRow(box,"1. Ver username",usuario,new View.OnClickListener(){public void onClick(View v){
             infoDialog("Username da conta",usuario.length()>0?usuario:"Nenhum username salvo.");
@@ -1439,7 +1474,7 @@ public class MainActivity extends Activity {
         // 4 Sair da conta
         settingRow(box,"4. Sair da conta","Volta para o login só com username",new View.OnClickListener(){public void onClick(View v){
             confirmAction("Sair da conta?","Você volta para a tela de login. Conversas e dados locais continuam neste aparelho.",
-                new Runnable(){public void run(){ sairDaContaBanco(); usuario=""; prefs.edit().remove("email").remove("username").remove("conta:token").remove("conta:usuario").apply(); showLogin(); }});
+                new Runnable(){public void run(){ sairDaContaBanco(); usuario=""; prefs.edit().remove("email").remove("username").remove("conta:token").remove("conta:usuario").remove("conta:nome").remove("conta:aguardando_nome").remove("conta:nome_perguntado").apply(); showLogin(); }});
         }});
         // Minha senha (logo abaixo de Sair da conta)
         settingRow(box,"Minha senha","Senha atual · toque pra ver (não releve a ninguém)",
@@ -1492,7 +1527,7 @@ public class MainActivity extends Activity {
         settingRow(box,"12. Exportar dados locais","Compartilha um JSON com os dados locais",new View.OnClickListener(){public void onClick(View v){
             try{
                 JSONObject obj=new JSONObject();
-                for(Map.Entry<String,?> en:prefs.getAll().entrySet()){ if("senha:atual".equals(en.getKey())) continue; obj.put(en.getKey(),en.getValue()); }
+                for(Map.Entry<String,?> en:prefs.getAll().entrySet()){ if("senha:atual".equals(en.getKey())||"conta:token".equals(en.getKey())) continue; obj.put(en.getKey(),en.getValue()); }
                 Intent send=new Intent(Intent.ACTION_SEND); send.setType("text/plain");
                 send.putExtra(Intent.EXTRA_SUBJECT,"Dados locais do yoio");
                 send.putExtra(Intent.EXTRA_TEXT,obj.toString());
@@ -3230,7 +3265,7 @@ public class MainActivity extends Activity {
             java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                 "https://www.random.org/integers/?num=1&min=0&max=100&col=1&base=10&format=plain&rnd=new").openConnection();
             c.setConnectTimeout(2500); c.setReadTimeout(2500);
-            c.setRequestProperty("User-Agent","yoio/12.0 (Android)");
+            c.setRequestProperty("User-Agent","yoio/12.1 (Android)");
             java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
             String line=br.readLine(); br.close();
             if(line!=null){ int v=Integer.parseInt(line.trim()); if(v>=0&&v<=100) return v; }
@@ -3239,7 +3274,7 @@ public class MainActivity extends Activity {
     }
     String zapFaixa(int pct,String coisa){
         String c=coisa==null||coisa.trim().length()==0?"isso acontecer":coisa.trim();
-        if(pct<=10) return zapPick(new String[]{"quase nada, vei","bem difícil","só se o universo ajudar","chance de formiga ganhar de elefante"});
+        if(pct<=10) return zapPick(new String[]{"quase nada","bem difícil","só se o universo ajudar","chance de formiga ganhar de elefante"});
         if(pct<=35) return zapPick(new String[]{"difícil, mas não impossível","vai ter que suar","pouca fé, mas tem fé","o dado não tá do teu lado hoje"});
         if(pct<=65) return zapPick(new String[]{"meio a meio, moeda no ar","pode ser, pode não ser","tá no jogo","nem sim nem não, suspense"});
         if(pct<=90) return zapPick(new String[]{"bem provável","tá quase lá","o vento tá a favor","aposta boa"});
@@ -3260,7 +3295,7 @@ public class MainActivity extends Activity {
     String zapStatsText(){
         String[] cmds={"velha","blocos","sozinho","chance","dado","moeda","escolhe","numero","sorteio","ship","sorte","azar","nivel","qi","beleza","crush","senha","status"};
         StringBuilder sb=new StringBuilder();
-        sb.append("Versão 12.0 · Yoio 3.0 Hummingbird · motor YIO-2 (regras, sem IA)\n");
+        sb.append("Versão 12.1 · Yoio 3.0 Hummingbird · motor YIO-2 (regras, sem IA)\n");
         sb.append("Comandos usados: ").append(prefs.getInt("cmd:total",0)).append("\n");
         for(String c:cmds){ int n=prefs.getInt("cmd:"+c,0); if(n>0) sb.append("!").append(c).append(": ").append(n).append("\n"); }
         String hist=prefs.getString("cmd:hist","");
@@ -3284,6 +3319,7 @@ public class MainActivity extends Activity {
             String ans;
             try{ ans=make.apply(pct); }catch(Throwable t){ ans="deu ruim no sorteio, tenta de novo 🐰"; }
             if(needPct&&viaRandom) ans=ans+"\n(número do random.org 🎲)";
+            ans=com.pedroca.yoio.motor.Estilo.semVei(ans);
             final String answer=ans;
             handler.post(new Runnable(){public void run(){
                 if(target==null||isFinishing()) return;
@@ -3312,7 +3348,7 @@ public class MainActivity extends Activity {
     }
     void velhaResponder(String ans){ velhaResponder(ans,true); }
     void velhaResponder(String ans,boolean comCard){
-        Msg reply=new Msg(false,ans);
+        Msg reply=new Msg(false,com.pedroca.yoio.motor.Estilo.semVei(ans));
         if(comCard) reply.velha=velhaSnapshot();
         current.msgs.add(reply); saveChats();
         addBubble(reply); scrollToBottom();
@@ -3461,7 +3497,7 @@ public class MainActivity extends Activity {
                         for(Chat c:chats) if(c.id==chatId){ alvo=c; break; }
                         if(alvo==null) alvo=current;
                         if(alvo==null) return;
-                        Msg r=new Msg(false,"voltei, vei 🐰 pesquisei o que tava na fila: “"
+                        Msg r=new Msg(false,"voltei 🐰 pesquisei o que tava na fila: “"
                             +pergunta+"”\n\n"+resposta);
                         alvo.msgs.add(r); saveChats();
                         if(current==alvo&&"main".equals(screen)){
@@ -3485,7 +3521,7 @@ public class MainActivity extends Activity {
         LinearLayout head=new LinearLayout(this); head.setOrientation(LinearLayout.HORIZONTAL);
         head.setGravity(Gravity.CENTER_VERTICAL);
         head.addView(yoioAvatar(34));
-        TextView titulo=tv("  tô offline, vei 📴",16,textC(),true);
+        TextView titulo=tv("  tô offline 📴",16,textC(),true);
         head.addView(titulo,lp(0,ViewGroup.LayoutParams.WRAP_CONTENT,1));
         card.addView(head,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
         TextView sub=tv("guardei pra pesquisar quando a internet voltar, na ordem:",13,muted(),false);
@@ -3644,7 +3680,7 @@ public class MainActivity extends Activity {
     void velhaJogar(int casa){
         com.pedroca.yoio.motor.JogoDaVelha.Resultado r=velha().jogarUsuario(casa);
         if(r==com.pedroca.yoio.motor.JogoDaVelha.Resultado.OCUPADA){
-            velhaResponder("Casa "+casa+" já tá ocupada, vei 😭 toca noutra casa livre 👆");
+            velhaResponder("Casa "+casa+" já tá ocupada 😭 toca noutra casa livre 👆");
             return;
         }
         if(r==com.pedroca.yoio.motor.JogoDaVelha.Resultado.USUARIO_VENCEU)
@@ -3658,12 +3694,12 @@ public class MainActivity extends Activity {
             case USUARIO_VENCEU:
                 velhaResponder(zapPick(new String[]{
                     "Tu ganhou, divo ✨😭","Affs, tu fechou a linha 🐰💅",
-                    "Perdi essa, parabéns vei ✨"})
+                    "Perdi essa, parabéns ✨"})
                     +"\n"+velhaPlacar()+"\nToca em Revanche pra outra.");
                 break;
             case YOIO_VENCEU:
                 velhaResponder(zapPick(new String[]{
-                    "Ganhei essa 🐰✨","Fechei a linha, vei 💅","Deu eu dessa vez 🐰"})
+                    "Ganhei essa 🐰✨","Fechei a linha 💅","Deu eu dessa vez 🐰"})
                     +"\n"+velhaPlacar()+"\nToca em Revanche pra outra.");
                 break;
             case EMPATE:
@@ -3728,7 +3764,7 @@ public class MainActivity extends Activity {
         if(!comecar&&n.equals("revanche")&&prefs.contains("velha:estado")) comecar=true;
         if(comecar){
             if(velha().ativo()&&nivel==null){
-                velhaResponder("Já tem jogo rolando, vei 🐰 nível "+velhaNivelNome()
+                velhaResponder("Já tem jogo rolando 🐰 nível "+velhaNivelNome()
                     +". Tua vez: toca numa casa livre 👆");
                 return true;
             }
@@ -3763,6 +3799,200 @@ public class MainActivity extends Activity {
         return true;
     }
 
+    // ---- 12.1: nome de exibicao + dados da conta + !senha honesto ----
+    // Nome separado do @username: local em "conta:nome" e na conta
+    // no servidor (campo nome, PUT /api/conta com token). O yoio
+    // pega os dados da conta logada e responde no chat; senha,
+    // hash e token nunca entram no resumo.
+    String nomeExibicao(){
+        String n=prefs==null?"":prefs.getString("conta:nome","");
+        if(n==null||n.trim().length()==0){
+            // migra nome que ele ja tinha guardado na memoria antiga
+            String antigo=prefs==null?"":prefs.getString("mem:name","");
+            String valido=com.pedroca.yoio.motor.Conta.validarNome(antigo);
+            if(valido!=null){ n=valido;
+                prefs.edit().putString("conta:nome",n).apply(); }
+        }
+        return n==null?"":n.trim();
+    }
+    String versaoApp(){
+        try{ String v=getPackageManager().getPackageInfo(getPackageName(),0).versionName;
+             if(v!=null&&v.length()>0) return v; }catch(Exception ignored){}
+        return "12.1";
+    }
+    String resumoConta(){
+        return com.pedroca.yoio.motor.Conta.resumo(nomeExibicao(),usuario,
+            pais,idiomaAtual(),chats.size(),versaoApp(),
+            prefs.getString("conta:token","").length()>0);
+    }
+    void contaResponder(String ans){
+        Msg reply=new Msg(false,com.pedroca.yoio.motor.Estilo.semVei(ans));
+        current.msgs.add(reply); saveChats();
+        addBubble(reply); scrollToBottom();
+    }
+    // Salva local + memoria antiga + servidor (se logado).
+    void salvarNomeExibicao(String nome){
+        prefs.edit().putString("conta:nome",nome)
+            .putString("mem:name",nome)
+            .remove("conta:aguardando_nome").apply();
+        enviarNomePraConta(nome);
+    }
+    void enviarNomePraConta(final String nome){
+        final String token=prefs.getString("conta:token","");
+        if(token.length()==0) return;
+        new Thread(new Runnable(){public void run(){
+            try{
+                JSONObject corpo=new JSONObject(); corpo.put("nome",nome);
+                java.net.HttpURLConnection c=(java.net.HttpURLConnection)
+                    new java.net.URL("https://yoio.is-a.bot/api/conta").openConnection();
+                c.setRequestMethod("PUT");
+                c.setRequestProperty("Content-Type","application/json");
+                c.setRequestProperty("Authorization","Bearer "+token);
+                c.setConnectTimeout(8000); c.setReadTimeout(15000);
+                c.setDoOutput(true);
+                c.getOutputStream().write(corpo.toString().getBytes("UTF-8"));
+                if(c.getResponseCode()==401)
+                    prefs.edit().remove("conta:token").apply();
+            }catch(Throwable ignored){}
+        }}).start();
+    }
+    // Puxa o nome do servidor; se la nao tem e aqui tem, sobe o daqui.
+    void sincronizarNomeDaConta(){
+        final String token=prefs.getString("conta:token","");
+        if(token.length()==0) return;
+        new Thread(new Runnable(){public void run(){
+            try{
+                java.net.HttpURLConnection c=(java.net.HttpURLConnection)
+                    new java.net.URL("https://yoio.is-a.bot/api/eu").openConnection();
+                c.setRequestProperty("Authorization","Bearer "+token);
+                c.setConnectTimeout(8000); c.setReadTimeout(15000);
+                if(c.getResponseCode()!=200) return;
+                JSONObject resp=new JSONObject(readAll(c));
+                final String nomeServidor=resp.optString("nome","");
+                handler.post(new Runnable(){public void run(){
+                    if(nomeServidor.trim().length()>0){
+                        prefs.edit().putString("conta:nome",nomeServidor.trim())
+                            .putString("mem:name",nomeServidor.trim())
+                            .remove("conta:aguardando_nome").apply();
+                        if("main".equals(screen)) buildDrawer();
+                    }else{
+                        String local=nomeExibicao();
+                        if(local.length()>0) enviarNomePraConta(local);
+                    }
+                }});
+            }catch(Throwable ignored){}
+        }}).start();
+    }
+    void editarNomeExibicao(){
+        final EditText input=new EditText(this);
+        input.setText(nomeExibicao()); input.setSingleLine(true);
+        input.setHint("Seu nome (sem ser o user)");
+        input.setPadding(dp(18),dp(14),dp(18),dp(14));
+        AlertDialog.Builder b=dialogBuilder().setTitle("Nome")
+            .setMessage("Nome de exibição, separado do "+usuario
+                +". O user continua o mesmo pra entrar.")
+            .setView(input)
+            .setPositiveButton("Salvar",new android.content.DialogInterface.OnClickListener(){
+                public void onClick(android.content.DialogInterface d,int w){
+                    String nome=com.pedroca.yoio.motor.Conta.validarNome(
+                        input.getText().toString());
+                    if(nome==null){ toast("Nome inválido: até 40 letras, sem @."); return; }
+                    salvarNomeExibicao(nome);
+                    toast("Pronto, "+nome+" 🐰");
+                    if("settings".equals(screen)) showSettings();
+                    else if("account".equals(screen)) showAccount();
+                }})
+            .setNegativeButton("Cancelar",null);
+        if(nomeExibicao().length()>0)
+            b.setNeutralButton("Apagar nome",new android.content.DialogInterface.OnClickListener(){
+                public void onClick(android.content.DialogInterface d,int w){
+                    prefs.edit().remove("conta:nome").remove("mem:name").apply();
+                    enviarNomePraConta("");
+                    if("settings".equals(screen)) showSettings();
+                    else if("account".equals(screen)) showAccount();
+                }});
+        b.show();
+    }
+    // Fluxo literal: sem nome -> yoio pergunta "qual e seu nome!"
+    // uma vez; a proxima resposta curta vira o nome de exibicao.
+    void perguntarNomeSePrecisa(){
+        if(usuario.length()==0||current==null) return;
+        com.pedroca.yoio.motor.Conta.FluxoNome fluxo=
+            new com.pedroca.yoio.motor.Conta.FluxoNome(
+                prefs.getBoolean("conta:aguardando_nome",false),
+                prefs.getBoolean("conta:nome_perguntado",false));
+        String pergunta=fluxo.perguntarSePrecisa(nomeExibicao());
+        if(pergunta==null) return;
+        prefs.edit().putBoolean("conta:aguardando_nome",fluxo.aguardando)
+            .putBoolean("conta:nome_perguntado",fluxo.jaPerguntou).apply();
+        Msg q=new Msg(false,pergunta+" 🐰 (nome de exibição, separado do "
+            +usuario+" — responde só o nome, ou “depois” pra pular)");
+        current.msgs.add(q); saveChats();
+        if("main".equals(screen)){ addBubble(q); scrollToBottom(); }
+    }
+    boolean handleFluxoNome(String raw){
+        if(!prefs.getBoolean("conta:aguardando_nome",false)) return false;
+        com.pedroca.yoio.motor.Conta.FluxoNome fluxo=
+            new com.pedroca.yoio.motor.Conta.FluxoNome(true,true);
+        com.pedroca.yoio.motor.Conta.FluxoNome.Resultado r=fluxo.responder(raw);
+        prefs.edit().putBoolean("conta:aguardando_nome",fluxo.aguardando).apply();
+        switch(r.desfecho){
+            case NOME_SALVO:
+                salvarNomeExibicao(r.nome);
+                contaResponder(com.pedroca.yoio.motor.Conta
+                    .confirmacaoNome(r.nome,usuario));
+                return true;
+            case PULOU:
+                contaResponder("beleza, sem nome por enquanto 🐰 quando quiser, "
+                    +"manda “meu nome é …” ou vai em Configurações → Nome.");
+                return true;
+            default:
+                // comando/pergunta/texto longo: nao vira nome e a
+                // conversa segue normal (fluxo ja fechou).
+                return false;
+        }
+    }
+    boolean handleContaCommand(String raw){
+        if(raw==null) return false;
+        String text=raw.trim();
+        // trocar o nome falando: "meu nome é X", "muda meu nome pra X"
+        if(com.pedroca.yoio.motor.Conta.tentaTrocarNome(text)){
+            String nome=com.pedroca.yoio.motor.Conta.extrairTrocaNome(text);
+            if(nome==null){
+                contaResponder("esse nome não serve 😭 até 40 letras, "
+                    +"sem @ — manda tipo “meu nome é Pedroca”.");
+                return true;
+            }
+            salvarNomeExibicao(nome);
+            contaResponder(com.pedroca.yoio.motor.Conta
+                .confirmacaoNome(nome,usuario));
+            return true;
+        }
+        if(com.pedroca.yoio.motor.Conta.ehPedidoDados(text)){
+            contaResponder(resumoConta());
+            return true;
+        }
+        if(com.pedroca.yoio.motor.Conta.ehPedidoNome(text)){
+            contaResponder(com.pedroca.yoio.motor.Conta
+                .respostaNome(nomeExibicao(),usuario));
+            return true;
+        }
+        if(com.pedroca.yoio.motor.Conta.ehPedidoUser(text)){
+            contaResponder(com.pedroca.yoio.motor.Conta
+                .respostaUser(usuario,nomeExibicao()));
+            return true;
+        }
+        if(com.pedroca.yoio.motor.Conta.ehPedidoSenha(text)){
+            // mesmo pop-up do !senha; senha nao vai pro historico
+            contaResponder("abri o pop-up com tua senha atual 🐰 ela é a "
+                +"salva neste aparelho — no servidor a conta guarda só o "
+                +"hash, não dá pra recuperar a senha de lá. Não releve a ninguém.");
+            mostrarMinhaSenha();
+            return true;
+        }
+        return false;
+    }
+
     boolean handleZapCommand(String raw){
         if(raw==null) return false;
         String text=raw.trim(); String n=norm(text);
@@ -3778,7 +4008,7 @@ public class MainActivity extends Activity {
                     java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                         "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                     c.setConnectTimeout(2500); c.setReadTimeout(2500);
-                    c.setRequestProperty("User-Agent","yoio/12.0 (Android)");
+                    c.setRequestProperty("User-Agent","yoio/12.1 (Android)");
                     java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
                     String line=br.readLine(); br.close();
                     if(line!=null){ String d=line.replaceAll("[^0-9]",""); if(d.length()==8){ senha=d; via=true; } }
@@ -3790,12 +4020,10 @@ public class MainActivity extends Activity {
                 final String sFinal=senha; final boolean viaFinal=via;
                 handler.post(new Runnable(){public void run(){
                     if(target==null||isFinishing()) return;
-                    String ans="sua senha atual, por favor não releve a ninguém\n\n"+sFinal+(viaFinal?"\n(números do random.org 🎲)":"\n(gerada no aparelho, sem internet pro random.org)");
+                    String ans="abri o pop-up com tua senha atual 🐰 ela é a salva neste aparelho"+(viaFinal?" (números do random.org 🎲)":"")+" — no servidor a conta guarda só o hash, não dá pra recuperar a senha de lá. Não releve a ninguém.";
                     Msg reply=new Msg(false,ans); target.msgs.add(reply); saveChats();
                     if(current==target){ addBubble(reply); scrollToBottom(); }
-                    try{ dialogBuilder().setTitle("Sua senha atual")
-                        .setMessage("sua senha atual, por favor não releve a ninguém\n\n"+sFinal)
-                        .setPositiveButton("Ok",null).show(); }catch(Throwable ignored){}
+                    try{ mostrarSenhaAtual(sFinal,viaFinal); }catch(Throwable ignored){}
                 }});
             }});
             return true;
@@ -3838,7 +4066,7 @@ public class MainActivity extends Activity {
             zapReply(text,"moeda",false,new java.util.function.Function<Integer,String>(){
                 public String apply(Integer pct){
                     boolean cara=new java.security.SecureRandom().nextBoolean();
-                    return "🪙 "+(cara?zapPick(new String[]{"cara","deu cara, vei","cara, pode confiar"}):zapPick(new String[]{"coroa","deu coroa, vei","coroa, foi mal"}))+".";
+                    return "🪙 "+(cara?zapPick(new String[]{"cara","deu cara","cara, pode confiar"}):zapPick(new String[]{"coroa","deu coroa","coroa, foi mal"}))+".";
                 }});
             return true;
         }
@@ -3896,7 +4124,7 @@ public class MainActivity extends Activity {
                 zapReply(text,cmd,true,new java.util.function.Function<Integer,String>(){
                     public String apply(Integer pct){
                         String alvo=resto.length()>0?" de "+resto:"";
-                        if(cmd.equals("qi")) return "🧠 QI"+alvo+": "+(60+pct)+" — "+zapFaixa(pct,"qi")+". (brincadeira, vei)";
+                        if(cmd.equals("qi")) return "🧠 QI"+alvo+": "+(60+pct)+" — "+zapFaixa(pct,"qi")+". (brincadeira)";
                         if(cmd.equals("nivel")) return "⭐ nível"+alvo+": "+pct+"/100 — "+zapFaixa(pct,"nivel")+".";
                         return zapPick(new String[]{"✨ ","🐰 ","🎲 ",""})+cmd+alvo+": "+pct+"% — "+zapFaixa(pct,cmd)+".";
                     }});
@@ -3906,7 +4134,7 @@ public class MainActivity extends Activity {
         if(n.equals("!comandos")||n.equals("!ajuda")){
             zapReply(text,"status",false,new java.util.function.Function<Integer,String>(){
                 public String apply(Integer pct){
-                    return "comandos de sorte e jogo 🐰\n!velha — jogo da velha contra mim, manda o número da casa (1 a 9) · !velha facil/normal/dificil · !velha placar\n!chance eu passar · qual a chance de chover hoje\n!dado · !dado 20 · !moeda\n!escolhe pizza ou sushi · !numero 1 100\n!sorteio ana, bia, caio · !ship ana + bia\n!sorte !azar !nivel !qi !beleza !crush\n!senha · !status · !zoar tema\n!sozinho liga/desliga — monólogo Markov pesquisando e gerando\n!blocos — tabu de blocos tipo Scratch · !blocos monta musica\n!leitura frase — entidade, negação, tempo, número e rota\n!radical palavra — stemming · !tfidf frase — frases parecidas\n!bayes frase — rota Naive Bayes · !hmm frase — classes HMM/Viterbi · !bm25 frase — mais relevantes\n!corrige palavra — corretor de digitação · !prefixo inicio — completar na Trie · !resumo texto — TextRank";
+                    return "comandos de sorte e jogo 🐰\n!velha — jogo da velha contra mim, manda o número da casa (1 a 9) · !velha facil/normal/dificil · !velha placar\n!chance eu passar · qual a chance de chover hoje\n!dado · !dado 20 · !moeda\n!escolhe pizza ou sushi · !numero 1 100\n!sorteio ana, bia, caio · !ship ana + bia\n!sorte !azar !nivel !qi !beleza !crush\n!senha · !status · !zoar tema\nconta: dados da minha conta · qual meu nome · qual meu user · muda meu nome pra X\n!sozinho liga/desliga — monólogo Markov pesquisando e gerando\n!blocos — tabu de blocos tipo Scratch · !blocos monta musica\n!leitura frase — entidade, negação, tempo, número e rota\n!radical palavra — stemming · !tfidf frase — frases parecidas\n!bayes frase — rota Naive Bayes · !hmm frase — classes HMM/Viterbi · !bm25 frase — mais relevantes\n!corrige palavra — corretor de digitação · !prefixo inicio — completar na Trie · !resumo texto — TextRank";
                 }});
             return true;
         }
@@ -3957,6 +4185,8 @@ public class MainActivity extends Activity {
             } else runButtonTest(q);
             return;
         }
+        if(!zoarCmd&&handleFluxoNome(text)) return;
+        if(!zoarCmd&&handleContaCommand(text)) return;
         if(!zoarCmd&&handleBlocosCommand(text)) return;
         if(!zoarCmd&&handleSozinhoCommand(text)) return;
         if(!zoarCmd&&handleVelhaCommand(text)) return;
@@ -17201,7 +17431,7 @@ public class MainActivity extends Activity {
             motorYio1.qna.feedback(false);
             return selfPick("Anotado, essa eu errei. Peso dela caiu aqui dentro.",
                 "Tá, errei essa. Guardei o erro pra não repetir igual.",
-                "Foi mal, vei. Marquei como errada na memória.");}
+                "Foi mal. Marquei como errada na memória.");}
         if(fb.matches("^(acertou|isso mesmo|boa acertou|certinho|resposta certa)$")){
             motorYio1.qna.feedback(true);
             return selfPick("Boa, guardei que essa acertou.",
@@ -17536,9 +17766,9 @@ public class MainActivity extends Activity {
             return "Você ainda não me contou do que não gosta.";
         }
         if(t.contains("qual e meu nome")||t.contains("qual meu nome")||t.contains("como me chamo")||t.equals("meu nome")){
-            String name=prefs.getString("mem:name","");
-            if(name.length()>0) return "O seu nome é "+name+".";
-            return "Você ainda não me disse o seu nome. O acesso é só com username ("+usuario+"), sem e-mail; diga \"meu nome é ...\" e eu guardo.";
+            String name=nomeExibicao();
+            if(name.length()==0) name=prefs.getString("mem:name","");
+            return com.pedroca.yoio.motor.Conta.respostaNome(name,usuario);
         }
         if(t.contains("o que eu gosto")||t.contains("do que eu gosto")||t.contains("meus gostos")){
             String likes=listText("mem:likes");
@@ -17548,7 +17778,8 @@ public class MainActivity extends Activity {
         if(t.contains("o que voce lembra")||t.contains("o que vc lembra")||t.contains("lembra de mim")||t.contains("sobre mim")||t.contains("sua memoria")){
             StringBuilder sb=new StringBuilder("O que guardo de você:");
             sb.append("\n• Username: ").append(usuario);
-            String name=prefs.getString("mem:name","");
+            String name=nomeExibicao();
+            if(name.length()==0) name=prefs.getString("mem:name","");
             if(name.length()>0) sb.append("\n• Nome: ").append(name);
             String likes=listText("mem:likes");
             if(likes.length()>0) sb.append("\n• Gosta de: ").append(likes);
@@ -17617,7 +17848,7 @@ public class MainActivity extends Activity {
         if(t.contains("voce e uma ia")||t.contains("vc e uma ia")||t.contains("e uma ia"))
             return "Não. Sou um bot de regras, nos moldes clássicos do AIML e do RiveScript, sem modelo de linguagem.";
         if(t.contains("meu email")||t.contains("meu e-mail")) return "Não uso e-mail pra entrar, só username: o seu é "+usuario+".";
-        if(t.contains("meu nome")) return "O acesso é só com username ("+usuario+"), sem e-mail, portanto não tenho o seu nome cadastrado.";
+        if(t.contains("meu nome")) return com.pedroca.yoio.motor.Conta.respostaNome(nomeExibicao(),usuario);
         if(t.contains("que horas")||t.equals("horas"))
             return "Agora são "+new SimpleDateFormat("HH:mm",Locale.US).format(new Date())+".";
         if(t.contains("que dia")||t.contains("data de hoje"))
@@ -17637,7 +17868,7 @@ public class MainActivity extends Activity {
         if(t.contains("triste")||t.contains("mal hoje"))
             return "Sinto muito que esteja assim. Sou apenas um bot e não substituo uma pessoa de confiança; conversar com alguém próximo pode ajudar.";
         if(t.equals("ajuda")||t.contains("o que voce sabe")||t.contains("o que vc sabe"))
-            return "Fala do seu jeito que eu me viro, imitando IA sem ser IA: monto e reescrevo textos, resumo texto seu, dou ideias e histórias, calculo e raciocino por regras, traduzo, lembro do contexto, pesquiso e entro nos sites por trás, organizo listas/tarefas/notas/lembretes, analiso sentimento e intenção e entendo gíria. Gírias: manda “gíria se pá”, “explica a gíria tmj”, “o que significa farmar aura” ou “o que é divo na gíria” que eu explico com exemplo; se não souber, busco no Dicionário Informal, no Wikcionário e na web e guardo pra depois. Comandos de pesquisa: pesquisa/procure/busca X, dá uma pesquisada em X, pesquisa profunda sobre X, solução para X, como resolver X, o que fazer quando X, explica melhor X, compara X com Y, diferença entre X e Y, notícias sobre X, o que aconteceu com X, top músicas, clima detalhado em X, restaurantes perto de X, dicionário aberto casa, estudos científicos sobre X (OpenAlex), artigos médicos sobre X (PubMed), arxiv X, artigos biomédicos sobre X (Europe PMC), prêmio Nobel de Marie Curie, quem ganhou o prêmio Nobel de literatura em 2023, site antigo orkut.com e como era o google.com em 2005 (Wayback Machine), preview de exemplo.com (Microlink), duckduckgo SOPHIE, mapa do MASP e restaurantes perto da Avenida Paulista (OpenStreetMap), !zoar Roblox (Desciclopédia, paródia, só nesse comando), mostra foto de X, vídeo de X, tutorial de X, preço de X, verifica X e é verdade que X. Se falar de dor, pesquiso solução + o que você falou. Meu dicionário privado também responde: sentidos de banco, qual o sentido de manga em: comi uma manga madura, palavra do dia, categorias, palavras parecidas com casa, família de música, exemplo com saudade, textos do cérebro e ensina palavra xablau = legal demais. Imagem, áudio e vídeo eu não gero. Pode mandar textão também, eu leio por partes. Jogo da velha: manda “jogo da velha” ou !velha (facil/normal/dificil) e joga mandando o número da casa de 1 a 9; !velha placar mostra o placar salvo. Comandos de sorte estilo zap bot: !chance eu passar (ou qual a chance de chover hoje), !dado, !dado 20, !moeda, !escolhe pizza ou sushi, !numero 1 100, !sorteio ana, bia, caio, !ship ana + bia, !sorte, !azar, !nivel, !qi, !beleza, !crush, !senha (sua senha atual salva) e !status. Modelo público Yoio 3.0 Hummingbird, motor interno YIO-2 (segunda geração do cérebro de regras, sem IA/LLM). Modo Simsimi local já vem ligado: ensina simsimi oi = fala aí, pares simsimi e desliga simsimi.";
+            return "Fala do seu jeito que eu me viro, imitando IA sem ser IA: monto e reescrevo textos, resumo texto seu, dou ideias e histórias, calculo e raciocino por regras, traduzo, lembro do contexto, pesquiso e entro nos sites por trás, organizo listas/tarefas/notas/lembretes, analiso sentimento e intenção e entendo gíria. Gírias: manda “gíria se pá”, “explica a gíria tmj”, “o que significa farmar aura” ou “o que é divo na gíria” que eu explico com exemplo; se não souber, busco no Dicionário Informal, no Wikcionário e na web e guardo pra depois. Comandos de pesquisa: pesquisa/procure/busca X, dá uma pesquisada em X, pesquisa profunda sobre X, solução para X, como resolver X, o que fazer quando X, explica melhor X, compara X com Y, diferença entre X e Y, notícias sobre X, o que aconteceu com X, top músicas, clima detalhado em X, restaurantes perto de X, dicionário aberto casa, estudos científicos sobre X (OpenAlex), artigos médicos sobre X (PubMed), arxiv X, artigos biomédicos sobre X (Europe PMC), prêmio Nobel de Marie Curie, quem ganhou o prêmio Nobel de literatura em 2023, site antigo orkut.com e como era o google.com em 2005 (Wayback Machine), preview de exemplo.com (Microlink), duckduckgo SOPHIE, mapa do MASP e restaurantes perto da Avenida Paulista (OpenStreetMap), !zoar Roblox (Desciclopédia, paródia, só nesse comando), mostra foto de X, vídeo de X, tutorial de X, preço de X, verifica X e é verdade que X. Se falar de dor, pesquiso solução + o que você falou. Meu dicionário privado também responde: sentidos de banco, qual o sentido de manga em: comi uma manga madura, palavra do dia, categorias, palavras parecidas com casa, família de música, exemplo com saudade, textos do cérebro e ensina palavra xablau = legal demais. Imagem, áudio e vídeo eu não gero. Pode mandar textão também, eu leio por partes. Jogo da velha: manda “jogo da velha” ou !velha (facil/normal/dificil) e joga mandando o número da casa de 1 a 9; !velha placar mostra o placar salvo. Comandos de sorte estilo zap bot: !chance eu passar (ou qual a chance de chover hoje), !dado, !dado 20, !moeda, !escolhe pizza ou sushi, !numero 1 100, !sorteio ana, bia, caio, !ship ana + bia, !sorte, !azar, !nivel, !qi, !beleza, !crush, !senha (pop-up da senha salva neste aparelho), !status, dados da minha conta, qual meu nome, qual meu user e muda meu nome pra X. Modelo público Yoio 3.0 Hummingbird, motor interno YIO-2 (segunda geração do cérebro de regras, sem IA/LLM). Modo Simsimi local já vem ligado: ensina simsimi oi = fala aí, pares simsimi e desliga simsimi.";
         if(t.contains("obrigad")) return "De nada. Estou à disposição.";
         if(t.contains("tchau")) return "Até logo. Cuide-se.";
         if(simsimiModeOn()){

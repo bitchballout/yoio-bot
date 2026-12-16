@@ -28,10 +28,22 @@ Sem IA em nenhum comando. Dentro do app, `!comandos` mostra a lista e
 
 | Comando | O que faz |
 | --- | --- |
-| `!senha` | Mostra a sua senha atual no chat e no pop-up "Sua senha atual" |
+| `!senha` / `qual minha senha` | Abre o pop-up "Sua senha atual" (senha salva neste aparelho) |
+| `dados da minha conta` | Nome, user, país, idioma, conversas salvas e versão da conta logada |
+| `qual meu nome` | Seu nome de exibição (separado do user) |
+| `qual meu user` | Seu @username |
+| `meu nome é X` / `muda meu nome pra X` | Bota/troca o nome de exibição, sem mudar o user |
 
-A senha é a mesma do login e de **Configurações → Minha senha** (acima de
-Sair da conta): *"sua senha atual, por favor não releve a ninguém"*.
+A senha mostrada é a salva neste aparelho, a mesma de
+**Configurações → Minha senha** (acima de Sair da conta):
+*"sua senha atual, por favor não releve a ninguém"*. No servidor a conta
+guarda só o hash da senha — não dá pra recuperar a senha de lá, e ela não
+vai pro histórico da conversa. Senha, hash e token nunca aparecem no
+resumo de `dados da minha conta`.
+
+Sem nome de exibição, o yoio pergunta **"qual e seu nome!"** uma vez e a
+próxima resposta curta vira o nome. Também dá pra editar em
+**Configurações → Nome** ou em yoio.is-a.bot/conta.
 
 ## Sistema
 
