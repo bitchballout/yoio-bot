@@ -8,7 +8,7 @@
 
 Um chatbot brasileiro, de código aberto, feito com regras e sem IA, tentando ser comunicativo para o mundo todo.
 
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-12.3-brightgreen)](https://github.com/bitchballout/yoio-bot/releases)
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-12.4-brightgreen)](https://github.com/bitchballout/yoio-bot/releases)
 [![Modelo](https://img.shields.io/badge/modelo-Yoio%203.0%20Hummingbird-blue)](https://yoio.is-a.bot/sobre)
 [![Motor](https://img.shields.io/badge/motor-YIO--2-purple)](https://github.com/bitchballout/yoio-motor)
 [![Brasileiro](https://img.shields.io/badge/origem-Brasil-green)](https://yoio.is-a.bot)
@@ -23,6 +23,26 @@ Um chatbot brasileiro, de código aberto, feito com regras e sem IA, tentando se
 ---
 
 Homepage oficial: https://yoio.is-a.bot/
+
+## 12.4: lê teu jeito + tu controla a memória
+
+- **Normalização pré-POS**: o modelo POS foi treinado em texto
+  formal (UD Portuguese-GSD), então abreviação do jeito do Pedro é
+  expandida **só pra análise gramatical** (OpenNLP/Blocos),
+  reaproveitando o dicionário de gírias do `Normalizador`:
+  `!pos vc dormiu pq tava cansado tb` mostra
+  `vc -> você = PRON`, `pq -> porque`, `tava -> estava = AUX`,
+  `tb -> também = ADV`. A frase **original** continua guardada na
+  memória, no histórico e no índice — nada é reescrito.
+- **Tela “O que eu lembro de tu”** (Configurações e conta): lista
+  nome de exibição, fatos, gostos, ensinados, frases aprendidas e
+  as conversas indexadas no SQLite FTS5 (debug: modo + contagem).
+  Apaga **item a item** da fonte (motor, ensinados, mensagem do
+  chat + índice) ou **limpa tudo** com confirmação forte. Conta,
+  @username e senha nunca entram nessa tela e não são apagados.
+- **Orçamento de tamanho**: teto de APK ~4 MB (12.4: 3.241.476
+  bytes, margem de ~759 KB). Sem biblioteca externa nova nesta
+  fase — regra, corpus e query pesam quase nada.
 
 ## Tecnologia nova (12.3): OpenNLP, SQLite FTS5 e JSoup
 
@@ -149,7 +169,7 @@ Quem controla o yoio? **As regras decidem, o Markov monta o texto.** Sem IA.
 O **yoio** é um chatbot brasileiro, de código aberto, pessoal, gratuito e não comercial, construído inteiramente com regras. Não utiliza inteligência artificial nem modelos de linguagem: ele aprende com a conversa, monta as próprias frases com um motor de Markov, pesquisa por dentro e responde com o jeito dele.
 
 - **Modelo:** Yoio 3.0 Hummingbird (Beija-Flor)
-- **Versão atual:** 12.3
+- **Versão atual:** 12.4
 - **Motor:** YIO-2, segunda geração (repositório [yoio-motor](https://github.com/bitchballout/yoio-motor))
 - **Plataforma:** Android nativo em Java, sem WebView no app principal
 - **Conta:** login só com username + senha, sem e-mail; nome de exibição separado do @username (ele pergunta “qual e seu nome!” uma vez), dados da conta no chat e chats sincronizados no banco (yoio.is-a.bot/conta)

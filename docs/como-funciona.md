@@ -294,3 +294,26 @@ conversa e pesquisa e persiste junto do contexto. No app: `!blocos`,
   links absolutos e meta; regex antigo é o fallback.
 - TF-IDF/BM25/Levenshtein já existiam (11.3–11.5) e foram
   reforçados com testes no caminho principal.
+
+## 12.4 — Normalização pré-POS e memória visível
+
+- **Choque UD × jeito do Pedro**: o POS foi treinado em corpus
+  formal (UD Portuguese-GSD); `vc`, `pq`, `tb`, `agr`, `hj`,
+  `tava` sairiam etiquetados errado. A camada leve
+  `Normalizador.expandirParaPos` reaproveita o dicionário de
+  gírias/abreviações que já existia e expande **só pra análise**
+  (OpenNLP e Blocos), com acento que o modelo espera
+  (`vc -> você`, `tb -> também`). A entrada original não muda:
+  memória, histórico, corpus e FTS5 guardam o que a pessoa
+  escreveu. `!pos` mostra original -> normalizado.
+- **Gestão de memória/privacidade**: tela “O que eu lembro de
+  tu” (Configurações e conta) lista nome de exibição, fatos,
+  gostos/não-gostos, ensinados, frases aprendidas e as conversas
+  indexadas no FTS5, com debug do índice (modo FTS5/FTS4/LIKE e
+  contagem). Apagar item tira da fonte (motor/prefs/mensagem do
+  chat) e do índice; limpar tudo zera memória, ensinados, corpus
+  aprendido e conversas salvas, com confirmação forte. Conta,
+  @username e senha ficam fora dessa tela.
+- **Orçamento de APK**: teto ~4 MB; 12.4 tem 3.241.476 bytes
+  (margem de ~759 KB). Fases seguintes sem biblioteca externa
+  nova: foco em regras, corpus limpo e queries SQLite.

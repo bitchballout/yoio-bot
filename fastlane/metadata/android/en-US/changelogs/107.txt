@@ -1,0 +1,1 @@
+12.4: slang/abbreviations normalized only for grammar analysis (!pos vc dormiu pq tava cansado tb), without changing what he stores. New What I remember about you screen: view and delete memory item by item or clear all, with local search index debug. Account, username and password stay. No new library, no AI.

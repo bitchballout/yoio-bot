@@ -81,6 +81,39 @@ public final class BancoLocal extends SQLiteOpenHelper{
    c.close();
   }catch(Throwable ignored){}
   return out;}
+ /** 12.4 debug da tela de memoria: ultimos itens indexados
+  * (chat_id, autor, texto), mais recentes primeiro. */
+ public synchronized List<String[]> ultimos(int max){
+  List<String[]> out=new ArrayList<String[]>();
+  try{
+   Cursor c=getReadableDatabase().rawQuery(
+    "SELECT chat_id,autor,texto FROM docs ORDER BY id DESC LIMIT ?",
+    new String[]{String.valueOf(Math.max(1,max))});
+   while(c.moveToNext())out.add(new String[]{
+    c.getString(0),c.getString(1),c.getString(2)});
+   c.close();
+  }catch(Throwable ignored){}
+  return out;}
+ /** 12.4 apagar uma mensagem do indice (docs + FTS). A fonte
+  * (chat) e apagada no app, que reindexa em seguida. */
+ public synchronized boolean apagarMensagem(String chatId,
+   String autor,String texto){
+  try{
+   SQLiteDatabase db=getWritableDatabase();
+   int n=db.delete("docs","chat_id=? AND autor=? AND texto=?",
+    new String[]{chatId,autor,texto});
+   if(temFts(db))db.delete("docs_fts",
+    "chat_id=? AND autor=? AND texto=?",
+    new String[]{chatId,autor,texto});
+   return n>0;
+  }catch(Throwable e){ return false; }}
+ /** 12.4 limpar tudo: indice zerado (docs + FTS). */
+ public synchronized void limparIndice(){
+  try{
+   SQLiteDatabase db=getWritableDatabase();
+   db.delete("docs",null,null);
+   if(temFts(db))db.delete("docs_fts",null,null);
+  }catch(Throwable ignored){}}
  public synchronized int total(){
   try{
    Cursor c=getReadableDatabase()

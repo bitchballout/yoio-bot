@@ -1,0 +1,1 @@
+12.4: abreviacao normalizada so pra analise gramatical (!pos vc dormiu pq tava cansado tb), sem mudar o que ele guarda. Tela nova O que eu lembro de tu: ver e apagar memoria item a item ou limpar tudo, com debug do indice de busca local. Conta, user e senha ficam. Sem lib nova, sem IA.

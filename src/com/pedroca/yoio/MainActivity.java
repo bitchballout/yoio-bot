@@ -295,7 +295,7 @@ public class MainActivity extends Activity {
     int drawerToken=0;
     boolean whatsNewShownThisSession=false;
     AlertDialog whatsNewDialog=null;
-    static final int WHATS_NEW_VERSION=106;
+    static final int WHATS_NEW_VERSION=107;
     String pais=""; String idioma="pt"; boolean paisFromSettings=false;
     final Runnable reminderRunnable=new Runnable(){public void run(){ checkReminders(); }};
     long answerSeqCounter=0; long answerDeliverSeq=1;
@@ -426,6 +426,7 @@ public class MainActivity extends Activity {
         TextView sub=tv("Versão "+version+" · modelo Yoio 3.0 Hummingbird (Beija-Flor) · motor YIO-2",13,muted(),false);
         sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(4),0,dp(12)); box.addView(sub);
         String[] items={
+            "12.4: ele lê teu jeito e tu controla a memória 🐦👀 abreviacao agora e normalizada so pra analise gramatical (!pos vc dormiu pq tava cansado tb mostra vc -> você, pq -> porque, tava -> estava, tb -> também), sem mudar nada do que ele guarda — tua frase original continua na memoria. E nas Configuracoes tem a tela nova “O que eu lembro de tu”: ve nome, fatos, gostos, ensinados, frases e o indice de busca local, apaga item a item ou limpa tudo, sem apagar conta, user nem senha. Sem lib nova e sem IA.",
             "12.3: tecnologia nova de verdade 🧠 POS Tagger do Apache OpenNLP com modelo português dentro do app (!pos eu dormi nada hoje mostra a classe de cada palavra, mapeada pros blocos), busca nas tuas conversas salvas com SQLite FTS5 (!busca-local musica, sem internet) e HTML da pesquisa parseado com JSoup em vez de só regex. TF-IDF, BM25 e Levenshtein já moravam no motor e seguem ligados. Sem IA/LLM, só regra e estatística clássica.",
             "12.2: motor mais esperto 🧩 o Markov agora recua do bigrama pro unigrama (backoff de Katz) em vez de encerrar a frase no meio, e palavra ligada ao tema quente ou à entidade da conversa pesa 3x. Ele monta 5 frases candidatas e escolhe a melhor: +3 se falar do tema, +2 se encaixar inteira no Tabu de Blocos sem terminar pendurada, −4 se repetir as últimas respostas. E os blocos ganharam gênero e número: “ela está cansada” e “música é boa” encaixam, “eles dorme” e “música é bom” não — manda !blocos pra ver. Sem IA, só regra.",
             "12.0: corretor visível e fila offline de verdade ✏️📴 quando ele corrige tua digitação, agora aparece o chip “vc quis dizer joga?” embaixo da tua mensagem — toca que ele reenvia a frase corrigida, ignora que a resposta segue normal (nome próprio tipo SOPHIE ele nunca “corrige”). E sem internet, pergunta de pesquisa entra na fila com card bonitinho na conversa: dá pra ver o que tá esperando, cancelar no ✕ e, quando a internet voltar, ele pesquisa tudo na ordem que tu mandou e responde no chat. Manda “vc jgoa muito” pra ver o chip. Sem IA, só regra e contagem.",
@@ -844,7 +845,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/12.3 (Android)");
+                c.setRequestProperty("User-Agent","yoio/12.4 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String digitos=readAll(c).replaceAll("[^0-9]","");
                     if(digitos.length()>=8){ senha=digitos.substring(0,8); via=true; }
@@ -874,7 +875,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/12.3 (Android)");
+                c.setRequestProperty("User-Agent","yoio/12.4 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String resp=readAll(c);
                     String digitos=resp.replaceAll("[^0-9]","");
@@ -1240,10 +1241,10 @@ public class MainActivity extends Activity {
             catch(Throwable ignored){}
             final String r=remota==null?null:remota.trim();
             handler.post(new Runnable(){public void run(){
-                if(r==null) infoDialog("Atualização","Não consegui verificar agora (sem internet?). Você está na 12.3.");
-                else if(r.equals("12.3")||r.compareTo("12.3")<0) infoDialog("Atualização","Tá certinho ✅ você está na versão mais nova: 12.3");
+                if(r==null) infoDialog("Atualização","Não consegui verificar agora (sem internet?). Você está na 12.4.");
+                else if(r.equals("12.4")||r.compareTo("12.4")<0) infoDialog("Atualização","Tá certinho ✅ você está na versão mais nova: 12.4");
                 else dialogBuilder().setTitle("Atualização")
-                    .setMessage("Você está desatualizado: sua versão é 12.3, a mais nova é "+r+".")
+                    .setMessage("Você está desatualizado: sua versão é 12.4, a mais nova é "+r+".")
                     .setPositiveButton("Atualizar agora",new android.content.DialogInterface.OnClickListener(){
                         public void onClick(android.content.DialogInterface d,int w){
                             try{ startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
@@ -1262,7 +1263,7 @@ public class MainActivity extends Activity {
         LinearLayout upd=new LinearLayout(this); upd.setOrientation(LinearLayout.VERTICAL);
         upd.setBackground(round(0xff2e7d32,28)); upd.setPadding(dp(18),dp(16),dp(18),dp(16));
         upd.addView(tv("Atualização do yoio",18,0xffffffff,true));
-        TextView updSub=tv("Você está na 12.3 · atualiza aqui dentro mesmo",14,0xffffffff,false);
+        TextView updSub=tv("Você está na 12.4 · atualiza aqui dentro mesmo",14,0xffffffff,false);
         updSub.setPadding(0,dp(4),0,dp(10)); upd.addView(updSub);
         TextView updBtn=tv("Verificar e atualizar",15,0xffffffff,true);
         updBtn.setBackground(round(0x33000000,20)); updBtn.setPadding(dp(16),dp(10),dp(16),dp(10));
@@ -1271,7 +1272,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams updP=lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
         updP.setMargins(0,dp(6),0,dp(10)); box.addView(upd,updP);
         updBtn.setOnClickListener(new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
-        settingRow(box,"Verificar atualização","Você está na 12.3 · toque para ver se está certinho ou desatualizado",
+        settingRow(box,"Verificar atualização","Você está na 12.4 · toque para ver se está certinho ou desatualizado",
             new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
         settingRow(box,tr("country_setting"),(pais.length()>0?pais+" · ":"")+idiomaAtual().toUpperCase(Locale.US),
             new View.OnClickListener(){public void onClick(View v){showCountry(true);}});
@@ -1290,6 +1291,8 @@ public class MainActivity extends Activity {
         settingRow(box,"Dados da conta","Nome, user, país, conversas · toque pra ver",
             new View.OnClickListener(){public void onClick(View v){
                 infoDialog("Dados da conta",resumoConta()); }});
+        settingRow(box,"O que eu lembro de tu","Ver e apagar memória item a item · índice de busca local",
+            new View.OnClickListener(){public void onClick(View v){showMemoriaVisivel();}});
         settingRow(box,"Minha senha","Senha atual salva neste aparelho · toque pra ver (não releve a ninguém)",
             new View.OnClickListener(){public void onClick(View v){mostrarMinhaSenha();}});
         settingRow(box,"Sair da conta",ACCOUNT_FUNCTIONS+" funções de conta, sessão e dados locais · "+usuario,
@@ -1462,6 +1465,8 @@ public class MainActivity extends Activity {
         settingRow(box,"Dados da conta","Nome, user, país, conversas · toque pra ver",
             new View.OnClickListener(){public void onClick(View v){
                 infoDialog("Dados da conta",resumoConta()); }});
+        settingRow(box,"O que eu lembro de tu","Ver e apagar memória item a item · índice de busca local",
+            new View.OnClickListener(){public void onClick(View v){showMemoriaVisivel();}});
         // 1 Ver username (11.9: sem e-mail, so user)
         settingRow(box,"1. Ver username",usuario,new View.OnClickListener(){public void onClick(View v){
             infoDialog("Username da conta",usuario.length()>0?usuario:"Nenhum username salvo.");
@@ -3270,7 +3275,7 @@ public class MainActivity extends Activity {
             java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                 "https://www.random.org/integers/?num=1&min=0&max=100&col=1&base=10&format=plain&rnd=new").openConnection();
             c.setConnectTimeout(2500); c.setReadTimeout(2500);
-            c.setRequestProperty("User-Agent","yoio/12.3 (Android)");
+            c.setRequestProperty("User-Agent","yoio/12.4 (Android)");
             java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
             String line=br.readLine(); br.close();
             if(line!=null){ int v=Integer.parseInt(line.trim()); if(v>=0&&v<=100) return v; }
@@ -3300,7 +3305,7 @@ public class MainActivity extends Activity {
     String zapStatsText(){
         String[] cmds={"velha","blocos","sozinho","chance","dado","moeda","escolhe","numero","sorteio","ship","sorte","azar","nivel","qi","beleza","crush","senha","status"};
         StringBuilder sb=new StringBuilder();
-        sb.append("Versão 12.3 · Yoio 3.0 Hummingbird · motor YIO-2 (regras, sem IA)\n");
+        sb.append("Versão 12.4 · Yoio 3.0 Hummingbird · motor YIO-2 (regras, sem IA)\n");
         sb.append("Comandos usados: ").append(prefs.getInt("cmd:total",0)).append("\n");
         for(String c:cmds){ int n=prefs.getInt("cmd:"+c,0); if(n>0) sb.append("!").append(c).append(": ").append(n).append("\n"); }
         String hist=prefs.getString("cmd:hist","");
@@ -3823,7 +3828,7 @@ public class MainActivity extends Activity {
     String versaoApp(){
         try{ String v=getPackageManager().getPackageInfo(getPackageName(),0).versionName;
              if(v!=null&&v.length()>0) return v; }catch(Exception ignored){}
-        return "12.3";
+        return "12.4";
     }
     String resumoConta(){
         return com.pedroca.yoio.motor.Conta.resumo(nomeExibicao(),usuario,
@@ -3957,6 +3962,118 @@ public class MainActivity extends Activity {
                 return false;
         }
     }
+
+    // ---- 12.4: tela "o que eu lembro de tu" ----
+    // Lista o que ele guarda de verdade e apaga item a item da
+    // fonte (motor, prefs ensinadas, mensagem do chat + indice
+    // FTS5). Conta, @username e senha nunca entram aqui.
+    void showMemoriaVisivel(){
+        final BancoLocal banco=bancoLocal();
+        LinearLayout box=settingsPage("O que eu lembro de tu",
+            "Tudo que ele guarda de tu neste aparelho. Toca num item pra apagar só ele. Conta, user e senha não entram aqui e não são apagados.");
+        int totalFrases=motorYio1.memoria.frases().size();
+        settingRow(box,"Índice de busca local (debug)",
+            banco.modo()+" · "+banco.total()+" mensagem(ns) indexada(s) · "
+            +totalFrases+" frase(s) aprendida(s) · "
+            +motorYio1.memoriaLonga.total()+" item(ns) de memória longa",
+            null);
+        java.util.List<com.pedroca.yoio.motor.MemoriaVisivel.Item> itens=
+            com.pedroca.yoio.motor.MemoriaVisivel.listar(
+                motorYio1,nomeExibicao(),30);
+        if(itens.isEmpty())
+            settingRow(box,"Nada guardado ainda",
+                "Quando tu contar nome, gosto ou ensinar palavra, aparece aqui.",null);
+        for(final com.pedroca.yoio.motor.MemoriaVisivel.Item item:itens){
+            settingRow(box,item.titulo()+" · apagar",
+                item.descricao(),
+                new View.OnClickListener(){public void onClick(View v){
+                    confirmAction("Apagar este item?",
+                        item.titulo()+": "+item.descricao()
+                        +"\n\nApaga de verdade da memória dele. Não apaga conta, user nem senha.",
+                        new Runnable(){public void run(){
+                            apagarItemMemoria(item); }}); }});}
+        // Ensinados guardados nas prefs (aprende X = Y / apelidos)
+        java.util.List<String> chavesEnsinadas=new ArrayList<String>();
+        for(String k:prefs.getAll().keySet())
+            if(k.startsWith("learn:")||k.startsWith("alias:"))
+                chavesEnsinadas.add(k);
+        java.util.Collections.sort(chavesEnsinadas);
+        for(final String chave:chavesEnsinadas){
+            final String valor=prefs.getString(chave,"");
+            settingRow(box,"Ensinado por tu · apagar",
+                chave.substring(chave.indexOf(':')+1)+" = "+valor,
+                new View.OnClickListener(){public void onClick(View v){
+                    confirmAction("Apagar este ensinamento?",
+                        chave.substring(chave.indexOf(':')+1)+" = "+valor,
+                        new Runnable(){public void run(){
+                            prefs.edit().remove(chave).apply();
+                            toast("Apagado."); showMemoriaVisivel(); }}); }});}
+        // Debug FTS5: ultimas mensagens indexadas, apagar da fonte
+        java.util.List<String[]> indexadas=banco.ultimos(20);
+        if(!indexadas.isEmpty()){
+            settingRow(box,"Conversas indexadas (FTS5)",
+                "Últimas "+indexadas.size()+" de "+banco.total()
+                +" · tocar apaga a mensagem da conversa e do índice",null);
+            for(final String[] m:indexadas){
+                final String autor="U".equals(m[1])?"tu":"yoio";
+                settingRow(box,autor+" · apagar mensagem",
+                    m[2].length()>160?m[2].substring(0,160)+"…":m[2],
+                    new View.OnClickListener(){public void onClick(View v){
+                        confirmAction("Apagar esta mensagem?",
+                            "“"+m[2]+"”\n\nSai da conversa salva e do índice de busca local, e sincroniza a conversa sem ela.",
+                            new Runnable(){public void run(){
+                                apagarMensagemIndexada(m); }}); }});}}
+        settingRow(box,"Limpar tudo que ele lembra",
+            "Memória, ensinados e conversas salvas · conta, user e senha ficam",
+            new View.OnClickListener(){public void onClick(View v){
+                confirmAction("Limpar tudo que ele lembra?",
+                    "Apaga nome de exibição, fatos, gostos, frases e palavras ensinadas, corpus aprendido e TODAS as conversas salvas neste aparelho (e o índice de busca). A conta, o @username e a senha ficam. Outro aparelho com os chats pode sincronizar de volta.",
+                    new Runnable(){public void run(){
+                        confirmAction("Tem certeza mesmo?",
+                            "Não tem desfazer. Ele esquece tudo que aprendeu contigo aqui.",
+                            new Runnable(){public void run(){
+                                limparTudoMemoria(); }}); }}); }});
+    }
+    void apagarItemMemoria(
+            com.pedroca.yoio.motor.MemoriaVisivel.Item item){
+        boolean ok;
+        if(item.tipo==com.pedroca.yoio.motor.MemoriaVisivel.Tipo.NOME){
+            prefs.edit().remove("conta:nome").remove("mem:name").apply();
+            enviarNomePraConta("");
+            ok=true;
+        }else{
+            ok=com.pedroca.yoio.motor.MemoriaVisivel.apagar(motorYio1,item);
+            salvarMemoriaMotor(true);
+        }
+        toast(ok?"Apagado da memória.":"Não achei esse item pra apagar.");
+        showMemoriaVisivel();
+    }
+    void apagarMensagemIndexada(String[] m){
+        boolean achou=false;
+        for(Chat c:chats){
+            if(!String.valueOf(c.id).equals(m[0]))continue;
+            for(int i=0;i<c.msgs.size();i++){
+                Msg msg=c.msgs.get(i);
+                if(msg.user==("U".equals(m[1]))&&msg.text.equals(m[2])){
+                    c.msgs.remove(i);achou=true;break;}}
+            if(achou)break;}
+        bancoLocal().apagarMensagem(m[0],m[1],m[2]);
+        if(achou)saveChats(); // reindexa FTS5 e sincroniza sem ela
+        toast(achou?"Mensagem apagada.":"Tirei do índice (já não estava na conversa).");
+        showMemoriaVisivel();
+    }
+    void limparTudoMemoria(){
+        com.pedroca.yoio.motor.MemoriaVisivel.limparTudo(motorYio1);
+        removePrefsByPrefix("learn:","alias:","mem:");
+        prefs.edit().remove("conta:nome").remove("simsimi:pairs").apply();
+        enviarNomePraConta("");
+        chats.clear(); current=null; newChat(false);
+        bancoLocal().limparIndice();
+        salvarMemoriaMotor(true);
+        saveChatsNow(); // historico vazio + reindex + sync
+        toast("Ele esqueceu tudo daqui. Conta e user ficaram.");
+        showMemoriaVisivel();
+    }
     BancoLocal bancoLocalCache=null;
     synchronized BancoLocal bancoLocal(){
         if(bancoLocalCache==null)bancoLocalCache=new BancoLocal(this);
@@ -4045,7 +4162,7 @@ public class MainActivity extends Activity {
                     java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                         "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                     c.setConnectTimeout(2500); c.setReadTimeout(2500);
-                    c.setRequestProperty("User-Agent","yoio/12.3 (Android)");
+                    c.setRequestProperty("User-Agent","yoio/12.4 (Android)");
                     java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
                     String line=br.readLine(); br.close();
                     if(line!=null){ String d=line.replaceAll("[^0-9]",""); if(d.length()==8){ senha=d; via=true; } }
