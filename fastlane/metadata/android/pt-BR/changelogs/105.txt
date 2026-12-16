@@ -1,0 +1,1 @@
+12.2: motor mais esperto — Markov com backoff de Katz (bigrama recua pro unigrama antes de encerrar) e viés de tema 3x; reranking de 5 frases candidatas (+3 tema, +2 encaixe completo dos blocos, −4 repetição das últimas respostas); concordância de gênero/número no Tabu de Blocos (!blocos mostra). Sem IA, só regra.

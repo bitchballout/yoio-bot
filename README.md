@@ -8,7 +8,7 @@
 
 Um chatbot brasileiro, de código aberto, feito com regras e sem IA, tentando ser comunicativo para o mundo todo.
 
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-12.1-brightgreen)](https://github.com/bitchballout/yoio-bot/releases)
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-12.2-brightgreen)](https://github.com/bitchballout/yoio-bot/releases)
 [![Modelo](https://img.shields.io/badge/modelo-Yoio%203.0%20Hummingbird-blue)](https://yoio.is-a.bot/sobre)
 [![Motor](https://img.shields.io/badge/motor-YIO--2-purple)](https://github.com/bitchballout/yoio-motor)
 [![Brasileiro](https://img.shields.io/badge/origem-Brasil-green)](https://yoio.is-a.bot)
@@ -23,6 +23,26 @@ Um chatbot brasileiro, de código aberto, feito com regras e sem IA, tentando se
 ---
 
 Homepage oficial: https://yoio.is-a.bot/
+
+## Motor: backoff, reranking e concordância (12.2)
+
+Três melhorias no jeito de montar frase, tudo regra e contagem:
+
+1. **Markov com backoff de Katz e viés de tema** — se o bigrama
+   (`state_size=2`) não tem continuação, o Markovify recua pro
+   unigrama (`state_size=1`) antes de encerrar a frase; transição
+   pra palavra ligada ao tema quente ou à entidade da sessão pesa
+   **3x**. Vale no Markovify e no Montador.
+2. **Reranking de candidatas** — ele gera **5 frases candidatas**
+   e pontua: **+3** se falar do tema/entidade, **+2** se encaixar
+   inteira no Tabu de Blocos sem terminar em preposição/artigo/
+   conjunção solta, **−4** se repetir muito uma das últimas 2
+   respostas (Jaccard de radicais ≥ 0,5). Só a maior pontuação sai.
+3. **Concordância no Tabu de Blocos** — cada bloco carrega gênero
+   (M/F/N) e número (S/P); `[sujeito] -> [verbo] -> [qualidade]`
+   valida concordância básica: “ela está cansada” e “música é boa”
+   encaixam, “eles dorme” e “música é bom” não. Manda `!blocos`
+   pra ver gênero/número de cada peça.
 
 ## Dicionário gigante (11.0)
 
@@ -113,7 +133,7 @@ Quem controla o yoio? **As regras decidem, o Markov monta o texto.** Sem IA.
 O **yoio** é um chatbot brasileiro, de código aberto, pessoal, gratuito e não comercial, construído inteiramente com regras. Não utiliza inteligência artificial nem modelos de linguagem: ele aprende com a conversa, monta as próprias frases com um motor de Markov, pesquisa por dentro e responde com o jeito dele.
 
 - **Modelo:** Yoio 3.0 Hummingbird (Beija-Flor)
-- **Versão atual:** 12.1
+- **Versão atual:** 12.2
 - **Motor:** YIO-2, segunda geração (repositório [yoio-motor](https://github.com/bitchballout/yoio-motor))
 - **Plataforma:** Android nativo em Java, sem WebView no app principal
 - **Conta:** login só com username + senha, sem e-mail; nome de exibição separado do @username (ele pergunta “qual e seu nome!” uma vez), dados da conta no chat e chats sincronizados no banco (yoio.is-a.bot/conta)

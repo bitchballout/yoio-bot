@@ -295,7 +295,7 @@ public class MainActivity extends Activity {
     int drawerToken=0;
     boolean whatsNewShownThisSession=false;
     AlertDialog whatsNewDialog=null;
-    static final int WHATS_NEW_VERSION=104;
+    static final int WHATS_NEW_VERSION=105;
     String pais=""; String idioma="pt"; boolean paisFromSettings=false;
     final Runnable reminderRunnable=new Runnable(){public void run(){ checkReminders(); }};
     long answerSeqCounter=0; long answerDeliverSeq=1;
@@ -426,7 +426,7 @@ public class MainActivity extends Activity {
         TextView sub=tv("Versão "+version+" · modelo Yoio 3.0 Hummingbird (Beija-Flor) · motor YIO-2",13,muted(),false);
         sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(4),0,dp(12)); box.addView(sub);
         String[] items={
-            "12.1: nome sem ser o user 👤 agora tu pode botar um nome de exibição separado do @username: se ainda não tem nome, ele pergunta “qual e seu nome!” e a próxima resposta curta vira teu nome. Também dá pra trocar falando “muda meu nome pra …”, em Configurações → Nome, e ele pega os dados da tua conta: manda “dados da minha conta”, “qual meu nome” ou “qual meu user”. E !senha (ou “qual minha senha”) abre o pop-up da senha salva neste aparelho — no servidor ela fica só como hash, não dá pra recuperar de lá. Sem IA, só regra. E ele parou de falar “vei” — entende se tu escrever, só não fala.",
+            "12.2: motor mais esperto 🧩 o Markov agora recua do bigrama pro unigrama (backoff de Katz) em vez de encerrar a frase no meio, e palavra ligada ao tema quente ou à entidade da conversa pesa 3x. Ele monta 5 frases candidatas e escolhe a melhor: +3 se falar do tema, +2 se encaixar inteira no Tabu de Blocos sem terminar pendurada, −4 se repetir as últimas respostas. E os blocos ganharam gênero e número: “ela está cansada” e “música é boa” encaixam, “eles dorme” e “música é bom” não — manda !blocos pra ver. Sem IA, só regra.",
             "12.0: corretor visível e fila offline de verdade ✏️📴 quando ele corrige tua digitação, agora aparece o chip “vc quis dizer joga?” embaixo da tua mensagem — toca que ele reenvia a frase corrigida, ignora que a resposta segue normal (nome próprio tipo SOPHIE ele nunca “corrige”). E sem internet, pergunta de pesquisa entra na fila com card bonitinho na conversa: dá pra ver o que tá esperando, cancelar no ✕ e, quando a internet voltar, ele pesquisa tudo na ordem que tu mandou e responde no chat. Manda “vc jgoa muito” pra ver o chip. Sem IA, só regra e contagem.",
             "11.9: login só com username 👤 tirei o e-mail da tela de entrada e o link mágico — agora é só username + senha, sem campo de e-mail. Quem já entrava por username continua logado normal; nas Configurações, onde tinha e-mail agora mostra seu username.",
             "11.8: jogo da velha virou card clicável 🎲 manda “jogo da velha” ou !velha e aparece o tabuleiro no chat — é só tocar na casa livre que tu quer, sem digitar número. O card mostra X, O, a última jogada dele, a linha vencedora, placar e botões de revanche, sair e nível (fácil/normal/difícil). Digitar o número da casa continua funcionando pra quem preferir. Sem IA, só regra e contagem.",
@@ -839,7 +839,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/12.1 (Android)");
+                c.setRequestProperty("User-Agent","yoio/12.2 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String digitos=readAll(c).replaceAll("[^0-9]","");
                     if(digitos.length()>=8){ senha=digitos.substring(0,8); via=true; }
@@ -869,7 +869,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/12.1 (Android)");
+                c.setRequestProperty("User-Agent","yoio/12.2 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String resp=readAll(c);
                     String digitos=resp.replaceAll("[^0-9]","");
@@ -1235,10 +1235,10 @@ public class MainActivity extends Activity {
             catch(Throwable ignored){}
             final String r=remota==null?null:remota.trim();
             handler.post(new Runnable(){public void run(){
-                if(r==null) infoDialog("Atualização","Não consegui verificar agora (sem internet?). Você está na 12.1.");
-                else if(r.equals("12.1")||r.compareTo("12.1")<0) infoDialog("Atualização","Tá certinho ✅ você está na versão mais nova: 12.1");
+                if(r==null) infoDialog("Atualização","Não consegui verificar agora (sem internet?). Você está na 12.2.");
+                else if(r.equals("12.2")||r.compareTo("12.2")<0) infoDialog("Atualização","Tá certinho ✅ você está na versão mais nova: 12.2");
                 else dialogBuilder().setTitle("Atualização")
-                    .setMessage("Você está desatualizado: sua versão é 12.1, a mais nova é "+r+".")
+                    .setMessage("Você está desatualizado: sua versão é 12.2, a mais nova é "+r+".")
                     .setPositiveButton("Atualizar agora",new android.content.DialogInterface.OnClickListener(){
                         public void onClick(android.content.DialogInterface d,int w){
                             try{ startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
@@ -1257,7 +1257,7 @@ public class MainActivity extends Activity {
         LinearLayout upd=new LinearLayout(this); upd.setOrientation(LinearLayout.VERTICAL);
         upd.setBackground(round(0xff2e7d32,28)); upd.setPadding(dp(18),dp(16),dp(18),dp(16));
         upd.addView(tv("Atualização do yoio",18,0xffffffff,true));
-        TextView updSub=tv("Você está na 12.1 · atualiza aqui dentro mesmo",14,0xffffffff,false);
+        TextView updSub=tv("Você está na 12.2 · atualiza aqui dentro mesmo",14,0xffffffff,false);
         updSub.setPadding(0,dp(4),0,dp(10)); upd.addView(updSub);
         TextView updBtn=tv("Verificar e atualizar",15,0xffffffff,true);
         updBtn.setBackground(round(0x33000000,20)); updBtn.setPadding(dp(16),dp(10),dp(16),dp(10));
@@ -1266,7 +1266,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams updP=lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
         updP.setMargins(0,dp(6),0,dp(10)); box.addView(upd,updP);
         updBtn.setOnClickListener(new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
-        settingRow(box,"Verificar atualização","Você está na 12.1 · toque para ver se está certinho ou desatualizado",
+        settingRow(box,"Verificar atualização","Você está na 12.2 · toque para ver se está certinho ou desatualizado",
             new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
         settingRow(box,tr("country_setting"),(pais.length()>0?pais+" · ":"")+idiomaAtual().toUpperCase(Locale.US),
             new View.OnClickListener(){public void onClick(View v){showCountry(true);}});
@@ -3265,7 +3265,7 @@ public class MainActivity extends Activity {
             java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                 "https://www.random.org/integers/?num=1&min=0&max=100&col=1&base=10&format=plain&rnd=new").openConnection();
             c.setConnectTimeout(2500); c.setReadTimeout(2500);
-            c.setRequestProperty("User-Agent","yoio/12.1 (Android)");
+            c.setRequestProperty("User-Agent","yoio/12.2 (Android)");
             java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
             String line=br.readLine(); br.close();
             if(line!=null){ int v=Integer.parseInt(line.trim()); if(v>=0&&v<=100) return v; }
@@ -3295,7 +3295,7 @@ public class MainActivity extends Activity {
     String zapStatsText(){
         String[] cmds={"velha","blocos","sozinho","chance","dado","moeda","escolhe","numero","sorteio","ship","sorte","azar","nivel","qi","beleza","crush","senha","status"};
         StringBuilder sb=new StringBuilder();
-        sb.append("Versão 12.1 · Yoio 3.0 Hummingbird · motor YIO-2 (regras, sem IA)\n");
+        sb.append("Versão 12.2 · Yoio 3.0 Hummingbird · motor YIO-2 (regras, sem IA)\n");
         sb.append("Comandos usados: ").append(prefs.getInt("cmd:total",0)).append("\n");
         for(String c:cmds){ int n=prefs.getInt("cmd:"+c,0); if(n>0) sb.append("!").append(c).append(": ").append(n).append("\n"); }
         String hist=prefs.getString("cmd:hist","");
@@ -3818,7 +3818,7 @@ public class MainActivity extends Activity {
     String versaoApp(){
         try{ String v=getPackageManager().getPackageInfo(getPackageName(),0).versionName;
              if(v!=null&&v.length()>0) return v; }catch(Exception ignored){}
-        return "12.1";
+        return "12.2";
     }
     String resumoConta(){
         return com.pedroca.yoio.motor.Conta.resumo(nomeExibicao(),usuario,
@@ -4008,7 +4008,7 @@ public class MainActivity extends Activity {
                     java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                         "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                     c.setConnectTimeout(2500); c.setReadTimeout(2500);
-                    c.setRequestProperty("User-Agent","yoio/12.1 (Android)");
+                    c.setRequestProperty("User-Agent","yoio/12.2 (Android)");
                     java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
                     String line=br.readLine(); br.close();
                     if(line!=null){ String d=line.replaceAll("[^0-9]",""); if(d.length()==8){ senha=d; via=true; } }

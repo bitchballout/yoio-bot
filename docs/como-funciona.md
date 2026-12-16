@@ -250,3 +250,26 @@ opinião, qualidade bom/ruim conforme a nota aprendida. O tabu aprende com
 conversa e pesquisa e persiste junto do contexto. No app: `!blocos`,
 `!blocos <frase>` e `!blocos monta <tema>`; metade das falas autônomas
 (!sozinho) já nasce encaixando blocos.
+
+
+## 12.2 — backoff, viés de tema, reranking e concordância
+
+- **Backoff de Katz**: no Markovify (`state_size=2`), estado sem
+  continuação — ou só com fim de frase e a frase ainda curta —
+  recua pro unigrama (`state_size=1`, última palavra) antes de
+  encerrar. No Montador, bigrama sem continuação recua pro
+  unigrama do corpus (frequência) antes de desistir do candidato.
+- **Viés de tema 3x**: transição pra palavra ligada ao tema quente
+  (`ContextoLongo.assunto()`) ou à entidade atual
+  (`EstadoDialogo.entidade()`) da sessão pesa 3x no sorteio, no
+  Markovify e no Montador.
+- **Reranking** (`motor/Reranking.java`): montar texto, blocos,
+  Markovify e opinião geram 5 candidatas e pontuam +3 (tema/
+  entidade na frase), +2 (encaixe completo do Tabu, sem terminar
+  pendurada), −4 (Jaccard de radicais ≥ 0,5 com uma das últimas 2
+  respostas do bot). Empate fica com a primeira candidata.
+- **Concordância** (`motor/Blocos.java`): bloco tem gênero M/F/N e
+  número S/P inferidos por léxico/terminação. Sujeito→verbo cobra
+  número; sujeito/objeto→qualidade cobra gênero e número quando a
+  qualidade flexiona. N (neutro/desconhecido) não bloqueia.
+  `!blocos` mostra gênero/número e se alguma peça está brigando.

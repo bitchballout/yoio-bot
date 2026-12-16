@@ -1,0 +1,1 @@
+12.2: smarter engine — Markov with Katz backoff (bigram falls back to unigram before ending) and 3x topic bias; reranking of 5 candidate sentences (+3 topic, +2 full block fit, -4 repeating recent replies); gender/number agreement in the block board (!blocos shows it). No AI, just rules.
