@@ -383,3 +383,24 @@ IA: regra, grafo e estatística clássica.
   Montador nem nos índices TF-IDF/BM25/Markov (fica na memória e
   no contexto); QnA recusa par cuja resposta é pergunta; e
   `Motor.ehEco` barra candidata igual a turno da pessoa.
+
+## 13.2 — Bateria de 50, POS nos blocos, opinião PCFG, memória FTS5
+
+Preparo do bem-te-vi-1 sem lançar nem renomear (modelo público segue
+Yoio 3.0 Hummingbird, motor YIO-3 Leve/Normal/Max):
+
+- **Bateria50** (`motor/Bateria50.java`): 50 frases de pessoa normal
+  em conversa contínua, critério programático por caso (responde,
+  pesquisa sem inventar, não fala “vei”, opinião coerente). Placar
+  no harness 49–50/50; meta do plano ≥45/50 pro lançamento.
+- **POS → Blocos**: `Motor.analisarComPos` — classe do OpenNLP (com
+  pré-POS de gíria) vence bloco desconhecido/objeto genérico no
+  caminho principal; HMM desempata. `filtrarConcordancia` tira
+  candidata grotesca (“eles dorme”) antes do reranking.
+- **Opinião PCFG**: produções de opinião próprias na gramática;
+  estrutura sorteada, realizada com tema+avaliação+relação e
+  filtrada pela mesma coerência da 12.5.
+- **Memória FTS5**: `BuscaLocal.Fonte` liga o BancoLocal ao motor;
+  “o que eu falei sobre X” cita trecho real das conversas salvas e
+  o contexto buscado aquece tema/relações antes de opinar. Apagar
+  na tela de memória tira do índice — não volta como contexto.

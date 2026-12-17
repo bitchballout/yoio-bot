@@ -1,0 +1,1 @@
+13.2: ele te vê melhor (ainda Yoio 3.0 Hummingbird) — bateria de 50 frases de pessoa normal no motor, POS alimentando os blocos com concordância filtrando frase torta, opinião sorteando estrutura da gramática PCFG e memória de verdade: pergunta “o que eu falei sobre café?” que ele busca nas conversas salvas e cita o trecho. Sem IA e sem biblioteca nova.

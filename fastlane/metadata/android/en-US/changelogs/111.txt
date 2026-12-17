@@ -1,0 +1,1 @@
+13.2: he sees you better (still Yoio 3.0 Hummingbird) — fixed 50-sentence normal-person battery in the engine, POS feeding the blocks with agreement filtering broken sentences, opinion drawing PCFG grammar structures, and real memory: ask “what did I say about coffee?” and he searches saved chats and quotes the real snippet. No AI, no new library.
