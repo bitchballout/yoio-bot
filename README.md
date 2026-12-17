@@ -8,7 +8,7 @@
 
 Um chatbot brasileiro, de código aberto, feito com regras e sem IA, tentando ser comunicativo para o mundo todo.
 
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-13.2-brightgreen)](https://github.com/bitchballout/yoio-bot/releases)
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-13.3-brightgreen)](https://github.com/bitchballout/yoio-bot/releases)
 [![Modelo](https://img.shields.io/badge/modelo-Yoio%203.0%20Hummingbird-blue)](https://yoio.is-a.bot/sobre)
 [![Motor](https://img.shields.io/badge/motor-YIO--3-purple)](https://github.com/bitchballout/yoio-motor)
 [![Brasileiro](https://img.shields.io/badge/origem-Brasil-green)](https://yoio.is-a.bot)
@@ -23,6 +23,19 @@ Um chatbot brasileiro, de código aberto, feito com regras e sem IA, tentando se
 ---
 
 Homepage oficial: https://yoio.is-a.bot/
+
+## 13.3: motor treinado
+
+Corpus limpo de **128 frases do dia a dia** (809 palavras, escritas/
+curadas pro projeto, sem copiar texto protegido) alimentando
+Montador, Markov, Markov bidirecional, relações, Blocos e HMM
+(subconjunto + gíria com pré-POS). Grafo de relações ampliado
+(mar → nadar, estudar → aprender, saudade → lembrar; 324 temas com
+relação depois do treino) e filtro novo de coerência: frase,
+história e opinião tortas não saem mais — “monta uma frase sobre
+café” e “história sobre o mar” saem coerentes e estudar não sai
+ruim. Bateria de 50 frases: 49/50 no harness. Manda `!treino` pra
+ver os números. Ainda Yoio 3.0 Hummingbird, sem IA e sem lib nova.
 
 ## 13.2: ele te vê melhor (preparo do bem-te-vi-1)
 
@@ -248,7 +261,7 @@ Quem controla o yoio? **As regras decidem, o Markov monta o texto.** Sem IA.
 O **yoio** é um chatbot brasileiro, de código aberto, pessoal, gratuito e não comercial, construído inteiramente com regras. Não utiliza inteligência artificial nem modelos de linguagem: ele aprende com a conversa, monta as próprias frases com um motor de Markov, pesquisa por dentro e responde com o jeito dele.
 
 - **Modelo:** Yoio 3.0 Hummingbird (Beija-Flor)
-- **Versão atual:** 13.2
+- **Versão atual:** 13.3
 - **Motor:** YIO-3, terceira geração (repositório [yoio-motor](https://github.com/bitchballout/yoio-motor))
 - **Plataforma:** Android nativo em Java, sem WebView no app principal
 - **Conta:** login só com username + senha, sem e-mail; nome de exibição separado do @username (ele pergunta “qual e seu nome!” uma vez), dados da conta no chat e chats sincronizados no banco (yoio.is-a.bot/conta)

@@ -1,0 +1,1 @@
+13.3: trained engine — a clean corpus of 128 everyday sentences feeding sentence building, a bigger relation graph (sea pulls swim, studying pulls learn) and a coherence filter: broken sentences, stories and opinions no longer get out. Send !treino to see the numbers. Still Yoio 3.0 Hummingbird, no AI, no new library.

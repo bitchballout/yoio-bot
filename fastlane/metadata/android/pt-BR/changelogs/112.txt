@@ -1,0 +1,1 @@
+13.3: motor treinado — corpus limpo de 128 frases do dia a dia alimentando a montagem, grafo de relações maior (mar puxa nadar, estudar puxa aprender) e filtro de coerência: frase, história e opinião tortas não saem mais. Manda !treino pra ver os números. Ainda Yoio 3.0 Hummingbird, sem IA e sem biblioteca nova.

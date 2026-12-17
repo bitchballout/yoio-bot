@@ -404,3 +404,29 @@ Yoio 3.0 Hummingbird, motor YIO-3 Leve/Normal/Max):
   “o que eu falei sobre X” cita trecho real das conversas salvas e
   o contexto buscado aquece tema/relações antes de opinar. Apagar
   na tela de memória tira do índice — não volta como contexto.
+
+## 13.3 — Treino do motor (corpus limpo + relações)
+
+`motor/Treino.java`: 128 frases naturais do dia a dia (809
+palavras), escritas/curadas pro projeto sem copiar texto
+protegido, aplicadas uma vez por motor (idempotente) no
+Montador, Markov, MarkovBidirecional, Relacoes, Blocos e HMM
+(subconjunto de 1 a cada 4 + exemplos de gíria/abreviação
+etiquetados pela forma normalizada pré-POS; o original da pessoa
+nunca é alterado). É material de montagem, não resposta pronta:
+a frase final continua montada, filtrada e reranqueada.
+
+- **Relações**: sementes do dia a dia ampliadas em
+  `motor/Relacoes.java` (mar → nadar, estudar → aprender,
+  saudade → lembrar, história → contar…); depois do treino são
+  324 temas com relação (co-ocorrência do corpus incluída).
+- **Coerência**: `Motor.fraseMontadaCoerente` (encaixe inteiro no
+  Tabu, verbo, sem bloco desconhecido, no máximo 2 verbos) +
+  `tocaRelacao` (texto sobre tema toca relação forte dele) +
+  história só passa com cada frase coerente; senão as variantes
+  PCFG/relação assumem. Opinião limitada a 12 palavras e 2
+  verbos, com penalidade de comprimento no reranking.
+- **Velocidade**: rodadas de opinião e tentativas do Montador
+  reduzidas pro corpus maior não deixar a resposta lenta
+  (opinião ~0,6–0,9s no harness aquecido).
+- `!treino` mostra os números reais no chat.

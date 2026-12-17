@@ -52,6 +52,7 @@ próxima resposta curta vira o nome. Também dá pra editar em
 | `!status` | Versão, motor e variante atual (Leve/Normal/Max), contagem por comando e histórico recente |
 | `!modelo` | Mostra a variante de modelo atual e as três opções |
 | `!modelo leve` / `!modelo normal` / `!modelo max` | Troca a variante do motor YIO-3 (salva no aparelho; também em Configurações → Modelo). Leve: rápido e quietinho, pra celular fraco e bateria. Normal: o equilíbrio de sempre (padrão). Max: pensa mais antes de falar, frase mais elaborada. Trocar não apaga memória nem conta |
+| `!treino` | Números reais do treino do motor (frases, palavras, relações, corpus) |
 | `!variantes café` | A mesma ideia em frases diferentes (variantes de frase, não de modelo; quantidade segue a variante) |
 | `!comandos` / `!ajuda` | Lista de comandos |
 | `!zoar <tema>` | Desciclopédia, rotulada como paródia, nunca fonte séria |
