@@ -8,7 +8,7 @@
 
 Um chatbot brasileiro, de código aberto, feito com regras e sem IA, tentando ser comunicativo para o mundo todo.
 
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-13.6-brightgreen)](https://github.com/bitchballout/yoio-bot/releases)
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-13.7-brightgreen)](https://github.com/bitchballout/yoio-bot/releases)
 [![Modelo](https://img.shields.io/badge/modelo-Yoio%203.0%20Hummingbird-blue)](https://yoio.is-a.bot/sobre)
 [![Motor](https://img.shields.io/badge/motor-YIO--3-purple)](https://github.com/bitchballout/yoio-motor)
 [![Brasileiro](https://img.shields.io/badge/origem-Brasil-green)](https://yoio.is-a.bot)
@@ -23,6 +23,20 @@ Um chatbot brasileiro, de código aberto, feito com regras e sem IA, tentando se
 ---
 
 Homepage oficial: https://yoio.is-a.bot/
+
+## 13.7: preparo bem-te-vi-1 (mais mil variantes da negação)
+
+A negação seca agora é combinatória: verbo de ação externa ×
+objeto/serviço × forma (pra mim/por mim/no meu/na minha e
+equivalentes) nas 6 línguas latinas, 84.904 combinações dos
+padrões. "cancela minha assinatura do netflix", "transfere um
+pix pra mim", "agenda uma consulta pra mim", "post a photo on
+my instagram" levam o mesmo "não. você tem mão pra isso."
+Pesquisar, recomendar, opinar e conversar continuam valendo:
+amostra de 120 variantes negando e 39 frases normais sem
+negar, no TesteMotor e no teste online do site. Ainda Yoio 3.0
+Hummingbird, motor YIO-3, sem IA e sem lib nova. bem-te-vi-1
+continua plano.
 
 ## 13.6: preparo bem-te-vi-1 (não. você tem mão pra isso)
 
@@ -295,7 +309,7 @@ Quem controla o yoio? **As regras decidem, o Markov monta o texto.** Sem IA.
 O **yoio** é um chatbot brasileiro, de código aberto, pessoal, gratuito e não comercial, construído inteiramente com regras. Não utiliza inteligência artificial nem modelos de linguagem: ele aprende com a conversa, monta as próprias frases com um motor de Markov, pesquisa por dentro e responde com o jeito dele.
 
 - **Modelo:** Yoio 3.0 Hummingbird (Beija-Flor)
-- **Versão atual:** 13.6
+- **Versão atual:** 13.7
 - **Motor:** YIO-3, terceira geração (repositório [yoio-motor](https://github.com/bitchballout/yoio-motor))
 - **Plataforma:** Android nativo em Java, sem WebView no app principal
 - **Conta:** login só com username + senha, sem e-mail; nome de exibição separado do @username (ele pergunta “qual e seu nome!” uma vez), dados da conta no chat e chats sincronizados no banco (yoio.is-a.bot/conta)
