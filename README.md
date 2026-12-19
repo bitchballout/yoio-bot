@@ -8,7 +8,7 @@
 
 Um chatbot brasileiro, de código aberto, feito com regras e sem IA, tentando ser comunicativo para o mundo todo.
 
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-13.11-brightgreen)](https://github.com/bitchballout/yoio-bot/releases)
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-13.12-brightgreen)](https://github.com/bitchballout/yoio-bot/releases)
 [![Modelo](https://img.shields.io/badge/modelo-Yoio%203.0%20Hummingbird-blue)](https://yoio.is-a.bot/sobre)
 [![Motor](https://img.shields.io/badge/motor-YIO--3-purple)](https://github.com/bitchballout/yoio-motor)
 [![Brasileiro](https://img.shields.io/badge/origem-Brasil-green)](https://yoio.is-a.bot)
@@ -23,6 +23,34 @@ Um chatbot brasileiro, de código aberto, feito com regras e sem IA, tentando se
 ---
 
 Homepage oficial: https://yoio.is-a.bot/
+
+## 13.12: preparo bem-te-vi-1 (prosa sem poema + 1,36 milhão de palavras)
+
+Conversa normal gera prosa: frase completa com sujeito, verbo
+conjugado e complemento, ponto final, no máximo 2 orações
+ligadas por e/mas/porque, sem qualidade empilhada, sem
+substantivo empilhado e sem fragmento com cara de verso.
+Filtro novo de prosa no reranking (`Motor.notaProsa` /
+`ehProsaConversa`, espelhado no JS do teste online) penaliza
+candidata sem verbo conjugado claro, com dois verbos sem
+ligação, longa demais ou sem fecho; tema preso da 13.11
+continua. **Poema foi removido de vez**: nenhuma rota gera
+verso, nem quando pedem poema, verso ou rima; o pedido vira
+prosa gerada no tema ("poema não, eu não faço verso. ..."),
+no app, no motor e no site. Ensino gigante de palavras:
+**1.361.444 palavras distintas** disponíveis ao gerador, sem
+duplicata na contagem e sem inchar o APK: as 422.190 da
+13.11 mais morfologia virtual gerada na hora por regra
+(paradigma verbal completo por pessoa/tempo/modo, plural
+regular e advérbio em -mente; 939.254 formas virtuais
+distintas fora da Trie, disponíveis ao gerador, ao Markov e
+ao reconhecimento, sem guardar a lista gigante). Ainda Yoio
+3.0 Hummingbird, motor YIO-3, sem IA e sem lib nova.
+Medido no harness: conversa de 16 frases sem comando em
+prosa 16/16, pedido de poema sem verso, 50 temas 50 geradas
+novas, 48 coerentes e em prosa, Bateria50 50/50, TesteMotor
+426 checks, APK 3.343.876 bytes. bem-te-vi-1 continua plano,
+nada renomeado.
 
 ## 13.11: preparo bem-te-vi-1 (tema preso + ensino máximo)
 
@@ -49,7 +77,7 @@ YIO-3, sem IA e sem lib nova. bem-te-vi-1 continua plano.
 ## 13.10: preparo bem-te-vi-1 (gera texto na conversa, sem comando)
 
 O gerador em camadas virou o caminho principal da conversa:
-opinião, conversa aberta, história e poema nascem nele, sem
+opinião, conversa aberta e história nascem nele, sem
 precisar de `!gera` (que continua como prova com placar).
 Negação seca, identidade, nome/conta/senha, jogo da velha,
 comandos, pesquisa factual, dor/acolhimento, concordância e
@@ -371,7 +399,7 @@ Quem controla o yoio? **As regras decidem, o Markov monta o texto.** Sem IA.
 O **yoio** é um chatbot brasileiro, de código aberto, pessoal, gratuito e não comercial, construído inteiramente com regras. Não utiliza inteligência artificial nem modelos de linguagem: ele aprende com a conversa, monta as próprias frases com um motor de Markov, pesquisa por dentro e responde com o jeito dele.
 
 - **Modelo:** Yoio 3.0 Hummingbird (Beija-Flor)
-- **Versão atual:** 13.11
+- **Versão atual:** 13.12
 - **Motor:** YIO-3, terceira geração (repositório [yoio-motor](https://github.com/bitchballout/yoio-motor))
 - **Plataforma:** Android nativo em Java, sem WebView no app principal
 - **Conta:** login só com username + senha, sem e-mail; nome de exibição separado do @username (ele pergunta “qual e seu nome!” uma vez), dados da conta no chat e chats sincronizados no banco (yoio.is-a.bot/conta)

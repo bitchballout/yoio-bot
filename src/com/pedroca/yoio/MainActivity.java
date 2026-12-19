@@ -295,7 +295,7 @@ public class MainActivity extends Activity {
     int drawerToken=0;
     boolean whatsNewShownThisSession=false;
     AlertDialog whatsNewDialog=null;
-    static final int WHATS_NEW_VERSION=120;
+    static final int WHATS_NEW_VERSION=121;
     String pais=""; String idioma="pt"; boolean paisFromSettings=false;
     final Runnable reminderRunnable=new Runnable(){public void run(){ checkReminders(); }};
     long answerSeqCounter=0; long answerDeliverSeq=1;
@@ -436,10 +436,11 @@ public class MainActivity extends Activity {
         TextView sub=tv("Versão "+version+" · modelo Yoio 3.0 Hummingbird (Beija-Flor) · motor YIO-3",13,muted(),false);
         sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(4),0,dp(12)); box.addView(sub);
         String[] items={
+            "13.12: preparo bem-te-vi-1 🐦 conversa em prosa, sem poema: frase completa com sujeito, verbo conjugado e complemento, no máximo 2 orações ligadas, sem qualidade empilhada e sem fragmento com cara de verso. Poema foi removido de vez, pedido de poema vira prosa gerada no tema. Ensino gigante de palavras: 1.361.444 distintas disponíveis pro gerador, paradigma verbal completo, plural e advérbio em -mente gerados na hora por regra, sem inchar o APK, treinando o Markov. Ainda Yoio 3.0 Hummingbird, motor YIO-3, sem IA e sem lib nova.",
             "13.11: preparo bem-te-vi-1 🐦 gerador preso no tema da conversa (cachorro não vira videogame, pizza não foge pra festa) e ensino máximo de palavras: 422.190 distintas pro gerador, dicionário inteiro classificado, 159.151 conjugações novas por regra, inglês básico e gírias, corpus de treino com 1.038 frases. Ainda Yoio 3.0 Hummingbird, motor YIO-3, sem IA e sem lib nova.",
-            "13.9: preparo bem-te-vi-1 🐦 ele gera texto sozinho na conversa normal, sem comando: opinião, conversa aberta, história e poema nascem no gerador em camadas (ideia, esqueleto PCFG, palavras do Markov, filtro e reranking), sem IA e sem frase pronta. Corpus de treino bem maior: 558 frases próprias, 3.227 palavras, Markov com 6.023 transições ordem 1 a 3 com backoff e pesos. Negação seca, memória, dor e pesquisa factual continuam exatas. Ainda Yoio 3.0 Hummingbird, motor YIO-3, sem lib nova.",
+            "13.9: preparo bem-te-vi-1 🐦 ele gera texto sozinho na conversa normal, sem comando: opinião, conversa aberta e história nascem no gerador em camadas (ideia, esqueleto PCFG, palavras do Markov, filtro e reranking), sem IA e sem frase pronta. Corpus de treino bem maior: 558 frases próprias, 3.227 palavras, Markov com 6.023 transições ordem 1 a 3 com backoff e pesos. Negação seca, memória, dor e pesquisa factual continuam exatas. Ainda Yoio 3.0 Hummingbird, motor YIO-3, sem lib nova.",
             "13.7: preparo bem-te-vi-1 🐦 a negação seca agora cobre mais de mil variantes de pedido: comprar, pagar, cancelar assinatura, transferir pix, agendar, postar na sua conta... não. você tem mão pra isso. Ainda Yoio 3.0 Hummingbird, motor YIO-3, sem IA e sem lib nova.",
-            "13.4: preparo bem-te-vi-1 🐦 poema agora só sai com cada verso encaixando e no tema, opinião sem avaliação repetida nem motivo solto, e \"não concordo\" responde direito. Gosto dito ele confirma e guarda, e \"ela é boa né\" ele entende pelo contexto. Ainda Yoio 3.0 Hummingbird, motor YIO-3, sem IA e sem lib nova.",
+            "13.4: preparo bem-te-vi-1 🐦 opinião sem avaliação repetida nem motivo solto, e \"não concordo\" responde direito. Gosto dito ele confirma e guarda, e \"ela é boa né\" ele entende pelo contexto. Ainda Yoio 3.0 Hummingbird, motor YIO-3, sem IA e sem lib nova.",
             "13.2: ele te vê melhor 🐦👀 (preparo, ainda Yoio 3.0 Hummingbird) — bateria fixa de 50 frases de pessoa normal rodando no motor, POS alimentando os blocos no caminho principal com concordância filtrando frase torta antes da escolha, opinião sorteando estrutura da gramática PCFG e memória de verdade: pergunta “o que eu falei sobre café?” que ele busca nas tuas conversas salvas (FTS5) e cita o trecho. Identidade, dor e jogo da velha agora respondem no motor também. Sem IA e sem lib nova.",
             "13.1: variantes de modelo 🐦✨ agora tu escolhe o jeito do motor YIO-3 nas Configurações ou com !modelo: Leve (rápido e quietinho, pra celular fraco e bateria), Normal (o equilíbrio de sempre, é o padrão) e Max (pensa mais antes de falar, frase mais elaborada). Muda de verdade: quantidade de frases candidatas, tamanho, memória de contexto e autonomia. Trocar não apaga memória nem conta. E o !variantes café continua mostrando a mesma ideia em frases diferentes. Sem IA e sem lib nova.",
             "13.0: motor YIO-3 🐦✨ nova geração do cérebro de regras, ainda por trás do Yoio 3.0 Hummingbird e ainda sem IA. Agora ele monta frase por pipeline: descobre a ideia num grafo de relações aprendidas (café puxa acordar), sorteia o esqueleto numa gramática probabilística (PCFG), escreve com Markov bidirecional + realizador de português que conjuga o verbo, e o Tabu de Blocos filtra concordância e repetição. Manda !variantes café pra ver a mesma ideia em frases diferentes: “eu preciso de café pra acordar”, “sem café eu não acordo direito”… Sem lib nova.",
@@ -464,10 +465,10 @@ public class MainActivity extends Activity {
             "10.3: comando chance e comandos de zap bot — !chance, !dado, !moeda, !escolhe, !numero, !sorteio, !ship, !sorte, !azar, !nivel, !qi, !beleza, !crush, !senha e !status, com porcentagem aleatória (random.org, fallback local), ship consistente no dia, histórico e estatísticas em Configurações. Manda !chance eu passar ou qual a chance de chover hoje.",
             "10.2: pop-up da senha atual — ao gerar a senha, aparece a janela: sua senha atual, por favor não revele a ninguém.",
             "10.1: página de país na primeira abertura (BR e EUA em botões circulares, Search pra qualquer outro país do mundo), vários idiomas na tela de entrada, ele fala e pesquisa na língua do país do usuário, e botão Gerar senha com números aleatórios do random.org — senha própria de 8 dígitos, gerada na hora. Troca de país/idioma fica nas Configurações.",
-            "YIO-2 aberto na 10.0 ✨ nova geração do motor de regras por trás do Yoio 3.0 Hummingbird: Markov pra tudo (monta texto, poema e história, escolhe texto e monta opinião falando se acha bom ou ruim), contexto longo, QnA sem chutar, memória de fatos e decisão por confiança — sem IA, sem LLM e sem resposta pronta ensaiada.",
+            "YIO-2 aberto na 10.0 ✨ nova geração do motor de regras por trás do Yoio 3.0 Hummingbird: Markov pra tudo (monta texto e história, escolhe texto e monta opinião falando se acha bom ou ruim), contexto longo, QnA sem chutar, memória de fatos e decisão por confiança — sem IA, sem LLM e sem resposta pronta ensaiada.",
             "Opinião com avaliação montada: pergunta “você acha que IA é bom?” e agora ele monta a frase falando se acha bom ou ruim — a avaliação sai do que ele aprendeu (conversa, dicionário, memória e gostos), varia e não é resposta pronta ensaiada.",
             "Markov também na opinião: pergunta tipo “você acha que IA é bom?” agora ele monta a resposta palavra por palavra do dicionário, da memória e da conversa — sem pesquisar, sem IA e sem resposta pronta ensaiada. Fato continua pesquisando pra não inventar.",
-            "Markov pra tudo: ele monta texto, poema e história palavra por palavra do que aprendeu (conversa, dicionário e pesquisa cortada), escolhe texto pela fluência e monta a resposta quando não tem fonte confiante — sem IA e sem resposta pronta ensaiada. Manda “monta um texto de 10 palavras sobre lore”, “faz um poema sobre neon” ou “escolhe um texto sobre lore”.",
+            "Markov pra tudo: ele monta texto e história palavra por palavra do que aprendeu (conversa, dicionário e pesquisa cortada), escolhe texto pela fluência e monta a resposta quando não tem fonte confiante — sem IA e sem resposta pronta ensaiada. Manda “monta um texto de 10 palavras sobre lore” ou “escolhe um texto sobre lore”.",
             "Comando wifi: abre o painel pra conectar numa rede grátis/aberta.",
             "Pacote offline + cache: sem wifi ele responde do conhecimento guardado e das pesquisas antigas.",
             "Ordem corrigida: mandando várias mensagens, ele responde na ordem que tu mandou.",
@@ -1476,7 +1477,7 @@ public class MainActivity extends Activity {
         settingRow(box,"Sistemas e chips",YOIO_SYSTEMS.length+" sistemas e "+YOIO_CHIPS.length
             +" chips internos trabalhando juntos, sem ferramenta aparecendo no chat.",null);
         settingRow(box,"Falares",YOIO_FALARES.length+" jeitos de falar gerados; agora: "+falarAtual()+".",null);
-        settingRow(box,"Funções",YOIO_FUNCTIONS.length+" funções novas: ideias, diário, revisão e humor do dia, desafios, história interativa, flashcards, comparador, planejador, nomes, poema, debate, projetos e rotina.",null);
+        settingRow(box,"Funções",YOIO_FUNCTIONS.length+" funções novas: ideias, diário, revisão e humor do dia, desafios, história interativa, flashcards, comparador, planejador, nomes, prosa no tema, debate, projetos e rotina.",null);
         settingRow(box,"Points e APIs",yoioPointsTotal()+" points ("+YOIO_POINTS_EXTERNAL.length
             +" endpoints externos + "+YOIO_POINTS_INTERNAL.length+" rotas internas) e "
             +apisLigadas().length+" APIs ligadas, com fallback entre fontes.",null);
@@ -7965,8 +7966,6 @@ public class MainActivity extends Activity {
         if(m.find()) return "sentiment:"+m.group(1).trim();
         m=Pattern.compile("^(?:citacoes|citacao|frases)(?:\\s+de|\\s+do|\\s+da)\\s+(.+)$").matcher(t);
         if(m.find()) return "wikiquote:"+m.group(1).trim();
-        m=Pattern.compile("^(?:poema|poesia)\\s+(.+)$").matcher(t);
-        if(m.find()) return "poetry:"+m.group(1).trim();
         m=Pattern.compile("^(?:estatisticas do nome|estatistica do nome|nome estatisticas)\\s+(.+)$").matcher(t);
         if(m.find()) return "namestats:"+m.group(1).trim();
         m=Pattern.compile("^(?:universidades|universidade)(?:\\s+em|\\s+de|\\s+do|\\s+da)?\\s+(.+)$").matcher(t);
@@ -10568,7 +10567,7 @@ public class MainActivity extends Activity {
         "web","fact","dict","dictsyn","dictant","dictinformal","slang","image","site","chrome","fandom",
         "weather","air","place","cep","ddd","bank","ibge","holidays","music","serie","book","country",
         "translate","apertium","fx","quote","advice","trivia","jokeapi","dadjoke","hn","stack",
-        "crossref","openalex","pubmed","arxiv","europepmc","nobel","zoar","archive","ddg","emoji","jisho","kanji","faker","sentiment","wikiquote","poetry",
+        "crossref","openalex","pubmed","arxiv","europepmc","nobel","zoar","archive","ddg","emoji","jisho","kanji","faker","sentiment","wikiquote",
         "namestats","universities","randomword","qr","shorten","spell","tatoeba","rhymebrain",
         "poke","quake","species","pubchem","catfact","dogphoto","bored","useless","crypto","stock",
         "selic","historytoday","art","radio","worldbank","fipe","gitlab","devto","mastodon","bluesky",
@@ -10576,7 +10575,7 @@ public class MainActivity extends Activity {
         "digimon","rickmorty","swapi","ghibli","foodproduct","myip","waves","timeapi","chuck","dummy",
         "sun","met","lyrics","cover","musicbrainz","audius","mixcloud","listenbrainz","genrenator",
         "xkcd","news","wttr","microlink","wayback","audiofree","ideias","diario","revisao","humordia","desafio",
-        "historia","flashcards","comparador","planejador","nomes","poema","debate","projetos","rotina"};
+        "historia","flashcards","comparador","planejador","nomes","prosa","debate","projetos","rotina"};
     int yoioPointsTotal(){ return YOIO_POINTS_EXTERNAL.length+YOIO_POINTS_INTERNAL.length; }
 
     // ---- APIs sem chave ligadas (lista completa em apisList) ----
@@ -10590,7 +10589,7 @@ public class MainActivity extends Activity {
             "DuckDuckGo Instant Answer","Bing (busca web tradicional)","DuckDuckGo Lite","Marginalia (chave pública compartilhada)","RhymeBrain","ZenQuotes","Quotable (espelho comunitário)",
             "Advice Slip","Open Trivia Database","Hacker News (Algolia)","Stack Exchange","Crossref",
             "Internet Archive","Sunrise-Sunset","EmojiHub","Jisho","KanjiAPI","MET Norway",
-            "icanhazdadjoke","FakerAPI","text-processing.com","Wikiquote","PoetryDB","Agify",
+            "icanhazdadjoke","FakerAPI","text-processing.com","Wikiquote","Agify",
             "Genderize","Nationalize","Hipolabs Universities","Random Word API","QRServer (goQR.me)","is.gd",
             "PokeAPI","USGS Terremotos","GBIF","iNaturalist","PubChem","Cat Facts","Dog CEO","Bored API",
             "Useless Facts","CoinGecko","Mercado Bitcoin","AwesomeAPI","ExchangeRate-API (open)",
@@ -11656,23 +11655,6 @@ public class MainActivity extends Activity {
             }
         }catch(Exception e){}
         return "Não encontrei citações de \""+q+"\" na Wikiquote agora.";
-    }
-    String poetryAnswer(String q){
-        try{
-            String body=httpGet("https://poetrydb.org/title/"+encUrl(q));
-            if(body!=null&&body.trim().startsWith("[")){
-                JSONArray arr=new JSONArray(body);
-                if(arr.length()>0){
-                    JSONObject p=arr.getJSONObject(0);
-                    JSONArray lines=p.optJSONArray("lines");
-                    StringBuilder sb=new StringBuilder(p.optString("title",q)+" — "+p.optString("author","")+" (trecho, em inglês):\n");
-                    if(lines!=null) for(int i=0;i<Math.min(8,lines.length());i++)
-                        sb.append(lines.optString(i)).append("\n");
-                    return sb.toString().trim()+"\nFonte: PoetryDB — https://poetrydb.org/";
-                }
-            }
-        }catch(Exception e){}
-        return "Não encontrei o poema \""+q+"\" na PoetryDB agora.";
     }
     String nameStatsAnswer(String q){
         String name=q.trim().split("\\s+")[0];
@@ -13072,7 +13054,6 @@ public class MainActivity extends Activity {
         if(kind.equals("faker")) return fakerAnswer(q);
         if(kind.equals("sentiment")) return sentimentAnswer(q);
         if(kind.equals("wikiquote")) return wikiquoteAnswer(q);
-        if(kind.equals("poetry")) return poetryAnswer(q);
         if(kind.equals("namestats")) return nameStatsAnswer(q);
         if(kind.equals("universities")) return universitiesAnswer(q);
         if(kind.equals("randomword")) return randomWordAnswer(q);
@@ -14086,6 +14067,9 @@ public class MainActivity extends Activity {
             }
             // 10.8: frase montada natural, sem verbete cru vazando
             if(out.length()>0&&!com.pedroca.yoio.motor.Autonomia.natural(out))
+                out="";
+            // 13.12: fragmento com cara de verso nao sai
+            if(out.length()>0&&motorYio1.notaProsa(out)<50)
                 out="";
             return out;
         }catch(Throwable ignored){ return ""; }
@@ -15524,6 +15508,9 @@ public class MainActivity extends Activity {
         if(maxCorpus>0.6) score-=8;
         for(String sent:cand.split("[.!?]\\s+")){
             if(sent.trim().split(" ").length<5) score-=2.5;
+            // 13.12 prosa de conversa no reranking do app
+            try{ score+=motorYio1.notaProsa(sent)/12.0; }
+            catch(Throwable ignored){}
             double ms=antiMaxCorpusSimilarity(sent,corpus);
             if(ms>0.92) return -1000;
             if(ms>0.75) score-=7;
@@ -15673,7 +15660,7 @@ public class MainActivity extends Activity {
     boolean wantsOwnText(String raw){
         String t=canonical(raw);
         return t.matches(".*\\b(monta|montar|escreve|escrever|cria|criar|inventa|inventar|faz|fazer|conta|contar)\\b.*\\b(texto|resposta|frase|historia|poema|redacao|paragrafo|conto)\\b.*")
-            ||t.matches("^(monta|escreve|cria|inventa|faz) (um|uma|o|a)? ?(texto|resposta|frase|historia|poema|conto).*")
+            ||t.matches("^(monta|escreve|cria|inventa|faz) (um|uma|o|a)? ?(texto|resposta|frase|historia|conto).*")
             ||t.contains("com suas palavras")||t.contains("com as suas palavras")
             ||t.contains("suas palavras")||t.contains("palavras dele");
     }
@@ -16875,13 +16862,15 @@ public class MainActivity extends Activity {
             return sb.toString().trim();
         }
 
-        // poema / carta / mensagem / plano / pros e contras / comparar /
+        // carta / mensagem / plano / pros e contras / comparar /
         // continuar texto: imitação máxima por regras, sem geração IA.
-        if(t.matches(".*\\b(poema|poesia|verso|versos)\\b.*")){
+        // 13.12 sem poema: pedido de poema/verso/rima vira prosa
+        // gerada no tema pelo motor, sem quebra de verso.
+        if(t.matches(".*\\b(poema|poesia|verso|versos|rima)\\b.*")){
+            String prosa=motorYio1.montarPedido(raw);
+            if(prosa!=null) return prosa;
             String topic=brainTopicPhrase(raw); if(topic.length()==0)topic="conversa";
-            StringBuilder sb=new StringBuilder("Poema meu sobre "+topic+":\n");
-            for(int i=0;i<8;i++) sb.append(markovSentence(topic.split(" ")[0],8)).append("\n");
-            return sb.toString().trim();
+            return "poema não, eu não faço verso. "+composeOwnText(topic,1).replace("\n\n"," ");
         }
         if(t.matches("^(escreve|monta|faz|cria)\\b.*\\b(carta|email|e-mail|mensagem|recado)\\b.*")){
             String topic=brainTopicPhrase(raw); if(topic.length()==0)topic="o assunto";
@@ -16920,11 +16909,11 @@ public class MainActivity extends Activity {
     }
     // ---- Sistemas novos: diario, humor do dia, desafios, historia
     // interativa, flashcards, projetos, planejador, criacao
-    // combinatoria (ideias/nomes/poema), debate e revisao do dia.
+    // combinatoria (ideias/nomes/prosa), debate e revisao do dia.
     // Tudo local, por regras, sem IA. ----
     static final String[] YOIO_FUNCTIONS={"ideias combinadas","diário","revisão do dia","humor do dia",
         "desafio do dia","história interativa","flashcards","comparador","planejador",
-        "criador de nomes/títulos","poema/rima","debate prós e contras","memória de projetos","rotina do dia"};
+        "criador de nomes/títulos","prosa no tema","debate prós e contras","memória de projetos","rotina do dia"};
     String todayKey(){ return new SimpleDateFormat("yyyy-MM-dd",Locale.US).format(new Date()); }
     String pickByDay(String[] pool){
         int seed=todayKey().hashCode();
@@ -17090,13 +17079,15 @@ public class MainActivity extends Activity {
             }
             return sb.toString();
         }
-        // Poema/rima criados
+        // 13.12 sem poema: pedido vira prosa gerada no tema
         m=Pattern.compile("^(?:cria poema|faz um poema|faz uma rima|poema criado)(?:\\s+sobre|\\s+de)?\\s+(.+)$").matcher(t);
         if(m.find()){
             String tema=m.group(1).trim();
-            return cap(tema)+" mora no meu peito,\nchega leve, sem defeito.\n"
-                +cap(tema)+" muda o meu jeito,\nfica perto, bem no leito.\n"
-                +"Se "+tema+" some um dia,\nvolto eu, com poesia.";
+            String prosa=motorYio1.montarPedido(
+                "faz um poema sobre "+tema);
+            if(prosa!=null) return prosa;
+            return "poema não, eu não faço verso. "
+                +composeOwnText(tema,1).replace("\n\n"," ");
         }
         // Debate
         m=Pattern.compile("^(?:debate|pros e contras)(?:\\s+sobre|\\s+de)?\\s+(.+)$").matcher(t);
@@ -17344,6 +17335,10 @@ public class MainActivity extends Activity {
     String brainReply(String raw){
         if(raw==null) return null;
         String t=canonical(raw);
+        if(t.matches(".*\\b(poema|poesia|verso|versos|rima)\\b.*")){
+            String prosa=motorYio1.montarPedido(raw);
+            if(prosa!=null) return prosa;
+        }
         if(t.length()==0) return null;
         if(t.equals("vocabulario")||t.contains("treina cerebro")||t.contains("treinar cerebro")
                 ||t.contains("quantas palavras voce sabe")||t.contains("seu vocabulario")){
