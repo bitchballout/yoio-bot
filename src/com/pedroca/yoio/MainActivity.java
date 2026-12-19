@@ -301,7 +301,7 @@ public class MainActivity extends Activity {
     int drawerToken=0;
     boolean whatsNewShownThisSession=false;
     AlertDialog whatsNewDialog=null;
-    static final int WHATS_NEW_VERSION=127;
+    static final int WHATS_NEW_VERSION=128;
     String pais=""; String idioma="pt"; boolean paisFromSettings=false;
     final Runnable reminderRunnable=new Runnable(){public void run(){ checkReminders(); }};
     long answerSeqCounter=0; long answerDeliverSeq=1;
@@ -489,6 +489,7 @@ public class MainActivity extends Activity {
         TextView sub=tv("Versão "+version+" · modelo Yoio 3.0 Hummingbird (Beija-Flor) · motor YIO-3",13,muted(),false);
         sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(4),0,dp(12)); box.addView(sub);
         String[] items={
+            "13.19: ícone corrigido 🐰💚 preparo bem-te-vi-1, ainda Yoio 3.0 Hummingbird. Na tela de atualização o ícone aparecia cortado, só um pedaço verde com os olhos: o desenho encostava na borda da zona segura do adaptive icon e a máscara redonda do Android cortava. Agora o logo fica dentro da zona segura, completo em círculo, squircle e quadrado arredondado, com margem nos ícones legados também. Mesma identidade, só enquadramento. Sem IA e sem lib nova.",
             "13.18: Microlink no yoio 🔗📸 preparo bem-te-vi-1, ainda Yoio 3.0 Hummingbird. Mandou um link na conversa, ele busca no Microlink (sem chave, sem pagar) título, descrição, imagem e o print da página e mostra card de prévia Material You clicável, sem despejar texto cru. Pediu “print do site yoio.is-a.bot”, ele mostra a imagem real da página no card. Pesquisa também pode ganhar prévia da fonte, com cache por link e timeout curto: se a API falhar, a resposta segue com o card de sempre. Prévia e print não são ação externa, não levam negação seca. E saiu o menu de navegação de baixo e o botão + embaixo do input: conversa limpa Material You 3, com conversas, nova conversa e configurações no topo e no drawer. Sem IA e sem lib nova.",
             "13.17: mais Material You no app 🎨 preparo bem-te-vi-1, ainda Yoio 3.0 Hummingbird. Cor dinâmica do sistema no Android 12+ (a paleta do aparelho entra, com o verde neon do yoio de base e fallback), formas M3 com cantos bem arredondados e variados, chips tonais, botões filled/tonal/outlined, FAB de nova conversa, navigation bar no celular e navigation rail em tela larga, cards tonais sem borda dura, ripple e estado pressionado/selecionado visível, tipografia e espaçamento M3. Tema segue o sistema por padrão (claro/escuro), com Claro/Escuro/Sistema em Personalização → Tema. Olhos neon e conversa real continuam, nada corporativo. Sem IA e sem lib nova.",
             "13.16: preparo bem-te-vi-1 🐦 as cinco soluções pra ele gerar sozinho, todas aplicadas: Markov bidirecional ponderado ao redor do tema e da âncora, gramática PCFG aprendida das estruturas da conversa (probabilidade real), dezenas de candidatas reranqueadas duro por fluência de bigramas, corpus de conversa bem maior (2.859 frases próprias) e realizador de português reforçado (artigo, contração, concordância e plural). Prosa sem poema, tema preso, texto longo e blacklist com contexto continuam. Ainda Yoio 3.0 Hummingbird, motor YIO-3, sem IA e sem lib nova.",
@@ -986,7 +987,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/13.18 (Android)");
+                c.setRequestProperty("User-Agent","yoio/13.19 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String digitos=readAll(c).replaceAll("[^0-9]","");
                     if(digitos.length()>=8){ senha=digitos.substring(0,8); via=true; }
@@ -1016,7 +1017,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/13.18 (Android)");
+                c.setRequestProperty("User-Agent","yoio/13.19 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String resp=readAll(c);
                     String digitos=resp.replaceAll("[^0-9]","");
@@ -1384,7 +1385,7 @@ public class MainActivity extends Activity {
     String versaoAtual(){
         try{ String v=getPackageManager().getPackageInfo(getPackageName(),0).versionName;
             if(v!=null&&v.length()>0) return v; }catch(Exception ignored){}
-        return "13.18";
+        return "13.19";
     }
     boolean versaoMaisNova(String remota,String local){
         try{ String[] a=remota.trim().split("\\."), b=local.trim().split("\\.");
@@ -3455,7 +3456,7 @@ public class MainActivity extends Activity {
             java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                 "https://www.random.org/integers/?num=1&min=0&max=100&col=1&base=10&format=plain&rnd=new").openConnection();
             c.setConnectTimeout(2500); c.setReadTimeout(2500);
-            c.setRequestProperty("User-Agent","yoio/13.18 (Android)");
+            c.setRequestProperty("User-Agent","yoio/13.19 (Android)");
             java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
             String line=br.readLine(); br.close();
             if(line!=null){ int v=Integer.parseInt(line.trim()); if(v>=0&&v<=100) return v; }
@@ -4343,7 +4344,7 @@ public class MainActivity extends Activity {
                     java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                         "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                     c.setConnectTimeout(2500); c.setReadTimeout(2500);
-                    c.setRequestProperty("User-Agent","yoio/13.18 (Android)");
+                    c.setRequestProperty("User-Agent","yoio/13.19 (Android)");
                     java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
                     String line=br.readLine(); br.close();
                     if(line!=null){ String d=line.replaceAll("[^0-9]",""); if(d.length()==8){ senha=d; via=true; } }
@@ -6669,7 +6670,7 @@ public class MainActivity extends Activity {
             URL u=new URL(urlStr);
             c=(HttpURLConnection)u.openConnection();
             c.setConnectTimeout(2500); c.setReadTimeout(readMs);
-            c.setRequestProperty("User-Agent","yoio/13.18 (Android)");
+            c.setRequestProperty("User-Agent","yoio/13.19 (Android)");
             c.setRequestProperty("Accept","application/json");
             int code=c.getResponseCode();
             if(code<200||code>=300) return null;
