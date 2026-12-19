@@ -11,6 +11,12 @@ import android.graphics.Color;
 import android.graphics.Outline;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.RippleDrawable;
+import android.graphics.drawable.StateListDrawable;
+import android.content.res.ColorStateList;
+import android.content.res.Configuration;
+import android.os.Build;
 import android.os.Bundle;
 import android.net.Uri;
 import android.os.Handler;
@@ -295,7 +301,7 @@ public class MainActivity extends Activity {
     int drawerToken=0;
     boolean whatsNewShownThisSession=false;
     AlertDialog whatsNewDialog=null;
-    static final int WHATS_NEW_VERSION=125;
+    static final int WHATS_NEW_VERSION=126;
     String pais=""; String idioma="pt"; boolean paisFromSettings=false;
     final Runnable reminderRunnable=new Runnable(){public void run(){ checkReminders(); }};
     long answerSeqCounter=0; long answerDeliverSeq=1;
@@ -331,18 +337,65 @@ public class MainActivity extends Activity {
     ProgressBar trainingProgress=null;
     Chat trainingTarget=null;
 
-    int bg(){return dark?Color.rgb(20,22,20):Color.WHITE;}
-    int surface(){return dark?Color.rgb(35,38,35):Color.rgb(244,246,243);}
-    int tonal(){return dark?Color.rgb(48,58,50):Color.rgb(224,235,225);}
-    int textC(){return dark?Color.rgb(240,242,240):Color.rgb(28,30,28);}
-    int muted(){return dark?Color.rgb(170,175,170):Color.rgb(110,115,110);}
+    // ---- 13.17 Material You (M3) de verdade, sem lib nova ----
+    // Cor dinamica do sistema (Android 12+, system_accent/neutral)
+    // com o verde neon do yoio como base/fallback. Escolha manual
+    // de cor em Personalizacao continua vencendo a dinamica.
+    boolean corDinamica(){ return Build.VERSION.SDK_INT>=31
+        &&"verde".equals(prefs==null?"verde":prefs.getString("cfg:accent","verde")); }
+    int sysCor(String nome,int fallback){
+        if(Build.VERSION.SDK_INT<31) return fallback;
+        try{ int id=getResources().getIdentifier(nome,"color","android");
+            if(id!=0) return getResources().getColor(id,getTheme());
+        }catch(Throwable ignored){}
+        return fallback;
+    }
+    int mistura(int a,int b,float t){ // t=0 a, t=1 b
+        return Color.rgb(
+            Math.round(Color.red(a)+(Color.red(b)-Color.red(a))*t),
+            Math.round(Color.green(a)+(Color.green(b)-Color.green(a))*t),
+            Math.round(Color.blue(a)+(Color.blue(b)-Color.blue(a))*t));
+    }
+    int neonYoio(){ return dark?Color.rgb(150,255,116):Color.rgb(46,125,50); }
+    int bg(){ if(corDinamica()) return sysCor(dark?"system_neutral1_900":"system_neutral1_50",
+            dark?Color.rgb(18,20,18):Color.rgb(247,250,245));
+        return dark?Color.rgb(18,20,18):Color.rgb(247,250,245); }
+    int surface(){ // surfaceContainerLow M3
+        if(corDinamica()) return sysCor(dark?"system_neutral2_800":"system_neutral2_100",
+            dark?Color.rgb(34,38,34):Color.rgb(238,244,237));
+        return dark?Color.rgb(34,38,34):Color.rgb(238,244,237); }
+    int surfaceAlta(){ // surfaceContainerHigh
+        if(corDinamica()) return sysCor(dark?"system_neutral2_700":"system_neutral2_50",
+            dark?Color.rgb(46,52,46):Color.rgb(228,238,227));
+        return dark?Color.rgb(46,52,46):Color.rgb(228,238,227); }
+    int tonal(){ // primaryContainer: dinamica misturada ao neon yoio
+        int base=dark?Color.rgb(38,66,42):Color.rgb(205,238,204);
+        if(corDinamica()){ int dyn=sysCor(dark?"system_accent1_800":"system_accent1_100",base);
+            return mistura(dyn,neonYoio(),dark?0.22f:0.18f); }
+        return base; }
+    int textC(){ if(corDinamica()) return sysCor(dark?"system_neutral1_50":"system_neutral1_900",
+            dark?Color.rgb(238,242,238):Color.rgb(24,29,24));
+        return dark?Color.rgb(238,242,238):Color.rgb(24,29,24); }
+    int muted(){ if(corDinamica()) return sysCor(dark?"system_neutral2_200":"system_neutral2_700",
+            dark?Color.rgb(178,186,178):Color.rgb(86,96,86));
+        return dark?Color.rgb(178,186,178):Color.rgb(86,96,86); }
+    int outlineM3(){ return dark?Color.argb(90,200,215,200):Color.argb(80,70,95,70); }
     int accent(){
         String c=prefs==null?"verde":prefs.getString("cfg:accent","verde");
         if("azul".equals(c)) return dark?Color.rgb(144,202,249):Color.rgb(25,118,210);
         if("roxo".equals(c)) return dark?Color.rgb(206,147,216):Color.rgb(123,31,162);
         if("rosa".equals(c)) return dark?Color.rgb(244,143,177):Color.rgb(194,24,91);
+        if(corDinamica()){ int dyn=sysCor(dark?"system_accent1_200":"system_accent1_600",
+            dark?Color.rgb(165,214,167):Color.rgb(46,125,50));
+            return mistura(dyn,neonYoio(),0.35f); } // sistema + neon yoio
         return dark?Color.rgb(165,214,167):Color.rgb(46,125,50);
     }
+    int sobreAccent(){ return dark?Color.rgb(10,40,14):Color.WHITE; }
+    boolean sistemaEscuro(){
+        return (getResources().getConfiguration().uiMode
+            &Configuration.UI_MODE_NIGHT_MASK)==Configuration.UI_MODE_NIGHT_YES; }
+    boolean telaLarga(){ return getResources().getDisplayMetrics().widthPixels
+        >=dp(600); } // navigation rail em vez de bar
     boolean cfgBool(String k,boolean d){return prefs==null?d:prefs.getBoolean("cfg:"+k,d);}
     String cfgStr(String k,String d){return prefs==null?d:prefs.getString("cfg:"+k,d);}
     int cfgInt(String k,int d){return prefs==null?d:prefs.getInt("cfg:"+k,d);}
@@ -436,6 +489,7 @@ public class MainActivity extends Activity {
         TextView sub=tv("Versão "+version+" · modelo Yoio 3.0 Hummingbird (Beija-Flor) · motor YIO-3",13,muted(),false);
         sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(4),0,dp(12)); box.addView(sub);
         String[] items={
+            "13.17: mais Material You no app 🎨 preparo bem-te-vi-1, ainda Yoio 3.0 Hummingbird. Cor dinâmica do sistema no Android 12+ (a paleta do aparelho entra, com o verde neon do yoio de base e fallback), formas M3 com cantos bem arredondados e variados, chips tonais, botões filled/tonal/outlined, FAB de nova conversa, navigation bar no celular e navigation rail em tela larga, cards tonais sem borda dura, ripple e estado pressionado/selecionado visível, tipografia e espaçamento M3. Tema segue o sistema por padrão (claro/escuro), com Claro/Escuro/Sistema em Personalização → Tema. Olhos neon e conversa real continuam, nada corporativo. Sem IA e sem lib nova.",
             "13.16: preparo bem-te-vi-1 🐦 as cinco soluções pra ele gerar sozinho, todas aplicadas: Markov bidirecional ponderado ao redor do tema e da âncora, gramática PCFG aprendida das estruturas da conversa (probabilidade real), dezenas de candidatas reranqueadas duro por fluência de bigramas, corpus de conversa bem maior (2.859 frases próprias) e realizador de português reforçado (artigo, contração, concordância e plural). Prosa sem poema, tema preso, texto longo e blacklist com contexto continuam. Ainda Yoio 3.0 Hummingbird, motor YIO-3, sem IA e sem lib nova.",
             "13.15: preparo bem-te-vi-1 🐦 blacklist com contexto do assunto: a negação seca só dispara com ação externa ou conta confirmada no assunto (serviço, conta ou dinheiro + pedido dirigido pra ele fazer). Conversa, história, opinião, dúvida e texto longo bloqueiam a blacklist, palavra da lista no meio da história não é pedido. Pedido curto de comprar, cancelar assinatura, transferir pix, postar na tua conta ou pagar boleto continua levando o “não. você tem mão pra isso.” Ainda Yoio 3.0 Hummingbird, motor YIO-3, sem IA e sem lib nova.",
             "13.14: preparo bem-te-vi-1 🐦 ele pega o texto todo: mensagem longa é segmentada em orações e assuntos, ele guarda começo, meio e fim na memória e responde em prosa cobrindo vários assuntos mais a pergunta final. Cansaço, tristeza e dor em texto longo viram um dos assuntos, não a resposta inteira; mensagem curta continua igual. Ainda Yoio 3.0 Hummingbird, motor YIO-3, sem IA e sem lib nova.",
@@ -537,15 +591,72 @@ public class MainActivity extends Activity {
         whatsNewDialog.show();
     }
 
-    GradientDrawable round(int color,float r){
-        GradientDrawable g=new GradientDrawable(); g.setColor(color); g.setCornerRadius(dp(r)); return g;
+    // Formas M3: canto generoso (r pequeno cresce), ripple e
+    // estado pressionado/selecionado em tudo que usa round().
+    float raioM3(float r){ if(r>=999) return 999; if(r<=0) return 0;
+        return Math.min(32f,r*1.45f+4f); }
+    GradientDrawable formaM3(int color,float r){
+        GradientDrawable g=new GradientDrawable(); g.setColor(color);
+        g.setCornerRadius(dp(raioM3(r))); return g;
     }
-    GradientDrawable strokeRound(int color,int stroke,float r){
-        GradientDrawable g=round(color,r); g.setStroke(dp(1),stroke); return g;
+    Drawable comRipple(int color,float r){
+        GradientDrawable normal=formaM3(color,r);
+        int apertado=mistura(color,accent(),0.28f);
+        GradientDrawable pressed=formaM3(apertado,r);
+        StateListDrawable estados=new StateListDrawable();
+        estados.addState(new int[]{android.R.attr.state_pressed},pressed);
+        estados.addState(new int[]{android.R.attr.state_selected},pressed);
+        estados.addState(new int[]{},normal);
+        int rippleCor=Color.argb(70,Color.red(accent()),Color.green(accent()),Color.blue(accent()));
+        return new RippleDrawable(ColorStateList.valueOf(rippleCor),estados,formaM3(Color.WHITE,r));
+    }
+    Drawable round(int color,float r){ return comRipple(color,r); }
+    Drawable roundVariado(int color,float tl,float tr,float br,float bl){
+        // cantos variados M3 (balao, drawer, card expressivo)
+        float[] raios={dp(tl),dp(tl),dp(tr),dp(tr),dp(br),dp(br),dp(bl),dp(bl)};
+        GradientDrawable normal=new GradientDrawable(); normal.setColor(color);
+        normal.setCornerRadii(raios);
+        GradientDrawable pressed=new GradientDrawable();
+        pressed.setColor(mistura(color,accent(),0.28f)); pressed.setCornerRadii(raios);
+        StateListDrawable estados=new StateListDrawable();
+        estados.addState(new int[]{android.R.attr.state_pressed},pressed);
+        estados.addState(new int[]{android.R.attr.state_selected},pressed);
+        estados.addState(new int[]{},normal);
+        GradientDrawable mascara=new GradientDrawable(); mascara.setColor(Color.WHITE);
+        mascara.setCornerRadii(raios);
+        int rippleCor=Color.argb(70,Color.red(accent()),Color.green(accent()),Color.blue(accent()));
+        return new RippleDrawable(ColorStateList.valueOf(rippleCor),estados,mascara);
+    }
+    Drawable strokeRound(int color,int stroke,float r){
+        // outlined M3: borda fina outlineVariant, sem borda dura
+        GradientDrawable normal=formaM3(color,r);
+        normal.setStroke(Math.max(1,dp(1)),outlineM3());
+        GradientDrawable pressed=formaM3(mistura(color,accent(),0.18f),r);
+        pressed.setStroke(Math.max(1,dp(1)),accent());
+        StateListDrawable estados=new StateListDrawable();
+        estados.addState(new int[]{android.R.attr.state_pressed},pressed);
+        estados.addState(new int[]{android.R.attr.state_focused},pressed);
+        estados.addState(new int[]{},normal);
+        int rippleCor=Color.argb(50,Color.red(accent()),Color.green(accent()),Color.blue(accent()));
+        return new RippleDrawable(ColorStateList.valueOf(rippleCor),estados,formaM3(Color.WHITE,r));
     }
     TextView tv(String s,float size,int color,boolean bold){
         TextView t=new TextView(this); t.setText(s); t.setTextSize(size); t.setTextColor(color);
-        if(bold)t.setTypeface(Typeface.DEFAULT_BOLD); return t;
+        // tipografia M3: medium nos titulos, regular no corpo
+        t.setTypeface(Typeface.create(bold?"sans-serif-medium":"sans-serif",
+            bold?Typeface.BOLD:Typeface.NORMAL));
+        t.setLineSpacing(0,1.18f);
+        if(size>=20) t.setLetterSpacing(-0.01f);
+        return t;
+    }
+    // Chip tonal M3 (selecionado = filled accent)
+    TextView chipM3(String s,boolean selecionado){
+        TextView t=tv(s,14,selecionado?sobreAccent():textC(),true);
+        t.setGravity(Gravity.CENTER);
+        t.setBackground(round(selecionado?accent():tonal(),999));
+        t.setPadding(dp(16),dp(9),dp(16),dp(9));
+        t.setSelected(selecionado); t.setClickable(true); t.setFocusable(true);
+        return t;
     }
     LinearLayout.LayoutParams lp(int w,int h){return new LinearLayout.LayoutParams(w,h);}
     LinearLayout.LayoutParams lp(int w,int h,float weight){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(w,h,weight);return p;}
@@ -572,7 +683,7 @@ public class MainActivity extends Activity {
         }catch(Throwable ignored){} }}).start();
         sanitizePrefsTypes();
         pais=prefs.getString("pais",""); idioma=prefs.getString("idioma","pt");
-        dark=prefs.getBoolean("dark",false);
+        dark=prefs.contains("dark")?prefs.getBoolean("dark",false):sistemaEscuro(); // 13.17 segue o sistema
         adblockOn=prefs.getBoolean("adblock",true);
         // 11.9: login so com username. Migra sessao antiga "@user";
         // sessao so de e-mail (link magico) nao entra mais: volta pro login.
@@ -874,7 +985,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/13.9 (Android)");
+                c.setRequestProperty("User-Agent","yoio/13.17 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String digitos=readAll(c).replaceAll("[^0-9]","");
                     if(digitos.length()>=8){ senha=digitos.substring(0,8); via=true; }
@@ -904,7 +1015,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/13.9 (Android)");
+                c.setRequestProperty("User-Agent","yoio/13.17 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String resp=readAll(c);
                     String digitos=resp.replaceAll("[^0-9]","");
@@ -1025,8 +1136,9 @@ public class MainActivity extends Activity {
 
     TextView iconBtn(String s){
         TextView t=tv(s,22,textC(),false); t.setGravity(Gravity.CENTER);
-        t.setBackground(round(surface(),22));
-        LinearLayout.LayoutParams p=lp(dp(44),dp(44)); p.setMargins(dp(4),0,dp(4),0); t.setLayoutParams(p);
+        t.setBackground(round(tonal(),999)); // icon button tonal M3
+        t.setClickable(true); t.setFocusable(true);
+        LinearLayout.LayoutParams p=lp(dp(48),dp(48)); p.setMargins(dp(4),0,dp(4),0); t.setLayoutParams(p);
         return t;
     }
 
@@ -1039,10 +1151,10 @@ public class MainActivity extends Activity {
         iv.setColorFilter(tintColor);
         iv.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
         iv.setPadding(dp(10),dp(10),dp(10),dp(10));
-        iv.setBackground(round(bgColor,22));
+        iv.setBackground(round(bgColor,999));
         iv.setContentDescription(desc);
         iv.setClickable(true); iv.setFocusable(true);
-        LinearLayout.LayoutParams p=lp(dp(44),dp(44)); p.setMargins(dp(4),0,dp(4),0);
+        LinearLayout.LayoutParams p=lp(dp(48),dp(48)); p.setMargins(dp(4),0,dp(4),0);
         iv.setLayoutParams(p);
         return iv;
     }
@@ -1072,6 +1184,23 @@ public class MainActivity extends Activity {
         return row;
     }
 
+    // Item de navigation bar/rail M3: pilula tonal no selecionado
+    LinearLayout navItemM3(String icone,String rotulo,boolean selecionado,
+            View.OnClickListener click){
+        LinearLayout item=new LinearLayout(this); item.setOrientation(LinearLayout.VERTICAL);
+        item.setGravity(Gravity.CENTER); item.setClickable(true); item.setFocusable(true);
+        item.setSelected(selecionado);
+        TextView ic=tv(icone,20,selecionado?accent():muted(),true);
+        ic.setGravity(Gravity.CENTER);
+        if(selecionado){ ic.setBackground(round(tonal(),999));
+            ic.setPadding(dp(18),dp(3),dp(18),dp(3)); }
+        item.addView(ic);
+        TextView lb=tv(rotulo,12,selecionado?textC():muted(),selecionado);
+        lb.setGravity(Gravity.CENTER); item.addView(lb);
+        item.setContentDescription(rotulo);
+        if(click!=null) item.setOnClickListener(click);
+        return item;
+    }
     void showMain(){
         screen="main";
         applyBars();
@@ -1079,6 +1208,7 @@ public class MainActivity extends Activity {
         root=new FrameLayout(this); root.setBackgroundColor(bg());
 
         LinearLayout main=new LinearLayout(this); main.setOrientation(LinearLayout.VERTICAL); main.setBackgroundColor(bg());
+        LinearLayout conteudo=main; // coluna da conversa (rail fica ao lado)
         // Top bar: no title, only menu / new / history
         LinearLayout top=new LinearLayout(this); top.setOrientation(LinearLayout.HORIZONTAL);
         top.setGravity(Gravity.CENTER_VERTICAL); top.setPadding(dp(14),dp(14),dp(14),dp(8));
@@ -1113,7 +1243,57 @@ public class MainActivity extends Activity {
         compWrap.addView(comp,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
         main.addView(compWrap,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
         send.setOnClickListener(new View.OnClickListener(){public void onClick(View v){sendMessage();}});
-        root.addView(main,new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.MATCH_PARENT));
+        // 13.17 M3: navigation rail (tela larga) ou navigation bar
+        // (celular) + FAB de nova conversa, sem tirar funcao nenhuma
+        View.OnClickListener irConversas=new View.OnClickListener(){
+            public void onClick(View v){ openDrawer(); }};
+        View.OnClickListener irNova=new View.OnClickListener(){
+            public void onClick(View v){ newChat(true); renderMessages(); }};
+        View.OnClickListener irConfig=new View.OnClickListener(){
+            public void onClick(View v){ showSettings(); }};
+        if(telaLarga()){
+            LinearLayout linha=new LinearLayout(this);
+            linha.setOrientation(LinearLayout.HORIZONTAL); linha.setBackgroundColor(bg());
+            LinearLayout rail=new LinearLayout(this);
+            rail.setOrientation(LinearLayout.VERTICAL); rail.setGravity(Gravity.CENTER_HORIZONTAL);
+            rail.setBackgroundColor(surface()); rail.setPadding(dp(8),dp(18),dp(8),dp(18));
+            ImageView fabRail=materialIconBtn("ic_add_material",accent(),sobreAccent(),"Nova conversa");
+            fabRail.setLayoutParams(lp(dp(56),dp(56)));
+            fabRail.setOnClickListener(irNova); rail.addView(fabRail);
+            LinearLayout n1=navItemM3("💬",tr("chats"),true,irConversas);
+            n1.setPadding(0,dp(22),0,dp(10)); rail.addView(n1,lp(dp(72),ViewGroup.LayoutParams.WRAP_CONTENT));
+            LinearLayout n2=navItemM3("⚙",tr("settings"),false,irConfig);
+            n2.setPadding(0,dp(10),0,dp(10)); rail.addView(n2,lp(dp(72),ViewGroup.LayoutParams.WRAP_CONTENT));
+            linha.addView(rail,lp(dp(88),ViewGroup.LayoutParams.MATCH_PARENT));
+            linha.addView(conteudo,lp(0,ViewGroup.LayoutParams.MATCH_PARENT,1));
+            root.addView(linha,new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.MATCH_PARENT));
+        }else{
+            root.addView(main,new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.MATCH_PARENT));
+            LinearLayout navBar=new LinearLayout(this);
+            navBar.setOrientation(LinearLayout.HORIZONTAL); navBar.setGravity(Gravity.CENTER);
+            navBar.setBackgroundColor(surface()); navBar.setElevation(dp(6));
+            navBar.setPadding(dp(12),dp(8),dp(12),dp(10));
+            navBar.addView(navItemM3("💬",tr("chats"),true,irConversas),
+                lp(0,ViewGroup.LayoutParams.WRAP_CONTENT,1));
+            navBar.addView(navItemM3("+",tr("new_chat").replace("+  ",""),false,irNova),
+                lp(0,ViewGroup.LayoutParams.WRAP_CONTENT,1));
+            navBar.addView(navItemM3("⚙",tr("settings"),false,irConfig),
+                lp(0,ViewGroup.LayoutParams.WRAP_CONTENT,1));
+            // composer sobe pra nao ficar atras da navigation bar
+            compWrap.setPadding(dp(16),dp(8),dp(16),dp(92));
+            FrameLayout.LayoutParams navLp=new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
+            navLp.gravity=Gravity.BOTTOM; root.addView(navBar,navLp);
+            // FAB M3 flutuando acima da bar, canto direito
+            ImageView fab=materialIconBtn("ic_add_material",accent(),sobreAccent(),"Nova conversa");
+            fab.setElevation(dp(8));
+            FrameLayout.LayoutParams fabLp=new FrameLayout.LayoutParams(dp(60),dp(60));
+            fabLp.gravity=Gravity.BOTTOM|Gravity.END;
+            fabLp.setMargins(0,0,dp(18),dp(104));
+            fab.setOnClickListener(irNova); root.addView(fab,fabLp);
+        }
 
         if(webView!=null){ try{ webView.stopLoading(); webView.destroy(); }catch(Throwable ignored){} }
         browserPanel=null; webView=null; addressBar=null; browserProgress=null; desktopBtn=null; readerScroll=null; readerBox=null; pageModeBtn=null; readerModeBtn=null;
@@ -1130,7 +1310,7 @@ public class MainActivity extends Activity {
         root.addView(scrim,new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.MATCH_PARENT));
 
         drawer=new LinearLayout(this); drawer.setOrientation(LinearLayout.VERTICAL);
-        drawer.setBackground(round(bg(),0)); drawer.setPadding(dp(18),dp(22),dp(18),dp(18));
+        drawer.setBackground(roundVariado(surface(),0,28,28,0)); drawer.setPadding(dp(18),dp(22),dp(18),dp(18));
         FrameLayout.LayoutParams dpms=new FrameLayout.LayoutParams(dp(300),ViewGroup.LayoutParams.MATCH_PARENT);
         drawer.setLayoutParams(dpms); drawer.setTranslationX(-dp(320)); drawer.setVisibility(View.GONE);
         drawer.setElevation(dp(12));
@@ -1172,7 +1352,7 @@ public class MainActivity extends Activity {
         for(final Chat c: chats){
             TextView item=tv(c.title,15,textC(),c==current);
             item.setSingleLine(true); item.setPadding(dp(14),dp(12),dp(14),dp(12));
-            if(c==current) item.setBackground(round(tonal(),18));
+            if(c==current){ item.setBackground(round(tonal(),999)); item.setSelected(true); }
             item.setOnClickListener(new View.OnClickListener(){public void onClick(View v){current=c;renderMessages();closeDrawer();}});
             item.setOnLongClickListener(new View.OnLongClickListener(){public boolean onLongClick(View v){
                 dialogBuilder().setTitle("Apagar conversa?")
@@ -1202,7 +1382,7 @@ public class MainActivity extends Activity {
         LinearLayout top=new LinearLayout(this); top.setOrientation(LinearLayout.HORIZONTAL);
         top.setGravity(Gravity.CENTER_VERTICAL);
         TextView back=iconBtn("←"); top.addView(back);
-        TextView t=tv(title,24,textC(),true); t.setPadding(dp(10),0,0,0); top.addView(t);
+        TextView t=tv(title,28,textC(),true); t.setPadding(dp(10),0,0,0); top.addView(t);
         page.addView(top,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
         back.setOnClickListener(new View.OnClickListener(){public void onClick(View v){
             if("Configurações".equals(title)) showMain(); else showSettings();
@@ -1220,13 +1400,13 @@ public class MainActivity extends Activity {
     }
     void settingRow(LinearLayout box,String title,String value,View.OnClickListener click){
         LinearLayout row=new LinearLayout(this); row.setOrientation(LinearLayout.VERTICAL);
-        row.setBackground(round(surface(),20)); row.setPadding(dp(16),dp(13),dp(16),dp(13));
+        row.setBackground(round(surface(),24)); row.setPadding(dp(18),dp(15),dp(18),dp(15)); row.setClickable(click!=null);
         row.addView(tv(title,16,textC(),true));
         if(value!=null&&value.length()>0){
             TextView v=tv(value,13,muted(),false); v.setPadding(0,dp(3),0,0); row.addView(v);
         }
         LinearLayout.LayoutParams p=lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
-        p.setMargins(0,dp(5),0,dp(5)); box.addView(row,p);
+        p.setMargins(0,dp(4),0,dp(4)); box.addView(row,p);
         if(click!=null) row.setOnClickListener(click);
     }
     void toast(String msg){ Toast.makeText(this,msg,Toast.LENGTH_SHORT).show(); }
@@ -1262,6 +1442,20 @@ public class MainActivity extends Activity {
         e.apply();
     }
 
+    String versaoAtual(){
+        try{ String v=getPackageManager().getPackageInfo(getPackageName(),0).versionName;
+            if(v!=null&&v.length()>0) return v; }catch(Exception ignored){}
+        return "13.17";
+    }
+    boolean versaoMaisNova(String remota,String local){
+        try{ String[] a=remota.trim().split("\\."), b=local.trim().split("\\.");
+            for(int i=0;i<Math.max(a.length,b.length);i++){
+                int x=i<a.length?Integer.parseInt(a[i].replaceAll("[^0-9]","")):0;
+                int y=i<b.length?Integer.parseInt(b[i].replaceAll("[^0-9]","")):0;
+                if(x!=y) return x>y;
+            } }catch(Throwable ignored){}
+        return false;
+    }
     void verificarAtualizacao(){
         toast("Verificando atualização...");
         new Thread(new Runnable(){public void run(){
@@ -1270,10 +1464,10 @@ public class MainActivity extends Activity {
             catch(Throwable ignored){}
             final String r=remota==null?null:remota.trim();
             handler.post(new Runnable(){public void run(){
-                if(r==null) infoDialog("Atualização","Não consegui verificar agora (sem internet?). Você está na 13.9.");
-                else if(r.equals("13.9")||r.compareTo("13.9")<0) infoDialog("Atualização","Tá certinho ✅ você está na versão mais nova: 13.9");
+                if(r==null) infoDialog("Atualização","Não consegui verificar agora (sem internet?). Você está na "+versaoAtual()+".");
+                else if(!versaoMaisNova(r,versaoAtual())) infoDialog("Atualização","Tá certinho ✅ você está na versão mais nova: "+versaoAtual());
                 else dialogBuilder().setTitle("Atualização")
-                    .setMessage("Você está desatualizado: sua versão é 13.9, a mais nova é "+r+".")
+                    .setMessage("Você está desatualizado: sua versão é "+versaoAtual()+", a mais nova é "+r+".")
                     .setPositiveButton("Atualizar agora",new android.content.DialogInterface.OnClickListener(){
                         public void onClick(android.content.DialogInterface d,int w){
                             try{ startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
@@ -1303,7 +1497,7 @@ public class MainActivity extends Activity {
         LinearLayout upd=new LinearLayout(this); upd.setOrientation(LinearLayout.VERTICAL);
         upd.setBackground(round(0xff2e7d32,28)); upd.setPadding(dp(18),dp(16),dp(18),dp(16));
         upd.addView(tv("Atualização do yoio",18,0xffffffff,true));
-        TextView updSub=tv("Você está na 13.9 · atualiza aqui dentro mesmo",14,0xffffffff,false);
+        TextView updSub=tv("Você está na "+versaoAtual()+" · atualiza aqui dentro mesmo",14,0xffffffff,false);
         updSub.setPadding(0,dp(4),0,dp(10)); upd.addView(updSub);
         TextView updBtn=tv("Verificar e atualizar",15,0xffffffff,true);
         updBtn.setBackground(round(0x33000000,20)); updBtn.setPadding(dp(16),dp(10),dp(16),dp(10));
@@ -1312,7 +1506,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams updP=lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
         updP.setMargins(0,dp(6),0,dp(10)); box.addView(upd,updP);
         updBtn.setOnClickListener(new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
-        settingRow(box,"Verificar atualização","Você está na 13.9 · toque para ver se está certinho ou desatualizado",
+        settingRow(box,"Verificar atualização","Você está na "+versaoAtual()+" · toque para ver se está certinho ou desatualizado",
             new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
         settingRow(box,tr("country_setting"),(pais.length()>0?pais+" · ":"")+idiomaAtual().toUpperCase(Locale.US),
             new View.OnClickListener(){public void onClick(View v){showCountry(true);}});
@@ -1398,14 +1592,21 @@ public class MainActivity extends Activity {
         toggleRow(box,"8.1. Tradução automática EN→PT","autotranslate",true);
         toggleRow(box,"8.2. Pensando visual (recortando/costurando)","thinking",true);
         // 9 Tema
-        settingRow(box,"9. Tema",dark?"Escuro":"Claro",new View.OnClickListener(){public void onClick(View v){
-            choiceSetting("Tema",new String[]{"Claro","Escuro"},new String[]{"claro","escuro"},
-                dark?"escuro":"claro",new java.util.function.Consumer<String>(){public void accept(String val){
-                    dark="escuro".equals(val); prefs.edit().putBoolean("dark",dark).apply(); showPersonalization(); }});
+        settingRow(box,"9. Tema",prefs.contains("dark")?(dark?"Escuro":"Claro"):"Sistema",
+            new View.OnClickListener(){public void onClick(View v){
+            choiceSetting("Tema",new String[]{"Sistema","Claro","Escuro"},
+                new String[]{"sistema","claro","escuro"},
+                prefs.contains("dark")?(dark?"escuro":"claro"):"sistema",
+                new java.util.function.Consumer<String>(){public void accept(String val){
+                    if("sistema".equals(val)){ prefs.edit().remove("dark").apply();
+                        dark=sistemaEscuro(); }
+                    else { dark="escuro".equals(val);
+                        prefs.edit().putBoolean("dark",dark).apply(); }
+                    showPersonalization(); }});
         }});
         // 10 Cor de destaque
-        settingRow(box,"10. Cor de destaque",cfgStr("accent","verde"),new View.OnClickListener(){public void onClick(View v){
-            choiceSetting("Cor de destaque",new String[]{"Verde","Azul","Roxo","Rosa"},
+        settingRow(box,"10. Cor de destaque","verde".equals(cfgStr("accent","verde"))?"Material You (sistema + neon)":cfgStr("accent","verde"),new View.OnClickListener(){public void onClick(View v){
+            choiceSetting("Cor de destaque",new String[]{"Material You (sistema + neon)","Azul","Roxo","Rosa"},
                 new String[]{"verde","azul","roxo","rosa"},cfgStr("accent","verde"),
                 new java.util.function.Consumer<String>(){public void accept(String val){
                     prefs.edit().putString("cfg:accent",val).apply(); showPersonalization(); }});
@@ -1631,7 +1832,7 @@ public class MainActivity extends Activity {
             confirmAction("Resetar personalização?","Humor, tema, cor, fonte e demais ajustes voltam ao padrão.",
                 new Runnable(){public void run(){
                     removePrefsByPrefix("cfg:"); prefs.edit().remove("dark").remove("mem:humor").apply();
-                    dark=false; toast("Personalização resetada."); showAccount();
+                    dark=sistemaEscuro(); toast("Personalização resetada."); showAccount();
                 }});
         }});
         // 15 Resetar treino
@@ -1850,8 +2051,8 @@ public class MainActivity extends Activity {
         bubble.setPadding(dp(16),dp(12),dp(16),dp(12)); bubble.setLineSpacing(0,1.15f);
         linkifyInternal(bubble);
         LinearLayout col=new LinearLayout(this); col.setOrientation(LinearLayout.VERTICAL);
-        if(m.user) bubble.setBackground(round(tonal(),22));
-        else bubble.setBackgroundColor(Color.TRANSPARENT);
+        if(m.user) bubble.setBackground(roundVariado(tonal(),28,28,8,28));
+        else bubble.setBackground(roundVariado(surface(),28,28,28,8));
         col.addView(bubble,new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,ViewGroup.LayoutParams.WRAP_CONTENT));
         if(m.user&&m.correcao!=null){
             LinearLayout.LayoutParams cp2=new LinearLayout.LayoutParams(
@@ -3315,7 +3516,7 @@ public class MainActivity extends Activity {
             java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                 "https://www.random.org/integers/?num=1&min=0&max=100&col=1&base=10&format=plain&rnd=new").openConnection();
             c.setConnectTimeout(2500); c.setReadTimeout(2500);
-            c.setRequestProperty("User-Agent","yoio/13.9 (Android)");
+            c.setRequestProperty("User-Agent","yoio/13.17 (Android)");
             java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
             String line=br.readLine(); br.close();
             if(line!=null){ int v=Integer.parseInt(line.trim()); if(v>=0&&v<=100) return v; }
@@ -3345,7 +3546,7 @@ public class MainActivity extends Activity {
     String zapStatsText(){
         String[] cmds={"velha","blocos","sozinho","modelo","chance","dado","moeda","escolhe","numero","sorteio","ship","sorte","azar","nivel","qi","beleza","crush","senha","status"};
         StringBuilder sb=new StringBuilder();
-        sb.append("Versão 13.9 · Yoio 3.0 Hummingbird · motor "+varianteAtual().nome+" (regras, sem IA)\n");
+        sb.append("Versão "+versaoAtual()+" · Yoio 3.0 Hummingbird · motor "+varianteAtual().nome+" (regras, sem IA)\n");
         sb.append("Modelo: ").append(varianteAtual().nome).append(" — ").append(varianteAtual().descricao).append(" · troca com !modelo leve/normal/max\n");
         sb.append("Comandos usados: ").append(prefs.getInt("cmd:total",0)).append("\n");
         for(String c:cmds){ int n=prefs.getInt("cmd:"+c,0); if(n>0) sb.append("!").append(c).append(": ").append(n).append("\n"); }
@@ -4203,7 +4404,7 @@ public class MainActivity extends Activity {
                     java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                         "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                     c.setConnectTimeout(2500); c.setReadTimeout(2500);
-                    c.setRequestProperty("User-Agent","yoio/13.9 (Android)");
+                    c.setRequestProperty("User-Agent","yoio/13.17 (Android)");
                     java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
                     String line=br.readLine(); br.close();
                     if(line!=null){ String d=line.replaceAll("[^0-9]",""); if(d.length()==8){ senha=d; via=true; } }
