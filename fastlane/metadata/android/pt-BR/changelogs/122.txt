@@ -1,0 +1,1 @@
+13.13: treino maior, corpus de conversa com 1.989 frases, anti-molde contra frase repetida, relações do dia a dia ampliadas. Pergunta longa de opinião gera prosa. Sem IA.

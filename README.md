@@ -8,7 +8,7 @@
 
 Um chatbot brasileiro, de código aberto, feito com regras e sem IA, tentando ser comunicativo para o mundo todo.
 
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-13.12-brightgreen)](https://github.com/bitchballout/yoio-bot/releases)
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-13.13-brightgreen)](https://github.com/bitchballout/yoio-bot/releases)
 [![Modelo](https://img.shields.io/badge/modelo-Yoio%203.0%20Hummingbird-blue)](https://yoio.is-a.bot/sobre)
 [![Motor](https://img.shields.io/badge/motor-YIO--3-purple)](https://github.com/bitchballout/yoio-motor)
 [![Brasileiro](https://img.shields.io/badge/origem-Brasil-green)](https://yoio.is-a.bot)
@@ -23,6 +23,35 @@ Um chatbot brasileiro, de código aberto, feito com regras e sem IA, tentando se
 ---
 
 Homepage oficial: https://yoio.is-a.bot/
+
+## 13.13: preparo bem-te-vi-1 (treino maior + anti-molde)
+
+Pedro ordenou "TREINE MAIS" atacando o molde repetido da
+13.12 ("X combina com Y e deixa a conversa leve" em boa
+parte das respostas). Corpus próprio de conversa de 1.038
+pra **1.989 frases** (12.872 palavras, material escrito pro
+projeto, sem texto protegido e sem verso): reação curta,
+pergunta de volta, comentário, memória e humor seco, em
+estruturas de prosa diversas. Markov treinado com o corpus
+novo (ordem 1 a 3, backoff, pesos). Anti-molde no gerador:
+assinatura de estrutura das respostas recentes, penalidade
+forte pra esqueleto igual/parecido em conversa seguida e
+12 estruturas variadas no lugar dos 4 moldes antigos; o
+molde "combina com... deixa a conversa leve" virou 1 de 12
+e não repete em seguida. Relações do dia a dia ampliadas
+(cachorro -> latir, pizza -> queijo, avo -> bolo). Defeito
+medido no site corrigido: pergunta longa de opinião ("o
+que voce acha de tudo isso e o que voce faria no meu lugar
+amanha de manha") gerava negação seca por falso positivo;
+agora gera prosa no tema, e a negação seca fica só pra ação
+externa/conta de verdade. Site teste online com o mesmo
+treino que coube (amostra do corpus novo), anti-molde e a
+mesma correção no JS. Ainda Yoio 3.0 Hummingbird, motor
+YIO-3, sem IA e sem lib nova. Medido no harness: conversa
+de 20 frases sem comando mais a pergunta longa, molde
+"combina com" repetido em seguida 0, Bateria50 50/50,
+TesteMotor 432 checks, APK 3.368.452 bytes. bem-te-vi-1
+continua plano, nada renomeado.
 
 ## 13.12: preparo bem-te-vi-1 (prosa sem poema + 1,36 milhão de palavras)
 
@@ -399,7 +428,7 @@ Quem controla o yoio? **As regras decidem, o Markov monta o texto.** Sem IA.
 O **yoio** é um chatbot brasileiro, de código aberto, pessoal, gratuito e não comercial, construído inteiramente com regras. Não utiliza inteligência artificial nem modelos de linguagem: ele aprende com a conversa, monta as próprias frases com um motor de Markov, pesquisa por dentro e responde com o jeito dele.
 
 - **Modelo:** Yoio 3.0 Hummingbird (Beija-Flor)
-- **Versão atual:** 13.12
+- **Versão atual:** 13.13
 - **Motor:** YIO-3, terceira geração (repositório [yoio-motor](https://github.com/bitchballout/yoio-motor))
 - **Plataforma:** Android nativo em Java, sem WebView no app principal
 - **Conta:** login só com username + senha, sem e-mail; nome de exibição separado do @username (ele pergunta “qual e seu nome!” uma vez), dados da conta no chat e chats sincronizados no banco (yoio.is-a.bot/conta)

@@ -1,0 +1,1 @@
+13.13: bigger training, 1,989 conversation corpus phrases, anti-template penalty against repeated sentence molds, wider everyday relations. Long opinion questions generate prose. No AI.
