@@ -8,7 +8,7 @@
 
 Um chatbot brasileiro, de código aberto, feito com regras e sem IA, tentando ser comunicativo para o mundo todo.
 
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-13.10-brightgreen)](https://github.com/bitchballout/yoio-bot/releases)
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-13.11-brightgreen)](https://github.com/bitchballout/yoio-bot/releases)
 [![Modelo](https://img.shields.io/badge/modelo-Yoio%203.0%20Hummingbird-blue)](https://yoio.is-a.bot/sobre)
 [![Motor](https://img.shields.io/badge/motor-YIO--3-purple)](https://github.com/bitchballout/yoio-motor)
 [![Brasileiro](https://img.shields.io/badge/origem-Brasil-green)](https://yoio.is-a.bot)
@@ -23,6 +23,28 @@ Um chatbot brasileiro, de código aberto, feito com regras e sem IA, tentando se
 ---
 
 Homepage oficial: https://yoio.is-a.bot/
+
+## 13.11: preparo bem-te-vi-1 (tema preso + ensino máximo)
+
+Gerador preso no tema da conversa: substantivo de conteúdo
+vence qualidade e verbo na extração do tema, a segunda palavra
+do assunto vira âncora, candidata de outro tema perde no
+reranking e o esqueleto força tema+âncora juntos. "Meu
+cachorro aprendeu um truque novo" não foge mais pra videogame
+e "comi uma pizza muito boa" fica na pizza. Ensino máximo de
+palavras dentro do teto do APK: **422.190 palavras distintas**
+disponíveis ao gerador, sem duplicata na contagem: dicionário
+inteiro classificado por classe (200.130 objetos, 43.580
+qualidades, 18.312 verbos, incluindo curtas e longas),
+159.151 conjugações novas geradas por regra a partir dos
+verbos (só as que não já estavam no dicionário; também viram
+palavra conhecida pro corretor), 568 de inglês básico pro
+modo internacional e 63 gírias/abreviações. Corpus de treino
+de 558 pra 1.038 frases próprias. Medido no harness: conversa
+de 24 frases sem comando ficou no tema, 50 temas gerados
+50/50 no tema e 45 coerentes pelo filtro, Bateria50 50/50,
+TesteMotor 415 checks. Ainda Yoio 3.0 Hummingbird, motor
+YIO-3, sem IA e sem lib nova. bem-te-vi-1 continua plano.
 
 ## 13.10: preparo bem-te-vi-1 (gera texto na conversa, sem comando)
 
@@ -349,7 +371,7 @@ Quem controla o yoio? **As regras decidem, o Markov monta o texto.** Sem IA.
 O **yoio** é um chatbot brasileiro, de código aberto, pessoal, gratuito e não comercial, construído inteiramente com regras. Não utiliza inteligência artificial nem modelos de linguagem: ele aprende com a conversa, monta as próprias frases com um motor de Markov, pesquisa por dentro e responde com o jeito dele.
 
 - **Modelo:** Yoio 3.0 Hummingbird (Beija-Flor)
-- **Versão atual:** 13.10
+- **Versão atual:** 13.11
 - **Motor:** YIO-3, terceira geração (repositório [yoio-motor](https://github.com/bitchballout/yoio-motor))
 - **Plataforma:** Android nativo em Java, sem WebView no app principal
 - **Conta:** login só com username + senha, sem e-mail; nome de exibição separado do @username (ele pergunta “qual e seu nome!” uma vez), dados da conta no chat e chats sincronizados no banco (yoio.is-a.bot/conta)

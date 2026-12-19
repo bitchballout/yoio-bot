@@ -295,7 +295,7 @@ public class MainActivity extends Activity {
     int drawerToken=0;
     boolean whatsNewShownThisSession=false;
     AlertDialog whatsNewDialog=null;
-    static final int WHATS_NEW_VERSION=119;
+    static final int WHATS_NEW_VERSION=120;
     String pais=""; String idioma="pt"; boolean paisFromSettings=false;
     final Runnable reminderRunnable=new Runnable(){public void run(){ checkReminders(); }};
     long answerSeqCounter=0; long answerDeliverSeq=1;
@@ -436,7 +436,7 @@ public class MainActivity extends Activity {
         TextView sub=tv("Versão "+version+" · modelo Yoio 3.0 Hummingbird (Beija-Flor) · motor YIO-3",13,muted(),false);
         sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(4),0,dp(12)); box.addView(sub);
         String[] items={
-            "13.10: preparo bem-te-vi-1 🐦 ele aprendeu 249.213 palavras novas pro gerador: o dicionário gigante agora ensina o Markov por classe (objeto, qualidade, verbo), e ele monta frase com palavra que nunca viu no corpus, com viés de tema e filtro pra não virar salada. Conversa sem comando continua gerando, negação seca intacta. Ainda Yoio 3.0 Hummingbird, motor YIO-3, sem IA e sem lib nova.",
+            "13.11: preparo bem-te-vi-1 🐦 gerador preso no tema da conversa (cachorro não vira videogame, pizza não foge pra festa) e ensino máximo de palavras: 422.190 distintas pro gerador, dicionário inteiro classificado, 159.151 conjugações novas por regra, inglês básico e gírias, corpus de treino com 1.038 frases. Ainda Yoio 3.0 Hummingbird, motor YIO-3, sem IA e sem lib nova.",
             "13.9: preparo bem-te-vi-1 🐦 ele gera texto sozinho na conversa normal, sem comando: opinião, conversa aberta, história e poema nascem no gerador em camadas (ideia, esqueleto PCFG, palavras do Markov, filtro e reranking), sem IA e sem frase pronta. Corpus de treino bem maior: 558 frases próprias, 3.227 palavras, Markov com 6.023 transições ordem 1 a 3 com backoff e pesos. Negação seca, memória, dor e pesquisa factual continuam exatas. Ainda Yoio 3.0 Hummingbird, motor YIO-3, sem lib nova.",
             "13.7: preparo bem-te-vi-1 🐦 a negação seca agora cobre mais de mil variantes de pedido: comprar, pagar, cancelar assinatura, transferir pix, agendar, postar na sua conta... não. você tem mão pra isso. Ainda Yoio 3.0 Hummingbird, motor YIO-3, sem IA e sem lib nova.",
             "13.4: preparo bem-te-vi-1 🐦 poema agora só sai com cada verso encaixando e no tema, opinião sem avaliação repetida nem motivo solto, e \"não concordo\" responde direito. Gosto dito ele confirma e guarda, e \"ela é boa né\" ele entende pelo contexto. Ainda Yoio 3.0 Hummingbird, motor YIO-3, sem IA e sem lib nova.",

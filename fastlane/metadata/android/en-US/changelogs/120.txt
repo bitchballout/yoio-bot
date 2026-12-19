@@ -1,0 +1,1 @@
+13.11: generator locked to the conversation topic and 422,190 distinct words taught to the generator, with rule-based conjugations, basic English and slang. No AI.
