@@ -1,0 +1,1 @@
+13.18: Microlink no yoio. Link mandado vira card de prévia com título, descrição, imagem e print da página; “print do site X” mostra a imagem real. Conversa limpa Material You 3, sem menu de navegação de baixo e sem botão + embaixo do input.

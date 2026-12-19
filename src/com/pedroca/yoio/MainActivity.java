@@ -301,7 +301,7 @@ public class MainActivity extends Activity {
     int drawerToken=0;
     boolean whatsNewShownThisSession=false;
     AlertDialog whatsNewDialog=null;
-    static final int WHATS_NEW_VERSION=126;
+    static final int WHATS_NEW_VERSION=127;
     String pais=""; String idioma="pt"; boolean paisFromSettings=false;
     final Runnable reminderRunnable=new Runnable(){public void run(){ checkReminders(); }};
     long answerSeqCounter=0; long answerDeliverSeq=1;
@@ -489,6 +489,7 @@ public class MainActivity extends Activity {
         TextView sub=tv("Versão "+version+" · modelo Yoio 3.0 Hummingbird (Beija-Flor) · motor YIO-3",13,muted(),false);
         sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(4),0,dp(12)); box.addView(sub);
         String[] items={
+            "13.18: Microlink no yoio 🔗📸 preparo bem-te-vi-1, ainda Yoio 3.0 Hummingbird. Mandou um link na conversa, ele busca no Microlink (sem chave, sem pagar) título, descrição, imagem e o print da página e mostra card de prévia Material You clicável, sem despejar texto cru. Pediu “print do site yoio.is-a.bot”, ele mostra a imagem real da página no card. Pesquisa também pode ganhar prévia da fonte, com cache por link e timeout curto: se a API falhar, a resposta segue com o card de sempre. Prévia e print não são ação externa, não levam negação seca. E saiu o menu de navegação de baixo e o botão + embaixo do input: conversa limpa Material You 3, com conversas, nova conversa e configurações no topo e no drawer. Sem IA e sem lib nova.",
             "13.17: mais Material You no app 🎨 preparo bem-te-vi-1, ainda Yoio 3.0 Hummingbird. Cor dinâmica do sistema no Android 12+ (a paleta do aparelho entra, com o verde neon do yoio de base e fallback), formas M3 com cantos bem arredondados e variados, chips tonais, botões filled/tonal/outlined, FAB de nova conversa, navigation bar no celular e navigation rail em tela larga, cards tonais sem borda dura, ripple e estado pressionado/selecionado visível, tipografia e espaçamento M3. Tema segue o sistema por padrão (claro/escuro), com Claro/Escuro/Sistema em Personalização → Tema. Olhos neon e conversa real continuam, nada corporativo. Sem IA e sem lib nova.",
             "13.16: preparo bem-te-vi-1 🐦 as cinco soluções pra ele gerar sozinho, todas aplicadas: Markov bidirecional ponderado ao redor do tema e da âncora, gramática PCFG aprendida das estruturas da conversa (probabilidade real), dezenas de candidatas reranqueadas duro por fluência de bigramas, corpus de conversa bem maior (2.859 frases próprias) e realizador de português reforçado (artigo, contração, concordância e plural). Prosa sem poema, tema preso, texto longo e blacklist com contexto continuam. Ainda Yoio 3.0 Hummingbird, motor YIO-3, sem IA e sem lib nova.",
             "13.15: preparo bem-te-vi-1 🐦 blacklist com contexto do assunto: a negação seca só dispara com ação externa ou conta confirmada no assunto (serviço, conta ou dinheiro + pedido dirigido pra ele fazer). Conversa, história, opinião, dúvida e texto longo bloqueiam a blacklist, palavra da lista no meio da história não é pedido. Pedido curto de comprar, cancelar assinatura, transferir pix, postar na tua conta ou pagar boleto continua levando o “não. você tem mão pra isso.” Ainda Yoio 3.0 Hummingbird, motor YIO-3, sem IA e sem lib nova.",
@@ -985,7 +986,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/13.17 (Android)");
+                c.setRequestProperty("User-Agent","yoio/13.18 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String digitos=readAll(c).replaceAll("[^0-9]","");
                     if(digitos.length()>=8){ senha=digitos.substring(0,8); via=true; }
@@ -1015,7 +1016,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/13.17 (Android)");
+                c.setRequestProperty("User-Agent","yoio/13.18 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String resp=readAll(c);
                     String digitos=resp.replaceAll("[^0-9]","");
@@ -1184,23 +1185,6 @@ public class MainActivity extends Activity {
         return row;
     }
 
-    // Item de navigation bar/rail M3: pilula tonal no selecionado
-    LinearLayout navItemM3(String icone,String rotulo,boolean selecionado,
-            View.OnClickListener click){
-        LinearLayout item=new LinearLayout(this); item.setOrientation(LinearLayout.VERTICAL);
-        item.setGravity(Gravity.CENTER); item.setClickable(true); item.setFocusable(true);
-        item.setSelected(selecionado);
-        TextView ic=tv(icone,20,selecionado?accent():muted(),true);
-        ic.setGravity(Gravity.CENTER);
-        if(selecionado){ ic.setBackground(round(tonal(),999));
-            ic.setPadding(dp(18),dp(3),dp(18),dp(3)); }
-        item.addView(ic);
-        TextView lb=tv(rotulo,12,selecionado?textC():muted(),selecionado);
-        lb.setGravity(Gravity.CENTER); item.addView(lb);
-        item.setContentDescription(rotulo);
-        if(click!=null) item.setOnClickListener(click);
-        return item;
-    }
     void showMain(){
         screen="main";
         applyBars();
@@ -1243,57 +1227,12 @@ public class MainActivity extends Activity {
         compWrap.addView(comp,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
         main.addView(compWrap,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
         send.setOnClickListener(new View.OnClickListener(){public void onClick(View v){sendMessage();}});
-        // 13.17 M3: navigation rail (tela larga) ou navigation bar
-        // (celular) + FAB de nova conversa, sem tirar funcao nenhuma
-        View.OnClickListener irConversas=new View.OnClickListener(){
-            public void onClick(View v){ openDrawer(); }};
-        View.OnClickListener irNova=new View.OnClickListener(){
-            public void onClick(View v){ newChat(true); renderMessages(); }};
-        View.OnClickListener irConfig=new View.OnClickListener(){
-            public void onClick(View v){ showSettings(); }};
-        if(telaLarga()){
-            LinearLayout linha=new LinearLayout(this);
-            linha.setOrientation(LinearLayout.HORIZONTAL); linha.setBackgroundColor(bg());
-            LinearLayout rail=new LinearLayout(this);
-            rail.setOrientation(LinearLayout.VERTICAL); rail.setGravity(Gravity.CENTER_HORIZONTAL);
-            rail.setBackgroundColor(surface()); rail.setPadding(dp(8),dp(18),dp(8),dp(18));
-            ImageView fabRail=materialIconBtn("ic_add_material",accent(),sobreAccent(),"Nova conversa");
-            fabRail.setLayoutParams(lp(dp(56),dp(56)));
-            fabRail.setOnClickListener(irNova); rail.addView(fabRail);
-            LinearLayout n1=navItemM3("💬",tr("chats"),true,irConversas);
-            n1.setPadding(0,dp(22),0,dp(10)); rail.addView(n1,lp(dp(72),ViewGroup.LayoutParams.WRAP_CONTENT));
-            LinearLayout n2=navItemM3("⚙",tr("settings"),false,irConfig);
-            n2.setPadding(0,dp(10),0,dp(10)); rail.addView(n2,lp(dp(72),ViewGroup.LayoutParams.WRAP_CONTENT));
-            linha.addView(rail,lp(dp(88),ViewGroup.LayoutParams.MATCH_PARENT));
-            linha.addView(conteudo,lp(0,ViewGroup.LayoutParams.MATCH_PARENT,1));
-            root.addView(linha,new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.MATCH_PARENT));
-        }else{
-            root.addView(main,new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.MATCH_PARENT));
-            LinearLayout navBar=new LinearLayout(this);
-            navBar.setOrientation(LinearLayout.HORIZONTAL); navBar.setGravity(Gravity.CENTER);
-            navBar.setBackgroundColor(surface()); navBar.setElevation(dp(6));
-            navBar.setPadding(dp(12),dp(8),dp(12),dp(10));
-            navBar.addView(navItemM3("💬",tr("chats"),true,irConversas),
-                lp(0,ViewGroup.LayoutParams.WRAP_CONTENT,1));
-            navBar.addView(navItemM3("+",tr("new_chat").replace("+  ",""),false,irNova),
-                lp(0,ViewGroup.LayoutParams.WRAP_CONTENT,1));
-            navBar.addView(navItemM3("⚙",tr("settings"),false,irConfig),
-                lp(0,ViewGroup.LayoutParams.WRAP_CONTENT,1));
-            // composer sobe pra nao ficar atras da navigation bar
-            compWrap.setPadding(dp(16),dp(8),dp(16),dp(92));
-            FrameLayout.LayoutParams navLp=new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
-            navLp.gravity=Gravity.BOTTOM; root.addView(navBar,navLp);
-            // FAB M3 flutuando acima da bar, canto direito
-            ImageView fab=materialIconBtn("ic_add_material",accent(),sobreAccent(),"Nova conversa");
-            fab.setElevation(dp(8));
-            FrameLayout.LayoutParams fabLp=new FrameLayout.LayoutParams(dp(60),dp(60));
-            fabLp.gravity=Gravity.BOTTOM|Gravity.END;
-            fabLp.setMargins(0,0,dp(18),dp(104));
-            fab.setOnClickListener(irNova); root.addView(fab,fabLp);
-        }
+        // 13.18 correcao do Pedro: sem navigation bar/rail e sem
+        // FAB + embaixo do input. Conversa limpa M3; conversas,
+        // nova conversa e configuracoes seguem no topo (menu,
+        // avatar, +) e no drawer, como ja existiam.
+        root.addView(main,new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.MATCH_PARENT));
 
         if(webView!=null){ try{ webView.stopLoading(); webView.destroy(); }catch(Throwable ignored){} }
         browserPanel=null; webView=null; addressBar=null; browserProgress=null; desktopBtn=null; readerScroll=null; readerBox=null; pageModeBtn=null; readerModeBtn=null;
@@ -1445,7 +1384,7 @@ public class MainActivity extends Activity {
     String versaoAtual(){
         try{ String v=getPackageManager().getPackageInfo(getPackageName(),0).versionName;
             if(v!=null&&v.length()>0) return v; }catch(Exception ignored){}
-        return "13.17";
+        return "13.18";
     }
     boolean versaoMaisNova(String remota,String local){
         try{ String[] a=remota.trim().split("\\."), b=local.trim().split("\\.");
@@ -3516,7 +3455,7 @@ public class MainActivity extends Activity {
             java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                 "https://www.random.org/integers/?num=1&min=0&max=100&col=1&base=10&format=plain&rnd=new").openConnection();
             c.setConnectTimeout(2500); c.setReadTimeout(2500);
-            c.setRequestProperty("User-Agent","yoio/13.17 (Android)");
+            c.setRequestProperty("User-Agent","yoio/13.18 (Android)");
             java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
             String line=br.readLine(); br.close();
             if(line!=null){ int v=Integer.parseInt(line.trim()); if(v>=0&&v<=100) return v; }
@@ -4404,7 +4343,7 @@ public class MainActivity extends Activity {
                     java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                         "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                     c.setConnectTimeout(2500); c.setReadTimeout(2500);
-                    c.setRequestProperty("User-Agent","yoio/13.17 (Android)");
+                    c.setRequestProperty("User-Agent","yoio/13.18 (Android)");
                     java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
                     String line=br.readLine(); br.close();
                     if(line!=null){ String d=line.replaceAll("[^0-9]",""); if(d.length()==8){ senha=d; via=true; } }
@@ -6619,8 +6558,14 @@ public class MainActivity extends Activity {
         if(navRoute!=null) return navRoute;
         String geniusRoute=geniusQuery(raw,t);
         if(geniusRoute!=null) return geniusRoute;
-        Matcher url=Pattern.compile("(https?://[^\\s]+|www\\.[^\\s]+|[a-zA-Z0-9][a-zA-Z0-9\\-]*(?:\\.[a-zA-Z]{2,})(?:/[^\\s]*)?)").matcher(trimmed);
-        if(url.find()&&looksLikeDomain(url.group(1))) return "site:"+url.group(1);
+        Matcher url=Pattern.compile("(https?://[^\\s]+|www\\.[^\\s]+|[a-zA-Z0-9][a-zA-Z0-9\\-]*(?:\\.[a-zA-Z0-9][a-zA-Z0-9\\-]*)*\\.[a-zA-Z]{2,}(?:/[^\\s]*)?)").matcher(trimmed);
+        if(url.find()&&looksLikeDomain(url.group(1))){
+            // 13.18: link mandado na conversa vira card de previa
+            // Microlink; pergunta sobre o link continua lendo a pagina
+            if(com.pedroca.yoio.motor.ResumoLink.ehSoLink(trimmed))
+                return "microlink:"+url.group(1).replaceAll("[?!.,;:)\"]+$","");
+            return "site:"+url.group(1);
+        }
         Matcher m;
         m=Pattern.compile("^(?:duckduckgo|duck duck go)(?:\\s+imagens?)?(?:\\s+de|\\s+do|\\s+da)?\\s+(.+)$").matcher(t);
         if(m.find()) return "image:"+m.group(1).trim();
@@ -6708,6 +6653,23 @@ public class MainActivity extends Activity {
             c=(HttpURLConnection)u.openConnection();
             c.setConnectTimeout(1800); c.setReadTimeout(2600);
             c.setRequestProperty("User-Agent","yoio/1.0 (Android; contato local)");
+            c.setRequestProperty("Accept","application/json");
+            int code=c.getResponseCode();
+            if(code<200||code>=300) return null;
+            BufferedReader r=new BufferedReader(new InputStreamReader(c.getInputStream(),"UTF-8"));
+            StringBuilder sb=new StringBuilder(); String line;
+            while((line=r.readLine())!=null) sb.append(line);
+            r.close(); return sb.toString();
+        }catch(Exception e){ return null; }
+        finally{ if(c!=null)c.disconnect(); }
+    }
+    String httpGetTimeout(String urlStr,int readMs){
+        HttpURLConnection c=null;
+        try{
+            URL u=new URL(urlStr);
+            c=(HttpURLConnection)u.openConnection();
+            c.setConnectTimeout(2500); c.setReadTimeout(readMs);
+            c.setRequestProperty("User-Agent","yoio/13.18 (Android)");
             c.setRequestProperty("Accept","application/json");
             int code=c.getResponseCode();
             if(code<200||code>=300) return null;
@@ -7359,7 +7321,7 @@ public class MainActivity extends Activity {
     // confusa), Wayback Machine (site antigo/arquivado), DuckDuckGo
     // (busca/instant answer) e OpenStreetMap (lugar/mapa). Sem IA. ----
     String urlTokenFrom(String raw,String restNorm){
-        Matcher um=Pattern.compile("(?i)(https?://[^\\s]+|www\\.[^\\s]+|[a-z0-9][a-z0-9\\-]*(?:\\.[a-z]{2,})(?:/[^\\s]*)?)").matcher(raw==null?"":raw);
+        Matcher um=Pattern.compile("(?i)(https?://[^\\s]+|www\\.[^\\s]+|[a-z0-9][a-z0-9\\-]*(?:\\.[a-z0-9][a-z0-9\\-]*)*\\.[a-z]{2,}(?:/[^\\s]*)?)").matcher(raw==null?"":raw);
         while(um.find()){
             String tok=um.group(1).replaceAll("[?!.,;:)\"]+$","");
             String low=tok.toLowerCase(Locale.US);
@@ -7390,6 +7352,13 @@ public class MainActivity extends Activity {
             if(tok.length()>0) return "wayback:"+tok+"|"+yearFrom(t);
             return "wayback:|"+yearFrom(t);
         }
+        // 13.18 Microlink print: "print do site X", "screenshot
+        // da pagina Y", "tira print de X" -> imagem real da pagina
+        if(com.pedroca.yoio.motor.ResumoLink.ehPedidoPrint(raw)){
+            String tok=urlTokenFrom(raw,t);
+            if(tok.length()>0) return "print:"+tok;
+            return "print:";
+        }
         // Microlink: preview/metadados/resumo do link
         m=Pattern.compile("^(?:microlink|preview|metadados|resumo do link|resumo do site|explica esse link|explica esse site|o que e esse site|o que e esse link|que site e esse|que link e esse)(?:\\s+(?:de|do|da))?\\s+(.+)$").matcher(t);
         if(m.find()){
@@ -7411,12 +7380,79 @@ public class MainActivity extends Activity {
         if(m.find()&&m.group(1).trim().length()>1) return "place:"+cleanEntity(m.group(1));
         return null;
     }
-    JSONObject microlinkData(String url){
+    // 13.18 Microlink: cache por URL (limite gratuito, sem loop),
+    // timeout curto e fallback: falhou/demorou, card atual segue.
+    static final java.util.Map<String,Object[]> MICROLINK_CACHE=
+        new java.util.LinkedHashMap<String,Object[]>();
+    JSONObject microlinkData(String url){ return microlinkData(url,false); }
+    JSONObject microlinkData(String url,boolean screenshot){
+        String key=(screenshot?"shot:":"meta:")+url;
+        long now=System.currentTimeMillis();
+        synchronized(MICROLINK_CACHE){
+            Object[] hit=MICROLINK_CACHE.get(key);
+            if(hit!=null&&now-((Long)hit[0]).longValue()<6L*3600*1000)
+                return (JSONObject)hit[1];
+        }
+        JSONObject d=null;
         try{
-            JSONObject o=jsonObj("https://api.microlink.io?url="+encUrl(url));
-            JSONObject d=o==null?null:o.optJSONObject("data");
-            return d;
-        }catch(Throwable e){ return null; }
+            String api=com.pedroca.yoio.motor.ResumoLink.api(url,screenshot);
+            String body=httpGetTimeout(api,screenshot?9000:3500);
+            JSONObject o=body==null?null:new JSONObject(body);
+            d=o==null?null:o.optJSONObject("data");
+            if(d!=null&&!"success".equals(o.optString("status",""))) d=null;
+        }catch(Throwable e){ d=null; }
+        if(d!=null) synchronized(MICROLINK_CACHE){
+            MICROLINK_CACHE.put(key,new Object[]{Long.valueOf(now),d});
+            while(MICROLINK_CACHE.size()>40){
+                String first=MICROLINK_CACHE.keySet().iterator().next();
+                MICROLINK_CACHE.remove(first);
+            }
+        }
+        return d;
+    }
+    String microlinkScreenshot(JSONObject d){
+        if(d==null) return "";
+        JSONObject shot=d.optJSONObject("screenshot");
+        if(shot!=null&&shot.optString("url","").startsWith("http"))
+            return shot.optString("url","");
+        return "";
+    }
+    // Card de previa Microlink: print da pagina de capa quando
+    // tem, senao imagem/logo da pagina. Clicavel, sem texto cru.
+    void addMicrolinkCard(JSONObject d,String url){
+        if(d==null) return;
+        String finalUrl=d.optString("url",url);
+        if(!finalUrl.startsWith("http")) finalUrl=url;
+        String img=microlinkScreenshot(d);
+        if(img.length()==0) img=microlinkImage(d);
+        addCard(finalUrl,d.optString("title",""),d.optString("description",""),
+            img,d.optString("publisher","Microlink"));
+    }
+    // Pesquisa: fonte sem imagem ganha previa Microlink (so a
+    // primeira, cacheada); falhou, fica o card atual.
+    String microlinkPreviewImage(String url){
+        try{
+            JSONObject d=microlinkData(url,false);
+            String img=microlinkImage(d);
+            return img;
+        }catch(Throwable e){ return ""; }
+    }
+    String microlinkPrintAnswer(String targetRaw){
+        String target=targetRaw==null?"":targetRaw.trim();
+        if(target.length()==0)
+            return "Manda assim: “print do site yoio.is-a.bot” que eu tiro a imagem real da página pelo Microlink e mostro no card.";
+        if(target.toLowerCase(Locale.US).contains("desciclopedia.org"))
+            return "A Desciclopédia é paródia, então eu só uso ela no comando de zoeira: manda !zoar + o tema (ex.: !zoar Roblox).";
+        String url=normalizeUrl(target);
+        JSONObject d=microlinkData(url,true);
+        String shot=microlinkScreenshot(d);
+        if(d==null||shot.length()==0)
+            return "Não consegui tirar o print de "+hostOf(url)+" no Microlink agora. A página pode bloquear leitura automática ou a API estar no limite gratuito. Não vou inventar imagem.";
+        addMicrolinkCard(d,url);
+        addImage(shot,"Print de "+hostOf(url),url);
+        String title=cleanPreviewText(d.optString("title",""),140);
+        return "Print real de "+hostOf(url)+(title.length()>0?" — "+title:"")
+            +", tirado agora pelo Microlink. Tá no card pra abrir a página.";
     }
     String microlinkImage(JSONObject d){
         if(d==null) return "";
@@ -7453,17 +7489,14 @@ public class MainActivity extends Activity {
         if(target.toLowerCase(Locale.US).contains("desciclopedia.org"))
             return "A Desciclopédia é paródia, então eu só uso ela no comando de zoeira: manda !zoar + o tema (ex.: !zoar Roblox).";
         String url=normalizeUrl(target);
-        JSONObject d=microlinkData(url);
+        JSONObject d=microlinkData(url,true);
         String text=microlinkPreviewText(d);
         if(d==null||text.length()==0){
             String wb=waybackAnswer(target+"|");
             if(wb!=null&&wb.startsWith("Versão arquivada")) return "O Microlink não trouxe preview útil desse link agora. "+wb;
             return "Não consegui preview desse link no Microlink agora — ele pode estar fora do ar, bloquear leitura ou não expor metadados. Não vou inventar o que a página é.";
         }
-        String finalUrl=d.optString("url",url);
-        if(!finalUrl.startsWith("http")) finalUrl=url;
-        addCard(finalUrl,d.optString("title",""),d.optString("description",""),
-            microlinkImage(d),d.optString("publisher","Microlink"));
+        addMicrolinkCard(d,url);
         return text+"\nFonte: Microlink (preview da página).";
     }
     String fmtWaybackDate(String ts){
@@ -7536,10 +7569,7 @@ public class MainActivity extends Activity {
             JSONObject d=microlinkData(url);
             String text=microlinkPreviewText(d);
             if(text.length()>0){
-                String finalUrl=d.optString("url",url);
-                if(!finalUrl.startsWith("http")) finalUrl=url;
-                addCard(finalUrl,d.optString("title",""),d.optString("description",""),
-                    microlinkImage(d),d.optString("publisher","Microlink"));
+                addMicrolinkCard(d,url);
                 return reason+" Pelo preview do Microlink: "+text;
             }
         }catch(Throwable ignored){}
@@ -10047,7 +10077,7 @@ public class MainActivity extends Activity {
             "crypto","stock","selic","historytoday","art","radio","worldbank","fipe","gitlab","devto","mastodon",
             "bluesky","mathjs","affirm","yesno","fakeuser","manga","meal","drink","fruit","chess","f1","card",
             "digimon","rickmorty","swapi","ghibli","foodproduct","myip","waves","timeapi","chuck","dummy",
-            "lyrics","cover","musicbrainz","audius","mixcloud","listenbrainz","genrenator","xkcd","news","wttr","microlink","audiofree").contains(k);
+            "lyrics","cover","musicbrainz","audius","mixcloud","listenbrainz","genrenator","xkcd","news","wttr","microlink","print","audiofree").contains(k);
     }
 
     // API de noticias gratuita sem chave: Google News RSS (pt-BR) +
@@ -10352,6 +10382,7 @@ public class MainActivity extends Activity {
                 +".\nFonte: wttr.in";
         }
         if(kind.equals("microlink")) return microlinkAnswer(q);
+        if(kind.equals("print")) return microlinkPrintAnswer(q);
         if(kind.equals("audiofree")){
             JSONObject o=jsonObj("https://api.openverse.org/v1/audio/?q="+encUrl(q)+"&page_size=4");
             JSONArray a=o==null?null:o.optJSONArray("results");
@@ -10777,7 +10808,7 @@ public class MainActivity extends Activity {
         "mathjs","affirm","yesno","fakeuser","manga","meal","drink","fruit","chess","f1","card",
         "digimon","rickmorty","swapi","ghibli","foodproduct","myip","waves","timeapi","chuck","dummy",
         "sun","met","lyrics","cover","musicbrainz","audius","mixcloud","listenbrainz","genrenator",
-        "xkcd","news","wttr","microlink","wayback","audiofree","ideias","diario","revisao","humordia","desafio",
+        "xkcd","news","wttr","microlink","print","wayback","audiofree","ideias","diario","revisao","humordia","desafio",
         "historia","flashcards","comparador","planejador","nomes","prosa","debate","projetos","rotina"};
     int yoioPointsTotal(){ return YOIO_POINTS_EXTERNAL.length+YOIO_POINTS_INTERNAL.length; }
 
@@ -13000,13 +13031,21 @@ public class MainActivity extends Activity {
         }
         // Cards das materias lidas por dentro: preview clicavel com
         // titulo, descricao e imagem da propria pagina.
+        boolean microlinkTried=false;
         for(WebResult r:top){
             if(pendingCardCount()>=3) break;
             String cardUrl=r.pageUrl.length()>0?r.pageUrl:r.url;
             String cardDesc=cleanPreviewText(r.desc.length()>0?r.desc:r.snippet,220);
             if(strictEnt!=null&&!mentionsEntity(r.title+" "+cardDesc,strictEnt)) continue;
             if(isPainCareQuery(q)&&!painSentenceRelevant(r.title+". "+cardDesc,currentQuestionRaw,q)) continue;
-            addCard(cardUrl,r.title,cardDesc,r.image,hostOf(cardUrl));
+            String cardImg=r.image;
+            // 13.18: fonte sem imagem ganha previa Microlink (uma
+            // so, cacheada, timeout curto); falhou, card atual.
+            if((cardImg==null||cardImg.length()==0)&&!microlinkTried){
+                microlinkTried=true;
+                cardImg=microlinkPreviewImage(cardUrl);
+            }
+            addCard(cardUrl,r.title,cardDesc,cardImg,hostOf(cardUrl));
         }
         String answer=summarizePlain(strictEnt!=null?strictEnt:q,readTexts,summarySentenceCount(4));
         if(answer.length()>0) cutLearnText(answer,"pesquisa");

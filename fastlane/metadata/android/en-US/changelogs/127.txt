@@ -1,0 +1,1 @@
+13.18: Microlink in yoio. A link sent in chat becomes a preview card with title, description, image and page screenshot; “print do site X” shows the real page image. Clean Material You 3 conversation, no bottom navigation menu and no + button below the input.
