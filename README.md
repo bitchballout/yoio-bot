@@ -8,7 +8,7 @@
 
 Um chatbot brasileiro, de código aberto, feito com regras e sem IA, tentando ser comunicativo para o mundo todo.
 
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-13.13-brightgreen)](https://github.com/bitchballout/yoio-bot/releases)
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-13.14-brightgreen)](https://github.com/bitchballout/yoio-bot/releases)
 [![Modelo](https://img.shields.io/badge/modelo-Yoio%203.0%20Hummingbird-blue)](https://yoio.is-a.bot/sobre)
 [![Motor](https://img.shields.io/badge/motor-YIO--3-purple)](https://github.com/bitchballout/yoio-motor)
 [![Brasileiro](https://img.shields.io/badge/origem-Brasil-green)](https://yoio.is-a.bot)
@@ -23,6 +23,22 @@ Um chatbot brasileiro, de código aberto, feito com regras e sem IA, tentando se
 ---
 
 Homepage oficial: https://yoio.is-a.bot/
+
+## 13.14: preparo bem-te-vi-1 (pega o texto todo)
+
+Pedro perguntou por que ele não pegava o texto todo: uma
+pergunta longa com café, escola, ônibus, matemática, recreio,
+amigo, música pop, cachorro, cansaço, chuva/sol, bola e a
+pergunta final respondia só o acolhimento do "cansado".
+Agora mensagem longa de conversa é segmentada em orações e
+assuntos, os assuntos de cada parte aquecem memória e
+contexto, e a resposta em prosa cobre começo, meio e fim
+mais a pergunta final, sem poema e sem molde repetido.
+Acolhimento, tristeza e dor em texto longo viram um dos
+assuntos, não a resposta inteira; mensagem curta continua
+igual (cansada acolhe, eBay nega seco, opinião gera). App e
+teste online com o mesmo comportamento. Ainda Yoio 3.0
+Hummingbird, motor YIO-3, sem IA e sem lib nova.
 
 ## 13.13: preparo bem-te-vi-1 (treino maior + anti-molde)
 
@@ -428,7 +444,7 @@ Quem controla o yoio? **As regras decidem, o Markov monta o texto.** Sem IA.
 O **yoio** é um chatbot brasileiro, de código aberto, pessoal, gratuito e não comercial, construído inteiramente com regras. Não utiliza inteligência artificial nem modelos de linguagem: ele aprende com a conversa, monta as próprias frases com um motor de Markov, pesquisa por dentro e responde com o jeito dele.
 
 - **Modelo:** Yoio 3.0 Hummingbird (Beija-Flor)
-- **Versão atual:** 13.13
+- **Versão atual:** 13.14
 - **Motor:** YIO-3, terceira geração (repositório [yoio-motor](https://github.com/bitchballout/yoio-motor))
 - **Plataforma:** Android nativo em Java, sem WebView no app principal
 - **Conta:** login só com username + senha, sem e-mail; nome de exibição separado do @username (ele pergunta “qual e seu nome!” uma vez), dados da conta no chat e chats sincronizados no banco (yoio.is-a.bot/conta)
