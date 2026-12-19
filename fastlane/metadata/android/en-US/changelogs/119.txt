@@ -1,0 +1,1 @@
+13.10: the generator learned 249,213 dictionary words by class and trains Markov with them. Chat without commands keeps generating, no AI.

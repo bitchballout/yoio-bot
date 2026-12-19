@@ -1,0 +1,1 @@
+13.10: gerador aprendeu 249.213 palavras do dicionario por classe e treina o Markov com elas. Conversa sem comando continua gerando, sem IA.
