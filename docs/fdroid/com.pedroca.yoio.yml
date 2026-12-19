@@ -18,9 +18,9 @@ RepoType: git
 Repo: https://github.com/bitchballout/yoio-bot.git
 
 Builds:
-  - versionName: '13.8'
-    versionCode: 117
-    commit: v13.8
+  - versionName: '13.9'
+    versionCode: 118
+    commit: v13.9
     build:
       - ANDROID_HOME=$$SDK$$ bash build-fdroid.sh
     output: yoio-unsigned.apk
@@ -40,5 +40,5 @@ MaintainerNotes: |-
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: '13.8'
-CurrentVersionCode: 117
+CurrentVersion: '13.9'
+CurrentVersionCode: 118
