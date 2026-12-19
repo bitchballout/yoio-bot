@@ -295,7 +295,7 @@ public class MainActivity extends Activity {
     int drawerToken=0;
     boolean whatsNewShownThisSession=false;
     AlertDialog whatsNewDialog=null;
-    static final int WHATS_NEW_VERSION=124;
+    static final int WHATS_NEW_VERSION=125;
     String pais=""; String idioma="pt"; boolean paisFromSettings=false;
     final Runnable reminderRunnable=new Runnable(){public void run(){ checkReminders(); }};
     long answerSeqCounter=0; long answerDeliverSeq=1;
@@ -436,6 +436,7 @@ public class MainActivity extends Activity {
         TextView sub=tv("Versão "+version+" · modelo Yoio 3.0 Hummingbird (Beija-Flor) · motor YIO-3",13,muted(),false);
         sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(4),0,dp(12)); box.addView(sub);
         String[] items={
+            "13.16: preparo bem-te-vi-1 🐦 as cinco soluções pra ele gerar sozinho, todas aplicadas: Markov bidirecional ponderado ao redor do tema e da âncora, gramática PCFG aprendida das estruturas da conversa (probabilidade real), dezenas de candidatas reranqueadas duro por fluência de bigramas, corpus de conversa bem maior (2.859 frases próprias) e realizador de português reforçado (artigo, contração, concordância e plural). Prosa sem poema, tema preso, texto longo e blacklist com contexto continuam. Ainda Yoio 3.0 Hummingbird, motor YIO-3, sem IA e sem lib nova.",
             "13.15: preparo bem-te-vi-1 🐦 blacklist com contexto do assunto: a negação seca só dispara com ação externa ou conta confirmada no assunto (serviço, conta ou dinheiro + pedido dirigido pra ele fazer). Conversa, história, opinião, dúvida e texto longo bloqueiam a blacklist, palavra da lista no meio da história não é pedido. Pedido curto de comprar, cancelar assinatura, transferir pix, postar na tua conta ou pagar boleto continua levando o “não. você tem mão pra isso.” Ainda Yoio 3.0 Hummingbird, motor YIO-3, sem IA e sem lib nova.",
             "13.14: preparo bem-te-vi-1 🐦 ele pega o texto todo: mensagem longa é segmentada em orações e assuntos, ele guarda começo, meio e fim na memória e responde em prosa cobrindo vários assuntos mais a pergunta final. Cansaço, tristeza e dor em texto longo viram um dos assuntos, não a resposta inteira; mensagem curta continua igual. Ainda Yoio 3.0 Hummingbird, motor YIO-3, sem IA e sem lib nova.",
             "13.11: preparo bem-te-vi-1 🐦 gerador preso no tema da conversa (cachorro não vira videogame, pizza não foge pra festa) e ensino máximo de palavras: 422.190 distintas pro gerador, dicionário inteiro classificado, 159.151 conjugações novas por regra, inglês básico e gírias, corpus de treino com 1.038 frases. Ainda Yoio 3.0 Hummingbird, motor YIO-3, sem IA e sem lib nova.",
