@@ -301,7 +301,7 @@ public class MainActivity extends Activity {
     int drawerToken=0;
     boolean whatsNewShownThisSession=false;
     AlertDialog whatsNewDialog=null;
-    static final int WHATS_NEW_VERSION=131;
+    static final int WHATS_NEW_VERSION=132;
     String pais=""; String idioma="pt"; boolean paisFromSettings=false;
     final Runnable reminderRunnable=new Runnable(){public void run(){ checkReminders(); }};
     long answerSeqCounter=0; long answerDeliverSeq=1;
@@ -489,7 +489,7 @@ public class MainActivity extends Activity {
         TextView sub=tv("Versão "+version+" · modelo Yoio 3.0 Hummingbird (Beija-Flor) · motor YIO-3",13,muted(),false);
         sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(4),0,dp(12)); box.addView(sub);
         String[] items={
-            "yoio atualizado 🐰 tela de entrada nova: LLM não, não dê nem água. Conversa limpa, memória, pesquisa por dentro e texto montado na hora, sem IA e sem frase pronta."};
+            "yoio atualizado 🐰 conta com código de recuperação: guarda o código que aparece no cadastro e, se esquecer a senha, troca com ele em \"esqueci minha senha\", sem e-mail. Tela de entrada com a placa LLM não, não dê nem água. Sem IA e sem frase pronta."};
         ScrollView sc=new ScrollView(this);
         LinearLayout list=new LinearLayout(this); list.setOrientation(LinearLayout.VERTICAL);
         for(String item:items){
@@ -793,6 +793,20 @@ public class MainActivity extends Activity {
         else if("checking".equals(key)) v=new String[]{"Conferindo conta no banco...","Checking your account...","Comprobando tu cuenta...","Vérification du compte...","Konto wird geprüft...","Controllo account...","アカウント確認中...","계정 확인 중...","正在核对账户...","Проверка аккаунта...","جارٍ التحقق من الحساب...","खाता जांचा जा रहा है..."};
         else if("err_wrong".equals(key)) v=new String[]{"Senha errada pra esse username.","Wrong password for that username.","Contraseña incorrecta para ese usuario.","Mot de passe incorrect pour ce nom d'utilisateur.","Falsches Passwort für diesen Benutzernamen.","Password errata per questo nome utente.","そのユーザー名のパスワードが違うよ。","그 사용자 이름의 비밀번호가 틀렸어요.","该用户名的密码不正确。","Неверный пароль для этого имени пользователя.","كلمة مرور خاطئة لاسم المستخدم هذا.","इस यूज़रनेम का पासवर्ड गलत है।"};
         else if("err_conn".equals(key)) v=new String[]{"Sem conexão com o banco de contas.","No connection to the account server.","Sin conexión con el servidor de cuentas.","Pas de connexion au serveur de comptes.","Keine Verbindung zum Konto-Server.","Nessuna connessione al server degli account.","アカウントサーバーに接続できないよ。","계정 서버에 연결할 수 없어요.","无法连接账户服务器。","Нет соединения с сервером аккаунтов.","لا اتصال بخادم الحسابات.","खाता सर्वर से कनेक्शन नहीं है।"};
+        else if("forgot".equals(key)) v=new String[]{"Esqueci minha senha","Forgot my password","Olvidé mi contraseña","Mot de passe oublié","Passwort vergessen","Ho dimenticato la password","パスワードを忘れた","비밀번호를 잊었어요","忘记密码了","Забыл пароль","نسيت كلمة المرور","पासवर्ड भूल गया"};
+        else if("recover_title".equals(key)) v=new String[]{"Recuperar senha","Recover password","Recuperar contraseña","Récupérer le mot de passe","Passwort wiederherstellen","Recupera password","パスワードの復旧","비밀번호 복구","找回密码","Восстановление пароля","استعادة كلمة المرور","पासवर्ड वापस पाएं"};
+        else if("recover_sub".equals(key)) v=new String[]{"Username + código de recuperação + senha nova. Sem e-mail.","Username + recovery code + new password. No e-mail.","Usuario + código de recuperación + contraseña nueva. Sin correo.","Nom d'utilisateur + code de récupération + nouveau mot de passe. Sans e-mail.","Benutzername + Wiederherstellungscode + neues Passwort. Keine E-Mail.","Nome utente + codice di recupero + nuova password. Senza e-mail.","ユーザー名＋復旧コード＋新しいパスワード。メールなし。","사용자 이름 + 복구 코드 + 새 비밀번호. 이메일 없음.","用户名 + 找回代码 + 新密码。没有邮箱。","Имя пользователя + код восстановления + новый пароль. Без e-mail.","اسم المستخدم + رمز الاستعادة + كلمة مرور جديدة. دون بريد.","यूज़रनेम + रिकवरी कोड + नया पासवर्ड। ईमेल नहीं।"};
+        else if("recovery_hint".equals(key)) v=new String[]{"Código de recuperação (XXXX-XXXX-XXXX)","Recovery code (XXXX-XXXX-XXXX)","Código de recuperación (XXXX-XXXX-XXXX)","Code de récupération (XXXX-XXXX-XXXX)","Wiederherstellungscode (XXXX-XXXX-XXXX)","Codice di recupero (XXXX-XXXX-XXXX)","復旧コード (XXXX-XXXX-XXXX)","복구 코드 (XXXX-XXXX-XXXX)","找回代码 (XXXX-XXXX-XXXX)","Код восстановления (XXXX-XXXX-XXXX)","رمز الاستعادة (XXXX-XXXX-XXXX)","रिकवरी कोड (XXXX-XXXX-XXXX)"};
+        else if("new_password_hint".equals(key)) v=new String[]{"Senha nova","New password","Contraseña nueva","Nouveau mot de passe","Neues Passwort","Nuova password","新しいパスワード","새 비밀번호","新密码","Новый пароль","كلمة المرور الجديدة","नया पासवर्ड"};
+        else if("change_password".equals(key)) v=new String[]{"Trocar senha e entrar","Change password and sign in","Cambiar contraseña y entrar","Changer et se connecter","Passwort ändern und anmelden","Cambia password ed entra","パスワードを変えて入る","비밀번호 바꾸고 들어가기","改密码并进入","Сменить пароль и войти","تغيير كلمة المرور والدخول","पासवर्ड बदलकर अंदर जाएं"};
+        else if("back_login".equals(key)) v=new String[]{"Voltar pro login","Back to sign in","Volver al inicio de sesión","Retour à la connexion","Zurück zur Anmeldung","Torna al login","ログインに戻る","로그인으로 돌아가기","返回登录","Назад ко входу","العودة لتسجيل الدخول","लॉगिन पर वापस"};
+        else if("err_code".equals(key)) v=new String[]{"Código ou username não confere. Confere o código guardado e tenta de novo.","Code or username does not match. Check your saved code and try again.","El código o el usuario no coincide. Revisa tu código guardado.","Code ou nom d'utilisateur incorrect. Vérifie ton code gardé.","Code oder Benutzername stimmt nicht. Prüfe deinen gespeicherten Code.","Codice o nome utente non corretto. Controlla il codice salvato.","コードかユーザー名が合わないよ。保存したコードを確認してね。","코드나 사용자 이름이 맞지 않아요. 저장한 코드를 확인하세요.","代码或用户名不对。检查你保存的代码再试。","Код или имя пользователя не совпадает. Проверьте сохранённый код.","الرمز أو اسم المستخدم غير صحيح. تحقق من الرمز المحفوظ.","कोड या यूज़रनेम मेल नहीं खाता। अपना रखा कोड जांचें।"};
+        else if("err_tentativas".equals(key)) v=new String[]{"Muitas tentativas erradas. Espera 1 hora e tenta de novo.","Too many wrong tries. Wait 1 hour and try again.","Demasiados intentos. Espera 1 hora.","Trop d'essais. Attends 1 heure.","Zu viele Fehlversuche. Warte 1 Stunde.","Troppi tentativi. Aspetta 1 ora.","間違いが多すぎるよ。1時間待ってね。","틀린 시도가 너무 많아요. 1시간 기다리세요.","尝试错误太多。等 1 小时再试。","Слишком много попыток. Подождите 1 час.","محاولات خاطئة كثيرة. انتظر ساعة.","बहुत गलत कोशिशें। 1 घंटा रुकें।"};
+        else if("code_title".equals(key)) v=new String[]{"Guarda teu código de recuperação","Save your recovery code","Guarda tu código de recuperación","Garde ton code de récupération","Speichere deinen Wiederherstellungscode","Salva il tuo codice di recupero","復旧コードを保存してね","복구 코드를 저장하세요","保存你的找回代码","Сохраните код восстановления","احفظ رمز الاستعادة","अपना रिकवरी कोड संभालें"};
+        else if("code_msg".equals(key)) v=new String[]{"Se esquecer a senha, é esse código que troca ela, sem e-mail. Ele aparece só agora: copia, tira print ou anota num lugar seguro. Não mostra pra ninguém.\n\n%s","If you forget your password, this code changes it, no e-mail needed. It only shows now: copy it, screenshot it or write it down somewhere safe. Do not show it to anyone.\n\n%s","Si olvidas tu contraseña, este código la cambia, sin correo. Solo aparece ahora: cópialo o anótalo en un lugar seguro. No se lo muestres a nadie.\n\n%s","Si tu oublies ton mot de passe, ce code le change, sans e-mail. Il ne s'affiche que maintenant : copie-le ou note-le en lieu sûr. Ne le montre à personne.\n\n%s","Wenn du dein Passwort vergisst, ändert dieser Code es, ohne E-Mail. Er erscheint nur jetzt: kopiere ihn oder notiere ihn sicher. Zeige ihn niemandem.\n\n%s","Se dimentichi la password, questo codice la cambia, senza e-mail. Appare solo ora: copialo o annotalo in un posto sicuro. Non mostrarlo a nessuno.\n\n%s","パスワードを忘れたら、このコードで変えられるよ。メールなし。今だけ表示されるから、コピーかメモして安全な場所に。誰にも見せないで。\n\n%s","비밀번호를 잊으면 이 코드로 바꿀 수 있어요. 이메일 없음. 지금만 보이니 복사하거나 안전한 곳에 적어두세요. 아무에게도 보여주지 마세요.\n\n%s","忘记密码时，用这个代码就能改，不用邮箱。它只显示这一次：复制或记在安全的地方。不要给任何人看。\n\n%s","Если забудете пароль, этот код сменит его без e-mail. Он показывается только сейчас: скопируйте или запишите в надёжном месте. Никому не показывайте.\n\n%s","إذا نسيت كلمة المرور، هذا الرمز يغيّرها دون بريد. يظهر الآن فقط: انسخه أو اكتبه في مكان آمن. لا تُره لأحد.\n\n%s","पासवर्ड भूल जाएं तो यही कोड उसे बदलेगा, ईमेल नहीं। यह सिर्फ़ अभी दिखता है: कॉपी करें या सुरक्षित जगह लिख लें। किसी को न दिखाएं।\n\n%s"};
+        else if("code_copy".equals(key)) v=new String[]{"Copiar código","Copy code","Copiar código","Copier le code","Code kopieren","Copia codice","コードをコピー","코드 복사","复制代码","Копировать код","نسخ الرمز","कोड कॉपी करें"};
+        else if("code_saved".equals(key)) v=new String[]{"Guardei, continuar","Saved it, continue","Lo guardé, continuar","C'est gardé, continuer","Gespeichert, weiter","Salvato, continua","保存した、続ける","저장했어요, 계속","保存好了，继续","Сохранил, продолжить","حفظته، متابعة","संभाल लिया, आगे बढ़ें"};
+        else if("code_copied".equals(key)) v=new String[]{"Código copiado. Guarda num lugar seguro.","Code copied. Keep it somewhere safe.","Código copiado. Guárdalo en un lugar seguro.","Code copié. Garde-le en lieu sûr.","Code kopiert. Sicher aufbewahren.","Codice copiato. Conservalo al sicuro.","コードをコピーしたよ。安全な場所に。","코드를 복사했어요. 안전한 곳에 보관하세요.","代码已复制。放在安全的地方。","Код скопирован. Храните в надёжном месте.","تم نسخ الرمز. احفظه في مكان آمن.","कोड कॉपी हो गया। सुरक्षित जगह रखें।"};
         else if("settings".equals(key)) v=new String[]{"Configurações","Settings","Ajustes","Réglages","Einstellungen","Impostazioni","設定","설정","设置","Настройки","الإعدادات","सेटिंग्स"};
         else if("chats".equals(key)) v=new String[]{"Conversas","Chats","Conversaciones","Conversations","Chats","Conversazioni","会話","대화","对话","Чаты","المحادثات","चैट"};
         else if("new_chat".equals(key)) v=new String[]{"+  Nova conversa","+  New chat","+  Nueva conversación","+  Nouvelle conversation","+  Neuer Chat","+  Nuova conversazione","+  新しい会話","+  새 대화","+  新对话","+  Новый чат","+  محادثة جديدة","+  नई चैट"};
@@ -923,7 +937,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/13.22 (Android)");
+                c.setRequestProperty("User-Agent","yoio/13.23 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String digitos=readAll(c).replaceAll("[^0-9]","");
                     if(digitos.length()>=8){ senha=digitos.substring(0,8); via=true; }
@@ -953,7 +967,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/13.22 (Android)");
+                c.setRequestProperty("User-Agent","yoio/13.23 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String resp=readAll(c);
                     String digitos=resp.replaceAll("[^0-9]","");
@@ -985,7 +999,7 @@ public class MainActivity extends Activity {
         screen="login";
         applyBars();
         LinearLayout page=new LinearLayout(this); page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(dp(28),dp(352),dp(28),dp(28));
+        page.setPadding(dp(28),dp(Math.max(300,heroLoginAlturaDp()-150)),dp(28),dp(28));
         TextView title=tv("yoio",44,textC(),true); title.setGravity(Gravity.CENTER); page.addView(title);
         TextView sub=tv(tr("login_sub"),18,textC(),false);
         sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(8),0,dp(26)); page.addView(sub);
@@ -1011,6 +1025,11 @@ public class MainActivity extends Activity {
         page.addView(btn,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
         TextView note=tv(tr("login_note"),13,muted(),false);
         note.setPadding(0,dp(20),0,0); page.addView(note);
+        TextView forgot=tv(tr("forgot"),16,accent(),true);
+        forgot.setGravity(Gravity.CENTER); forgot.setPadding(0,dp(18),0,dp(10));
+        forgot.setClickable(true); forgot.setFocusable(true);
+        forgot.setOnClickListener(new View.OnClickListener(){public void onClick(View v){showRecuperarSenha();}});
+        page.addView(forgot);
         btn.setOnClickListener(new View.OnClickListener(){public void onClick(View v){
             String u=user.getText().toString().trim().replaceFirst("^@","");
             if(!Pattern.matches("^[A-Za-z0-9_.-]{2,30}$",u)){error.setText(tr("err_user"));return;}
@@ -1028,10 +1047,10 @@ public class MainActivity extends Activity {
                     c.getOutputStream().write(pedido.toString().getBytes("UTF-8"));
                     final int code=c.getResponseCode();
                     String resp=""; try{ resp=readAll(c); }catch(Throwable ignored){}
-                    String token=""; String nomeServidor="";
-                    try{ JSONObject rj=new JSONObject(resp); token=rj.optString("token","");
-                        nomeServidor=rj.optString("nome",""); }catch(Throwable ignored){}
+                    String token=""; String nomeServidor=""; String codigoServidor="";
+                    try{ JSONObject rj=new JSONObject(resp); token=rj.optString("token",""); nomeServidor=rj.optString("nome",""); codigoServidor=rj.optString("codigoRecuperacao",""); }catch(Throwable ignored){}
                     final String tokenFinal=token; final String nomeFinal=nomeServidor;
+                    final String codigoFinal=codigoServidor;
                     handler.post(new Runnable(){public void run(){
                         if(code==200){ usuario="@"+u;
                             // 12.1: trocou de conta, nome local da outra sai
@@ -1049,7 +1068,12 @@ public class MainActivity extends Activity {
                             ed.apply();
                             sincronizarChatsDaConta();
                             sincronizarNomeDaConta();
-                            if(pais.length()==0) showCountry(false); else showMain(); }
+                            final Runnable entrar=new Runnable(){public void run(){
+                                if(pais.length()==0) showCountry(false); else showMain(); }};
+                            // Cadastro novo (ou conta antiga ganhando codigo):
+                            // mostra o codigo uma vez antes de entrar.
+                            if(codigoFinal.length()>0) mostrarCodigoRecuperacao(codigoFinal,entrar);
+                            else entrar.run(); }
                         else error.setText(tr("err_wrong"));
                     }});
                 }catch(Throwable t){
@@ -1057,19 +1081,184 @@ public class MainActivity extends Activity {
                 }
             }}).start();
         }});
+        setContentView(montarFundoLogin(page));
+    }
+
+    // Altura da imagem 9:16 no login: preenche a largura e a maior
+    // parte da tela; placa e olhos ficam inteiros no enquadramento.
+    int heroLoginAlturaDp(){
+        float densidade=getResources().getDisplayMetrics().density;
+        int alturaDp=Math.round(getResources().getDisplayMetrics().heightPixels/densidade);
+        return Math.min(680,Math.round(alturaDp*0.72f));
+    }
+    // Fundo do login/recuperacao: imagem 9:16 no topo e o efeito
+    // transparente (fade) so bem no final dela, embaixo, fundindo
+    // com o fundo da tela onde fica o formulario.
+    FrameLayout montarFundoLogin(LinearLayout page){
         FrameLayout hero=new FrameLayout(this);
+        hero.setBackgroundColor(bg());
+        int heroH=heroLoginAlturaDp();
         ImageView heroImg=new ImageView(this);
         int heroId=getResources().getIdentifier("exemplo","drawable",getPackageName());
         if(heroId!=0) heroImg.setImageResource(heroId);
-        heroImg.setScaleType(ImageView.ScaleType.FIT_START);
-        hero.addView(heroImg,new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.MATCH_PARENT));
+        heroImg.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        heroImg.setContentDescription("yoio");
+        hero.addView(heroImg,new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,dp(heroH)));
+        int fundo=bg();
         View fade=new View(this);
         fade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-            new int[]{Color.argb(0,255,255,255),Color.argb(10,255,255,255),Color.argb(210,255,255,255),Color.WHITE}));
-        hero.addView(fade,new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.MATCH_PARENT));
+            new int[]{Color.argb(0,Color.red(fundo),Color.green(fundo),Color.blue(fundo)),
+                      Color.argb(0,Color.red(fundo),Color.green(fundo),Color.blue(fundo)),
+                      Color.argb(175,Color.red(fundo),Color.green(fundo),Color.blue(fundo)),
+                      fundo}));
+        FrameLayout.LayoutParams fadeLp=new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,dp(210));
+        fadeLp.topMargin=dp(Math.max(0,heroH-210));
+        hero.addView(fade,fadeLp);
         ScrollView loginScroll=new ScrollView(this);
         loginScroll.addView(page); hero.addView(loginScroll);
-        setContentView(hero);
+        return hero;
+    }
+    // Codigo de recuperacao mostrado uma vez, com copiar. O botao
+    // de continuar so entra depois que a pessoa confirma que guardou.
+    void mostrarCodigoRecuperacao(final String codigo,final Runnable depois){
+        dialogBuilder().setTitle(tr("code_title"))
+            .setMessage(String.format(tr("code_msg"),codigo))
+            .setPositiveButton(tr("code_saved"),new android.content.DialogInterface.OnClickListener(){
+                public void onClick(android.content.DialogInterface d,int w){ if(depois!=null) depois.run(); }})
+            .setNeutralButton(tr("code_copy"),new android.content.DialogInterface.OnClickListener(){
+                public void onClick(android.content.DialogInterface d,int w){
+                    android.content.ClipboardManager cm=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+                    if(cm!=null) cm.setPrimaryClip(android.content.ClipData.newPlainText("yoio",codigo));
+                    toast(tr("code_copied"));
+                    mostrarCodigoRecuperacao(codigo,depois);
+                }})
+            .setCancelable(false).show();
+    }
+    EditText campoLogin(String hint,boolean senha){
+        EditText e=new EditText(this); e.setHint(hint); e.setTextColor(textC());
+        e.setHintTextColor(muted());
+        e.setInputType(InputType.TYPE_CLASS_TEXT|(senha?InputType.TYPE_TEXT_VARIATION_PASSWORD:0));
+        e.setBackground(strokeRound(surface(),dark?Color.rgb(80,85,80):Color.rgb(210,215,210),16));
+        e.setPadding(dp(18),dp(16),dp(18),dp(16)); e.setTextSize(17);
+        return e;
+    }
+    // Esqueci minha senha: username + codigo guardado + senha nova.
+    // Sem e-mail. Codigo certo entra na hora e mostra um codigo novo
+    // (o usado queima, uso unico).
+    void showRecuperarSenha(){
+        screen="recuperar";
+        applyBars();
+        LinearLayout page=new LinearLayout(this); page.setOrientation(LinearLayout.VERTICAL);
+        page.setPadding(dp(28),dp(Math.max(300,heroLoginAlturaDp()-150)),dp(28),dp(28));
+        TextView title=tv(tr("recover_title"),34,textC(),true); title.setGravity(Gravity.CENTER);
+        page.addView(title);
+        TextView sub=tv(tr("recover_sub"),16,textC(),false);
+        sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(8),0,dp(26)); page.addView(sub);
+        final EditText user=campoLogin(tr("username"),false);
+        page.addView(user,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
+        final EditText code=campoLogin(tr("recovery_hint"),false);
+        LinearLayout.LayoutParams cp=lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
+        cp.setMargins(0,dp(12),0,0); page.addView(code,cp);
+        final EditText pass=campoLogin(tr("new_password_hint"),true);
+        LinearLayout.LayoutParams pp=lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
+        pp.setMargins(0,dp(12),0,0); page.addView(pass,pp);
+        final TextView error=tv("",14,Color.rgb(190,40,40),false);
+        error.setPadding(0,dp(10),0,dp(10)); page.addView(error);
+        TextView btn=tv(tr("change_password"),17,Color.WHITE,true); btn.setGravity(Gravity.CENTER);
+        btn.setBackground(round(accent(),28)); btn.setPadding(0,dp(16),0,dp(16));
+        page.addView(btn,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
+        TextView back=tv(tr("back_login"),16,accent(),true);
+        back.setGravity(Gravity.CENTER); back.setPadding(0,dp(18),0,dp(10));
+        back.setClickable(true); back.setFocusable(true);
+        back.setOnClickListener(new View.OnClickListener(){public void onClick(View v){showLogin();}});
+        page.addView(back);
+        btn.setOnClickListener(new View.OnClickListener(){public void onClick(View v){
+            final String u=user.getText().toString().trim().replaceFirst("^@","");
+            final String codigo=code.getText().toString().trim();
+            final String senhaNova=pass.getText().toString();
+            if(!Pattern.matches("^[A-Za-z0-9_.-]{2,30}$",u)){error.setText(tr("err_user"));return;}
+            if(codigo.replaceAll("[^A-Za-z0-9]","").length()!=12){error.setText(tr("err_code"));return;}
+            if(senhaNova.length()<4){error.setText(tr("err_passmin"));return;}
+            error.setText(tr("checking"));
+            new Thread(new Runnable(){public void run(){
+                try{
+                    java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL("https://yoio.is-a.bot/api/contas/recuperar").openConnection();
+                    c.setRequestMethod("POST"); c.setRequestProperty("Content-Type","application/json"); c.setDoOutput(true);
+                    c.setRequestProperty("User-Agent","yoio/13.23 (Android)");
+                    c.setConnectTimeout(8000); c.setReadTimeout(15000);
+                    JSONObject pedido=new JSONObject();
+                    pedido.put("username",u.toLowerCase(Locale.US));
+                    pedido.put("codigo",codigo);
+                    pedido.put("senhaNova",senhaNova);
+                    c.getOutputStream().write(pedido.toString().getBytes("UTF-8"));
+                    final int codeHttp=c.getResponseCode();
+                    String resp=""; try{ resp=readAll(c); }catch(Throwable ignored){}
+                    String tokenRec=""; String nomeRec=""; String codigoNovo="";
+                    try{ JSONObject rj=new JSONObject(resp);
+                        tokenRec=rj.optString("token",""); nomeRec=rj.optString("nome","");
+                        codigoNovo=rj.optString("codigoRecuperacao",""); }catch(Throwable ignored){}
+                    final String tokenFinal=tokenRec; final String nomeFinal=nomeRec;
+                    final String codigoFinal=codigoNovo;
+                    handler.post(new Runnable(){public void run(){
+                        if(codeHttp==200&&tokenFinal.length()>0){
+                            usuario="@"+u;
+                            SharedPreferences.Editor ed=prefs.edit()
+                                .putString("username",u).remove("email")
+                                .putString("conta:token",tokenFinal)
+                                .putString("conta:usuario",u.toLowerCase(Locale.US))
+                                .putString("senha:atual",senhaNova);
+                            if(nomeFinal.length()>0) ed.putString("conta:nome",nomeFinal);
+                            ed.apply();
+                            sincronizarChatsDaConta();
+                            sincronizarNomeDaConta();
+                            final Runnable entrar=new Runnable(){public void run(){
+                                if(pais.length()==0) showCountry(false); else showMain(); }};
+                            if(codigoFinal.length()>0) mostrarCodigoRecuperacao(codigoFinal,entrar);
+                            else entrar.run();
+                        }
+                        else if(codeHttp==429) error.setText(tr("err_tentativas"));
+                        else if(codeHttp==401) error.setText(tr("err_code"));
+                        else error.setText(tr("err_conn"));
+                    }});
+                }catch(Throwable t){
+                    handler.post(new Runnable(){public void run(){ error.setText(tr("err_conn")); }});
+                }
+            }}).start();
+        }});
+        setContentView(montarFundoLogin(page));
+    }
+    // Gerar codigo novo logado (perdeu o antigo): invalida o velho.
+    void gerarNovoCodigoRecuperacao(){
+        final String tokenSessao=prefs.getString("conta:token","");
+        if(tokenSessao.length()==0){ toast("Sem sessão da conta neste aparelho."); return; }
+        confirmAction("Gerar código de recuperação novo?",
+            "O código antigo para de valer na hora. O novo aparece uma vez pra tu guardar.",
+            new Runnable(){public void run(){
+                new Thread(new Runnable(){public void run(){
+                    try{
+                        java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL("https://yoio.is-a.bot/api/conta/recuperacao").openConnection();
+                        c.setRequestMethod("POST"); c.setRequestProperty("Content-Type","application/json");
+                        c.setRequestProperty("Authorization","Bearer "+tokenSessao);
+                        c.setRequestProperty("User-Agent","yoio/13.23 (Android)");
+                        c.setConnectTimeout(8000); c.setReadTimeout(15000); c.setDoOutput(true);
+                        c.getOutputStream().write("{}".getBytes("UTF-8"));
+                        final int codeHttp=c.getResponseCode();
+                        String resp=""; try{ resp=readAll(c); }catch(Throwable ignored){}
+                        String codigoNovo="";
+                        try{ codigoNovo=new JSONObject(resp).optString("codigoRecuperacao",""); }catch(Throwable ignored){}
+                        final String codigoFinal=codigoNovo;
+                        handler.post(new Runnable(){public void run(){
+                            if(codeHttp==200&&codigoFinal.length()>0)
+                                mostrarCodigoRecuperacao(codigoFinal,null);
+                            else toast(tr("err_conn"));
+                        }});
+                    }catch(Throwable t){
+                        handler.post(new Runnable(){public void run(){ toast(tr("err_conn")); }});
+                    }
+                }}).start();
+            }});
     }
 
     TextView iconBtn(String s){
@@ -1321,7 +1510,7 @@ public class MainActivity extends Activity {
     String versaoAtual(){
         try{ String v=getPackageManager().getPackageInfo(getPackageName(),0).versionName;
             if(v!=null&&v.length()>0) return v; }catch(Exception ignored){}
-        return "13.22";
+        return "13.23";
     }
     boolean versaoMaisNova(String remota,String local){
         try{ String[] a=remota.trim().split("\\."), b=local.trim().split("\\.");
@@ -1603,6 +1792,8 @@ public class MainActivity extends Activity {
             confirmAction("Sair da conta?","Você volta para a tela de login. Conversas e dados locais continuam neste aparelho.",
                 new Runnable(){public void run(){ sairDaContaBanco(); usuario=""; prefs.edit().remove("email").remove("username").remove("conta:token").remove("conta:usuario").remove("conta:nome").remove("conta:aguardando_nome").remove("conta:nome_perguntado").apply(); showLogin(); }});
         }});
+        settingRow(box,"Código de recuperação","Pra trocar a senha se esquecer, sem e-mail · toque pra gerar um novo (o antigo para de valer)",
+            new View.OnClickListener(){public void onClick(View v){gerarNovoCodigoRecuperacao();}});
         // Minha senha (logo abaixo de Sair da conta)
         settingRow(box,"Minha senha","Senha atual · toque pra ver (não releve a ninguém)",
             new View.OnClickListener(){public void onClick(View v){mostrarMinhaSenha();}});
@@ -3392,7 +3583,7 @@ public class MainActivity extends Activity {
             java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                 "https://www.random.org/integers/?num=1&min=0&max=100&col=1&base=10&format=plain&rnd=new").openConnection();
             c.setConnectTimeout(2500); c.setReadTimeout(2500);
-            c.setRequestProperty("User-Agent","yoio/13.22 (Android)");
+            c.setRequestProperty("User-Agent","yoio/13.23 (Android)");
             java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
             String line=br.readLine(); br.close();
             if(line!=null){ int v=Integer.parseInt(line.trim()); if(v>=0&&v<=100) return v; }
@@ -4280,7 +4471,7 @@ public class MainActivity extends Activity {
                     java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                         "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                     c.setConnectTimeout(2500); c.setReadTimeout(2500);
-                    c.setRequestProperty("User-Agent","yoio/13.22 (Android)");
+                    c.setRequestProperty("User-Agent","yoio/13.23 (Android)");
                     java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
                     String line=br.readLine(); br.close();
                     if(line!=null){ String d=line.replaceAll("[^0-9]",""); if(d.length()==8){ senha=d; via=true; } }
@@ -6606,7 +6797,7 @@ public class MainActivity extends Activity {
             URL u=new URL(urlStr);
             c=(HttpURLConnection)u.openConnection();
             c.setConnectTimeout(2500); c.setReadTimeout(readMs);
-            c.setRequestProperty("User-Agent","yoio/13.22 (Android)");
+            c.setRequestProperty("User-Agent","yoio/13.23 (Android)");
             c.setRequestProperty("Accept","application/json");
             int code=c.getResponseCode();
             if(code<200||code>=300) return null;
