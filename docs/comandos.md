@@ -75,8 +75,7 @@ Comandos de sorte**.
 | `!blocos <frase>` | Analisa a frase no tabu de blocos |
 | `!blocos monta <tema>` | Gera frase nova encaixando blocos palavra/classe/intenção/memória |
 
-## Jogo da velha (11.6, card clicável na 11.8)
-
+## Jogo da velha
 | Comando | O que faz |
 | --- | --- |
 | `jogo da velha` / `!velha` | Abre o card do tabuleiro no chat: você é o X e começa, o yoio é o O — é só tocar na casa livre (botões de revanche, sair e nível no próprio card) |
@@ -88,8 +87,7 @@ Comandos de sorte**.
 | `revanche` | Outra partida no mesmo nível |
 | `sair do jogo` | Encerra a partida |
 
-## Conta e chats no banco (11.6)
-
+## Conta e chats no banco
 Entrando com username e senha, o app recebe um token de sessão e
 sincroniza as conversas com o banco do site (Cloudflare KV):
 `POST /api/contas` (cria/confere e devolve token), `GET/PUT/DELETE
@@ -98,8 +96,7 @@ sincroniza as conversas com o banco do site (Cloudflare KV):
 chats salvos no navegador. Senha guardada com PBKDF2 + salt; o token
 de sessão só fica no banco como hash.
 
-## Palavra de concordar (11.7)
-
+## Palavra de concordar
 Ele aprendeu a concordar: `concordo`, `eu concordo contigo`,
 `concordo demais`, `concordo que <assunto>` e o `tá` curto
 (`tá`, `tá bom`, `tá certo`, `tá combinado`) são entendidos

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Prints 13.18 renderizados por codigo (PIL): conversa limpa M3
-# SEM navigation bar/rail e SEM FAB + (correcao do Pedro), card
+# SEM navigation bar/rail e SEM FAB + (correcao do criador), card
 # Microlink com screenshot real da pagina. NAO sao foto do aparelho.
 import os
 from PIL import Image, ImageDraw, ImageFont

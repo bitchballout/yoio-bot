@@ -49,8 +49,7 @@ gerada por outra empresa. Tudo roda com regras escritas no código, no motor
 - Offline: fila de mensagens, cache e dicionário continuam funcionando sem
   internet; a pesquisa espera a conexão voltar.
 
-## Corretor visível e fila offline (12.0)
-
+## Corretor visível e fila offline
 - **Chip "vc quis dizer...?"** — quando o corretor fuzzy (Trie +
   Levenshtein/Jaro-Winkler) arruma uma palavra digitada, a correção
   aparece embaixo da mensagem ("vc jgoa muito" → chip "vc quis dizer
@@ -79,8 +78,7 @@ sem e-mail e sem link mágico (removidos na 11.9). A senha gerada fica em **Conf
 logo acima de Sair da conta. Veja
 [pais-idioma-e-senha.md](pais-idioma-e-senha.md).
 
-## Classificador de frase (10.6)
-
+## Classificador de frase
 Antes de responder, `ClassificadorFrase` (yoio-motor) lê a frase e decide
 a rota por sinais com peso — sem IA, sem LLM:
 
@@ -103,8 +101,7 @@ dicionário). Nome próprio com maiúscula é entidade,
 não palavra de dicionário.
 
 
-## Falar sozinho e monólogo (10.7)
-
+## Falar sozinho e monólogo
 Após 40s de silêncio, o yoio pode mandar uma continuação montada pelo
 Markov a partir do assunto da conversa/memória — no máximo uma por
 silêncio, com cooldown de 10 minutos, cancelando se a pessoa falar ou
@@ -123,8 +120,7 @@ curta, começo pela palavra dada e combinação de modelos com pesos.
 Frase montada passa por filtro de naturalidade: verbete cru de
 dicionário ("dormi flexão de dormir...") não vaza pra conversa.
 
-## Trie, corretor de digitação e TextRank (11.5)
-
+## Trie, corretor de digitação e TextRank
 - **Trie / árvore de prefixos** (`motor/Trie.java`): as 261.956
   palavras do dicionário pt-BR moram numa árvore em que prefixo é
   compartilhado ("casa", "casamento" e "casarão" dividem c-a-s-a;
@@ -154,8 +150,7 @@ dicionário ("dormi flexão de dormir...") não vaza pra conversa.
   co-ocorrência, janela de 4) extraindo as palavras-chave do
   texto pesquisado. Vê com `!resumo <texto grande>`.
 
-## Naive Bayes, HMM/Viterbi e BM25 (11.4)
-
+## Naive Bayes, HMM/Viterbi e BM25
 Mais tecnologia clássica de PLN por regra e contagem, sem IA:
 
 - **Naive Bayes multinomial** (`motor/NaiveBayes.java`): o
@@ -183,8 +178,7 @@ Mais tecnologia clássica de PLN por regra e contagem, sem IA:
   relevância normalizada 0..1 com limiar pra não devolver frase
   solta. Vê com `!bm25 <frase>`.
 
-## TF-IDF, stemming e n-gram (11.3)
-
+## TF-IDF, stemming e n-gram
 Tecnologia clássica de PLN por regra e contagem, sem IA:
 
 - **Stemming pt-BR** (`motor/Radical.java`, inspirado no RSLP): passos
@@ -202,8 +196,7 @@ Tecnologia clássica de PLN por regra e contagem, sem IA:
   (P = .55·P4 + .25·P3 + .15·P2 + .05·P1): contexto longo manda
   quando existe, sem zerar as outras continuações.
 
-## Leitura de frase (11.2)
-
+## Leitura de frase
 Tecnologia nova do motor, sem IA: a classe `Leitura` lê a frase do
 jeito que a pessoa digita — letra alongada (`dormiiiii` vira
 `dormi`, mas `disse` continua `disse`), flexão com troca ortográfica
@@ -215,8 +208,7 @@ Wikcionário nem pergunta sobre o próprio yoio, hora, pedido
 criativo ou conselho pessoal pra pesquisa web. Dá pra ver com
 `!leitura <frase>`: mostra os sinais e a rota escolhida.
 
-## Dicionário gigante (11.0)
-
+## Dicionário gigante
 261.956 palavras do português no app, da lista
 [pythonprobr/palavras](https://github.com/pythonprobr/palavras)
 (derivada do dicionário LibreOffice pt_BR), filtrada (forma canônica,
@@ -229,12 +221,10 @@ dicionário privado, da conversa e da pesquisa. Licença da lista:
 **MPL-2.0** (arquivo separado, `assets/palavras-NOTICE.txt` +
 `assets/palavras-LICENSE-MPL-2.0.txt`); o resto do yoio é MIT.
 
-## Correção kawaiizinho (10.9)
-
+## Correção kawaiizinho
 Diminutivo de qualidade (`kawaiizinho`, `fofinho`, `bonitinha`) é bloco de qualidade e encaixa depois do verbo, sem cair em palavra desconhecida.
 
-## Tabu de blocos tipo Scratch (10.8)
-
+## Tabu de blocos tipo Scratch
 `motor/Blocos.java`: cada palavra é um bloco com classe (sujeito, verbo,
 objeto, qualidade, ligação, tempo, lugar, negação, pergunta, entidade ou
 desconhecida), classificada pelo dicionário privado, por léxicos, pela
@@ -252,7 +242,7 @@ conversa e pesquisa e persiste junto do contexto. No app: `!blocos`,
 (!sozinho) já nasce encaixando blocos.
 
 
-## 12.2 — backoff, viés de tema, reranking e concordância
+## backoff, viés de tema, reranking e concordância
 
 - **Backoff de Katz**: no Markovify (`state_size=2`), estado sem
   continuação — ou só com fim de frase e a frase ainda curta —
@@ -274,7 +264,7 @@ conversa e pesquisa e persiste junto do contexto. No app: `!blocos`,
   qualidade flexiona. N (neutro/desconhecido) não bloqueia.
   `!blocos` mostra gênero/número e se alguma peça está brigando.
 
-## 12.3 — OpenNLP POS, SQLite FTS5 e JSoup
+## OpenNLP POS, SQLite FTS5 e JSoup
 
 - **POS Tagger** (`motor/PosOpenNlp.java`): Apache OpenNLP 1.9.4
   (Apache-2.0) com modelo português treinado do UD
@@ -295,9 +285,9 @@ conversa e pesquisa e persiste junto do contexto. No app: `!blocos`,
 - TF-IDF/BM25/Levenshtein já existiam (11.3–11.5) e foram
   reforçados com testes no caminho principal.
 
-## 12.4 — Normalização pré-POS e memória visível
+## Normalização pré-POS e memória visível
 
-- **Choque UD × jeito do Pedro**: o POS foi treinado em corpus
+- **Choque UD × jeito do criador**: o POS foi treinado em corpus
   formal (UD Portuguese-GSD); `vc`, `pq`, `tb`, `agr`, `hj`,
   `tava` sairiam etiquetados errado. A camada leve
   `Normalizador.expandirParaPos` reaproveita o dicionário de
@@ -318,7 +308,7 @@ conversa e pesquisa e persiste junto do contexto. No app: `!blocos`,
   (margem de ~759 KB). Fases seguintes sem biblioteca externa
   nova: foco em regras, corpus limpo e queries SQLite.
 
-## 13.1 — Variantes de modelo: Leve, Normal, Max
+## Variantes de modelo: Leve, Normal, Max
 
 `motor/VarianteModelo.java`: três variantes **de modelo** do YIO-3,
 escolhidas em Configurações → Modelo ou com `!modelo leve|normal|max`
@@ -341,7 +331,7 @@ Max explora mais candidatas e PCFG antes de responder, com frase
 mais elaborada. `!status` mostra a variante atual. As variantes de
 frase da 13.0 (`!variantes café`) continuam — são outra coisa.
 
-## 13.0 — Motor YIO-3: ideia, esqueleto, escrita, filtro
+## Motor YIO-3: ideia, esqueleto, escrita, filtro
 
 O motor interno virou **YIO-3** (terceira geração; o modelo público segue
 Yoio 3.0 Hummingbird). A montagem de frase ganhou um pipeline em 4 etapas:
@@ -365,7 +355,7 @@ Comando novo: `!variantes café` — a mesma ideia em frases diferentes
 eu não acordo direito"), reranqueadas. Sem biblioteca externa nova e sem
 IA: regra, grafo e estatística clássica.
 
-## 12.5 — Pessoa normal: opinião, acolhimento e anti-eco
+## Pessoa normal: opinião, acolhimento e anti-eco
 
 - **Opinião é conversa**: o classificador trata “o que você acha
   de X” como conversa por definição (antes somava pergunta
@@ -384,7 +374,7 @@ IA: regra, grafo e estatística clássica.
   no contexto); QnA recusa par cuja resposta é pergunta; e
   `Motor.ehEco` barra candidata igual a turno da pessoa.
 
-## 13.2 — Bateria de 50, POS nos blocos, opinião PCFG, memória FTS5
+## Bateria de 50, POS nos blocos, opinião PCFG, memória FTS5
 
 Preparo do bem-te-vi-1 sem lançar nem renomear (modelo público segue
 Yoio 3.0 Hummingbird, motor YIO-3 Leve/Normal/Max):
@@ -405,7 +395,7 @@ Yoio 3.0 Hummingbird, motor YIO-3 Leve/Normal/Max):
   o contexto buscado aquece tema/relações antes de opinar. Apagar
   na tela de memória tira do índice — não volta como contexto.
 
-## 13.3 — Treino do motor (corpus limpo + relações)
+## Treino do motor (corpus limpo + relações)
 
 `motor/Treino.java`: 128 frases naturais do dia a dia (809
 palavras), escritas/curadas pro projeto sem copiar texto

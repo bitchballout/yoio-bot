@@ -166,7 +166,7 @@ public class MainActivity extends Activity {
         }catch(Throwable ignored){ return null; }
     }
     static class Img { String url; String caption; String link=""; Img(String u,String c){url=u==null?"":u;caption=c==null?"":c;} Img(String u,String c,String l){url=u==null?"":u;caption=c==null?"":c;link=l==null?"":l;} }
-    // Pedro: nao citar links nem listar fontes nas mensagens. Ele le
+    // Criador: nao citar links nem listar fontes nas mensagens. Ele le
     // as fontes por dentro, aprende com elas e responde resumido.
 
     // Decodificador completo de entidades HTML (nomeadas, decimais e
@@ -489,73 +489,7 @@ public class MainActivity extends Activity {
         TextView sub=tv("Versão "+version+" · modelo Yoio 3.0 Hummingbird (Beija-Flor) · motor YIO-3",13,muted(),false);
         sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(4),0,dp(12)); box.addView(sub);
         String[] items={
-            "13.21: personas temporárias saíram 🐰 preparo bem-te-vi-1, ainda Yoio 3.0 Hummingbird. O treino com personas era temporário: o comando e o código saíram do app, mas o que eu aprendi ficou gravado no corpus de fábrica, destilado em 390 frases boas de conversa, com palavra, relação e estrutura. Sem IA e sem lib nova.",
-            "13.20: arena com 900 personas 🏟️🐰 preparo bem-te-vi-1, ainda Yoio 3.0 Hummingbird. Aprovado pelo Pedro: 900 personas simuladas de regras locais, cada uma com nome, idade aproximada, cidade, jeito de falar, gírias, assuntos, humor e objetivo. Não são 900 IAs e não vira IA: elas conversam em turnos, eu respondo com o motor real, aprendo palavras, relações e estruturas das frases boas e evito as tortas. Manda !arena ou !personas pra ver contagem e exemplo. No treino completo foram 900 personas, 3.600 turnos e 3.600 frases ensinadas. Sem IA e sem lib nova.",
-            "13.19: ícone corrigido 🐰💚 preparo bem-te-vi-1, ainda Yoio 3.0 Hummingbird. Na tela de atualização o ícone aparecia cortado, só um pedaço verde com os olhos: o desenho encostava na borda da zona segura do adaptive icon e a máscara redonda do Android cortava. Agora o logo fica dentro da zona segura, completo em círculo, squircle e quadrado arredondado, com margem nos ícones legados também. Mesma identidade, só enquadramento. Sem IA e sem lib nova.",
-            "13.18: Microlink no yoio 🔗📸 preparo bem-te-vi-1, ainda Yoio 3.0 Hummingbird. Mandou um link na conversa, ele busca no Microlink (sem chave, sem pagar) título, descrição, imagem e o print da página e mostra card de prévia Material You clicável, sem despejar texto cru. Pediu “print do site yoio.is-a.bot”, ele mostra a imagem real da página no card. Pesquisa também pode ganhar prévia da fonte, com cache por link e timeout curto: se a API falhar, a resposta segue com o card de sempre. Prévia e print não são ação externa, não levam negação seca. E saiu o menu de navegação de baixo e o botão + embaixo do input: conversa limpa Material You 3, com conversas, nova conversa e configurações no topo e no drawer. Sem IA e sem lib nova.",
-            "13.17: mais Material You no app 🎨 preparo bem-te-vi-1, ainda Yoio 3.0 Hummingbird. Cor dinâmica do sistema no Android 12+ (a paleta do aparelho entra, com o verde neon do yoio de base e fallback), formas M3 com cantos bem arredondados e variados, chips tonais, botões filled/tonal/outlined, FAB de nova conversa, navigation bar no celular e navigation rail em tela larga, cards tonais sem borda dura, ripple e estado pressionado/selecionado visível, tipografia e espaçamento M3. Tema segue o sistema por padrão (claro/escuro), com Claro/Escuro/Sistema em Personalização → Tema. Olhos neon e conversa real continuam, nada corporativo. Sem IA e sem lib nova.",
-            "13.16: preparo bem-te-vi-1 🐦 as cinco soluções pra ele gerar sozinho, todas aplicadas: Markov bidirecional ponderado ao redor do tema e da âncora, gramática PCFG aprendida das estruturas da conversa (probabilidade real), dezenas de candidatas reranqueadas duro por fluência de bigramas, corpus de conversa bem maior (2.859 frases próprias) e realizador de português reforçado (artigo, contração, concordância e plural). Prosa sem poema, tema preso, texto longo e blacklist com contexto continuam. Ainda Yoio 3.0 Hummingbird, motor YIO-3, sem IA e sem lib nova.",
-            "13.15: preparo bem-te-vi-1 🐦 blacklist com contexto do assunto: a negação seca só dispara com ação externa ou conta confirmada no assunto (serviço, conta ou dinheiro + pedido dirigido pra ele fazer). Conversa, história, opinião, dúvida e texto longo bloqueiam a blacklist, palavra da lista no meio da história não é pedido. Pedido curto de comprar, cancelar assinatura, transferir pix, postar na tua conta ou pagar boleto continua levando o “não. você tem mão pra isso.” Ainda Yoio 3.0 Hummingbird, motor YIO-3, sem IA e sem lib nova.",
-            "13.14: preparo bem-te-vi-1 🐦 ele pega o texto todo: mensagem longa é segmentada em orações e assuntos, ele guarda começo, meio e fim na memória e responde em prosa cobrindo vários assuntos mais a pergunta final. Cansaço, tristeza e dor em texto longo viram um dos assuntos, não a resposta inteira; mensagem curta continua igual. Ainda Yoio 3.0 Hummingbird, motor YIO-3, sem IA e sem lib nova.",
-            "13.11: preparo bem-te-vi-1 🐦 gerador preso no tema da conversa (cachorro não vira videogame, pizza não foge pra festa) e ensino máximo de palavras: 422.190 distintas pro gerador, dicionário inteiro classificado, 159.151 conjugações novas por regra, inglês básico e gírias, corpus de treino com 1.038 frases. Ainda Yoio 3.0 Hummingbird, motor YIO-3, sem IA e sem lib nova.",
-            "13.9: preparo bem-te-vi-1 🐦 ele gera texto sozinho na conversa normal, sem comando: opinião, conversa aberta e história nascem no gerador em camadas (ideia, esqueleto PCFG, palavras do Markov, filtro e reranking), sem IA e sem frase pronta. Corpus de treino bem maior: 558 frases próprias, 3.227 palavras, Markov com 6.023 transições ordem 1 a 3 com backoff e pesos. Negação seca, memória, dor e pesquisa factual continuam exatas. Ainda Yoio 3.0 Hummingbird, motor YIO-3, sem lib nova.",
-            "13.7: preparo bem-te-vi-1 🐦 a negação seca agora cobre mais de mil variantes de pedido: comprar, pagar, cancelar assinatura, transferir pix, agendar, postar na sua conta... não. você tem mão pra isso. Ainda Yoio 3.0 Hummingbird, motor YIO-3, sem IA e sem lib nova.",
-            "13.4: preparo bem-te-vi-1 🐦 opinião sem avaliação repetida nem motivo solto, e \"não concordo\" responde direito. Gosto dito ele confirma e guarda, e \"ela é boa né\" ele entende pelo contexto. Ainda Yoio 3.0 Hummingbird, motor YIO-3, sem IA e sem lib nova.",
-            "13.2: ele te vê melhor 🐦👀 (preparo, ainda Yoio 3.0 Hummingbird) — bateria fixa de 50 frases de pessoa normal rodando no motor, POS alimentando os blocos no caminho principal com concordância filtrando frase torta antes da escolha, opinião sorteando estrutura da gramática PCFG e memória de verdade: pergunta “o que eu falei sobre café?” que ele busca nas tuas conversas salvas (FTS5) e cita o trecho. Identidade, dor e jogo da velha agora respondem no motor também. Sem IA e sem lib nova.",
-            "13.1: variantes de modelo 🐦✨ agora tu escolhe o jeito do motor YIO-3 nas Configurações ou com !modelo: Leve (rápido e quietinho, pra celular fraco e bateria), Normal (o equilíbrio de sempre, é o padrão) e Max (pensa mais antes de falar, frase mais elaborada). Muda de verdade: quantidade de frases candidatas, tamanho, memória de contexto e autonomia. Trocar não apaga memória nem conta. E o !variantes café continua mostrando a mesma ideia em frases diferentes. Sem IA e sem lib nova.",
-            "13.0: motor YIO-3 🐦✨ nova geração do cérebro de regras, ainda por trás do Yoio 3.0 Hummingbird e ainda sem IA. Agora ele monta frase por pipeline: descobre a ideia num grafo de relações aprendidas (café puxa acordar), sorteia o esqueleto numa gramática probabilística (PCFG), escreve com Markov bidirecional + realizador de português que conjuga o verbo, e o Tabu de Blocos filtra concordância e repetição. Manda !variantes café pra ver a mesma ideia em frases diferentes: “eu preciso de café pra acordar”, “sem café eu não acordo direito”… Sem lib nova.",
-            "12.5: conversa de pessoa normal 🐰 testei ele como quem nunca viu: opinião agora é conversa (não pesquisa) e só sai frase coerente do tema, sem palavra do assunto anterior vazando — “o que você acha de música pop?” responde do tema, com bom/boa ou ruim. Cansaço, sono e tristeza acolhem no motor em qualquer gênero (“hoje estou cansada”, “não dormi nada”, “tô exausta”), sem pesquisar. E ele não ecoa mais a tua pergunta anterior como resposta. “Oi, tudo bem?” responde o tudo bem e chama pelo teu nome. Sem lib nova e sem IA.",
-            "12.4: ele lê teu jeito e tu controla a memória 🐦👀 abreviacao agora e normalizada so pra analise gramatical (!pos vc dormiu pq tava cansado tb mostra vc -> você, pq -> porque, tava -> estava, tb -> também), sem mudar nada do que ele guarda — tua frase original continua na memoria. E nas Configuracoes tem a tela nova “O que eu lembro de tu”: ve nome, fatos, gostos, ensinados, frases e o indice de busca local, apaga item a item ou limpa tudo, sem apagar conta, user nem senha. Sem lib nova e sem IA.",
-            "12.3: tecnologia nova de verdade 🧠 POS Tagger do Apache OpenNLP com modelo português dentro do app (!pos eu dormi nada hoje mostra a classe de cada palavra, mapeada pros blocos), busca nas tuas conversas salvas com SQLite FTS5 (!busca-local musica, sem internet) e HTML da pesquisa parseado com JSoup em vez de só regex. TF-IDF, BM25 e Levenshtein já moravam no motor e seguem ligados. Sem IA/LLM, só regra e estatística clássica.",
-            "12.2: motor mais esperto 🧩 o Markov agora recua do bigrama pro unigrama (backoff de Katz) em vez de encerrar a frase no meio, e palavra ligada ao tema quente ou à entidade da conversa pesa 3x. Ele monta 5 frases candidatas e escolhe a melhor: +3 se falar do tema, +2 se encaixar inteira no Tabu de Blocos sem terminar pendurada, −4 se repetir as últimas respostas. E os blocos ganharam gênero e número: “ela está cansada” e “música é boa” encaixam, “eles dorme” e “música é bom” não — manda !blocos pra ver. Sem IA, só regra.",
-            "12.0: corretor visível e fila offline de verdade ✏️📴 quando ele corrige tua digitação, agora aparece o chip “vc quis dizer joga?” embaixo da tua mensagem — toca que ele reenvia a frase corrigida, ignora que a resposta segue normal (nome próprio tipo SOPHIE ele nunca “corrige”). E sem internet, pergunta de pesquisa entra na fila com card bonitinho na conversa: dá pra ver o que tá esperando, cancelar no ✕ e, quando a internet voltar, ele pesquisa tudo na ordem que tu mandou e responde no chat. Manda “vc jgoa muito” pra ver o chip. Sem IA, só regra e contagem.",
-            "11.9: login só com username 👤 tirei o e-mail da tela de entrada e o link mágico — agora é só username + senha, sem campo de e-mail. Quem já entrava por username continua logado normal; nas Configurações, onde tinha e-mail agora mostra seu username.",
-            "11.8: jogo da velha virou card clicável 🎲 manda “jogo da velha” ou !velha e aparece o tabuleiro no chat — é só tocar na casa livre que tu quer, sem digitar número. O card mostra X, O, a última jogada dele, a linha vencedora, placar e botões de revanche, sair e nível (fácil/normal/difícil). Digitar o número da casa continua funcionando pra quem preferir. Sem IA, só regra e contagem.",
-            "11.7: ele aprendeu a palavra de concordar 🤝 agora entende “concordo”, “eu concordo contigo”, “concordo demais” e o “tá” curto (“tá”, “tá bom”, “tá certo”, “tá combinado”) como concordância, responde na hora sem pesquisar e usa a palavra de volta variando. “Você concorda?” ele responde “concordo. tá certo isso aí.” E não confunde: “não concordo” é o contrário, e “tá chovendo” continua sendo o tá de está. Manda “concordo” ou só “tá” pra testar. Sem IA, só regra.",
-            "11.6: jogo da velha contra o yoio 🎲 e conta com chats no banco — entrando com username e senha, as conversas sincronizam com o servidor (yoio.is-a.bot/conta mostra os chats salvos) e voltam em outro aparelho. Manda “jogo da velha” ou !velha manda “jogo da velha” ou !velha que ele abre o tabuleiro no chat — tu é o X e começa, manda o número da casa (1 a 9) e ele responde na hora. Níveis: !velha facil, !velha normal (ganha e bloqueia, mas erra às vezes pra tu ter chance) e !velha dificil (minimax, nunca perde, no máximo empata). Placar salvo no aparelho com !velha placar, revanche pede outra e sair do jogo encerra. Sem IA, só regra e contagem.",
-            "11.5: o dicionário gigante virou Trie 🌳 as 261.956 palavras moram numa árvore de prefixos e ele corrige erro de digitação antes do Wikcionário (Levenshtein + Jaro-Winkler): “vc jgoa muito” e “kawaiiznho” ele entende. Stemming ganhou superlativo, -ança/-ante e futuro, e o resumo da pesquisa (TextRank) agora usa radical e extrai palavras-chave. Testa !corrige kawaiiznho, !prefixo casa e !resumo com um texto grande. Sem IA, só regra e contagem.",
-            "11.3: tecnologia de verdade no motor 🧠 TF-IDF agora casa frase por radical (stemming pt-BR tipo RSLP: cantoras/cantando/cantou viram o mesmo radical) e bigrama, Markov virou n-gram interpolado 4/3/2/1 e frase repetida não infla mais a memória. Testa !radical cantoras e !tfidf hyperpop neon. Sem IA, só regra e contagem.",
-            "11.2: motor mais esperto 🧠 leitura de frase nova — entende letra alongada (dormiiiii), flexão tipo machuquei/cheguei, entidade, negação com escopo, tempo e número por extenso; pergunta sobre ele, hora, pedido criativo e conselho pessoal não vão mais pra pesquisa à toa. Manda !leitura eu não dormi nada hoje pra ver os sinais e a rota. E limpeza: expressões regionais saíram do dicionário. Sem IA.",
-            "11.0: dicionário gigante 📚 agora ele conhece 261.956 palavras do português (lista pythonprobr/palavras, MPL-2.0, filtrada e comprimida no app) — palavra comum não vai mais pro Wikcionário como desconhecida, só palavra de verdade nova. Sem IA.",
-            "10.9: correção do tabu de blocos 🧩 qualidade com diminutivo agora encaixa direito — “eu sou kawaiizinho fofinho” vira [sujeito eu] -> [verbo sou] -> [qualidade kawaiizinho] -> [qualidade fofinho], encaixes 3/3, sem cair em palavra desconhecida nem tratar qualidade como objeto. Manda !blocos eu sou kawaiizinho fofinho pra ver.",
-            "10.7: flexão comum ele já conhece — “eu dormi nada” agora é conversa natural, sem pesquisar dormi/nada no Wikcionário. Dormi, comi, tinha, disse, veio e outras flexões do dia a dia entram como palavra conhecida; só palavra de verdade desconhecida vai aprender o sentido. E ele fala sozinho: após 40s de silêncio manda uma continuação Markov sem spam, e !sozinho liga o monólogo contínuo — pesquisa tema, aprende e gera tudo com Markov; !sozinho desliga.",
-            "10.6: ele identifica a frase antes de agir — pergunta e fato ele pesquisa; conversa pessoal e opinião ele responde do cérebro com Markov, sem pesquisar à toa; e palavra que ele não conhece ele pesquisa o sentido no Wikcionário, aprende e depois monta texto usando a palavra nova. Sem IA: é regra com peso, dicionário e Markov.",
-            "10.5: contexto e memória melhores — ele guarda entidade, temas quentes, fatos e pares de conversa entre aberturas, resolve pronome (“quando ela morreu?” pesquisa a pessoa certa, sem trocar), aprende idade/favorito/gostos em lista e aceita correção. E easter egg pros EUA: se o usuário de lá (idioma inglês) falar só “yoio”, ele responde “hey it's me, it's Verity”. No Brasil continua normal, sem a frase.",
-            "10.4: Minha senha nas Configurações, logo acima de Sair da conta (e dentro da categoria Sair da conta) — toca e aparece o pop-up Sua senha atual, com a mesma senha salva neste aparelho (random.org, fallback local).",
-            "10.3: comando chance e comandos de zap bot — !chance, !dado, !moeda, !escolhe, !numero, !sorteio, !ship, !sorte, !azar, !nivel, !qi, !beleza, !crush, !senha e !status, com porcentagem aleatória (random.org, fallback local), ship consistente no dia, histórico e estatísticas em Configurações. Manda !chance eu passar ou qual a chance de chover hoje.",
-            "10.2: pop-up da senha atual — ao gerar a senha, aparece a janela: sua senha atual, por favor não revele a ninguém.",
-            "10.1: página de país na primeira abertura (BR e EUA em botões circulares, Search pra qualquer outro país do mundo), vários idiomas na tela de entrada, ele fala e pesquisa na língua do país do usuário, e botão Gerar senha com números aleatórios do random.org — senha própria de 8 dígitos, gerada na hora. Troca de país/idioma fica nas Configurações.",
-            "YIO-2 aberto na 10.0 ✨ nova geração do motor de regras por trás do Yoio 3.0 Hummingbird: Markov pra tudo (monta texto e história, escolhe texto e monta opinião falando se acha bom ou ruim), contexto longo, QnA sem chutar, memória de fatos e decisão por confiança — sem IA, sem LLM e sem resposta pronta ensaiada.",
-            "Opinião com avaliação montada: pergunta “você acha que IA é bom?” e agora ele monta a frase falando se acha bom ou ruim — a avaliação sai do que ele aprendeu (conversa, dicionário, memória e gostos), varia e não é resposta pronta ensaiada.",
-            "Markov também na opinião: pergunta tipo “você acha que IA é bom?” agora ele monta a resposta palavra por palavra do dicionário, da memória e da conversa — sem pesquisar, sem IA e sem resposta pronta ensaiada. Fato continua pesquisando pra não inventar.",
-            "Markov pra tudo: ele monta texto e história palavra por palavra do que aprendeu (conversa, dicionário e pesquisa cortada), escolhe texto pela fluência e monta a resposta quando não tem fonte confiante — sem IA e sem resposta pronta ensaiada. Manda “monta um texto de 10 palavras sobre lore” ou “escolhe um texto sobre lore”.",
-            "Comando wifi: abre o painel pra conectar numa rede grátis/aberta.",
-            "Pacote offline + cache: sem wifi ele responde do conhecimento guardado e das pesquisas antigas.",
-            "Ordem corrigida: mandando várias mensagens, ele responde na ordem que tu mandou.",
-            "Offline + subprocesso de pesquisa: sem internet ele responde do que sabe e pesquisa por trás quando voltar.",
-            "Memória que não esquece: o motor guarda o que aprendeu entre aberturas do app.",
-            "Motor YIO-1 integrado no APK: as classes do repositório yoio-motor agora rodam dentro do app.",
-            "Pesquisa nova no motor: “dados população” (IBGE), “pypi requests” (pacote Python), “docs fetch” (documentação MDN), “npm react” e “github yoio”.",
-            "Motor melhorado: reação curta não pesquisa mais à toa (67, que, mds), “mais/continua/por quê?” usa o último assunto, ele entende triste/cansado/ansioso, escolhe em “X ou Y” usando seus gostos e corrige mais palavras novas.",
-            "Ele aprendeu um pacote novo de palavras e significados: username, hero image, link mágico, fomo, ghosting, lore, plot twist, glitch, aesthetic, euem e muito mais. Manda “significado de lore”.",
-            "Nova resposta dele: se falarem “Apaga sua própria existência, por favor”, ele responde só “euem”.",
-            "Link previews novos: 1 link continua card largo, 2 links ficam lado a lado e, com 3, 4, 5, 6, 7, 8, 9, 10 ou mais links, os cards viram um carrossel que rola pro lado — é só arrastar. Toque num card pra abrir a matéria ou o site.",
-            "GAG reforçado: “gag”, “gagged”, “fiquei gag”, “ficou gag” e “tô gag” agora explicam ficar chocado, sem palavras, impactado — manda “oq significa gag” ou só “fiquei gag”. E o pacote grande de gírias pesquisadas continua:  abreviações de mensagem (oq, smt, mds, vey, msg, amg, cmg, glr, ss, qt, nn, clr, trd, aq, bnt, pft, pls, hrs, pprt, sla, dnv, sm, cm, add, cvs, qria, qser, vms, vc, pq, tbm, hj, agr, dps, kd, obg, pfv, ctz, blz, sdds, fds, tmj), gírias de rede e geração nova (delulu, gag, rizz, tankar, brainrot, 67) e do Brasil todo, com significado e exemplo. Manda “oq significa vey” ou “gíria delulu”.",
-            "Não é literalmente todas as gírias do mundo — é um pacote grande das mais usadas. Se ele não souber uma, busca no Dicionário Informal, no Wikcionário e na web, explica simples com exemplo e guarda pra lembrar depois. Gíria pesada ele só explica, não usa pra ofender.",
-            "Por trás do modelo agora tem nome: o motor interno é o YIO-1, a primeira geração do cérebro de regras do yoio. O modelo público continua Yoio 3.0 Hummingbird — e continua sem IA/LLM.",
-            "Desempenho: ele guarda resposta pronta por pouco tempo pra responder rápido, mas notícia, clima e preço vencem em 1 minuto e, se você pedir “hoje”, “agora” ou “atualizado”, ele ignora o guardado e busca novo na hora — nada de resposta velha como se fosse nova.",
-            "Fontes em paralelo com tempo limite curto: notícia busca Google News, IBGE e BBC ao mesmo tempo e site lento não trava a resposta. Dicionário carrega só quando precisa e o histórico salva agrupado, mais leve.",
-            "APIs de navegação entraram: Microlink pra preview de página confusa, Wayback Machine pra site antigo/arquivado, DuckDuckGo pra busca e resposta rápida, e OpenStreetMap pra lugar e mapa. Ex.: “site antigo orkut.com”, “preview de exemplo.com”, “duckduckgo SOPHIE”, “mapa do MASP”.",
-            "Se um site cair, bloquear ou vier confuso, ele tenta sozinho o preview do Microlink e a versão arquivada no Wayback antes de desistir.",
-            "Páginas confusas ficaram mais fáceis: em site oficial/landing page com pouco texto, ele junta título, descrição, tópicos da página e outras fontes do mesmo tema e explica simples o que é e pra que serve.",
-            "Genius entrou: manda “genius nome da música”, “letra de X no Genius”, “significado de X genius” ou “anotações de X” pra ele buscar letra, significado e anotações por lá.",
-            "APIs de informação: OpenAlex, Crossref, PubMed, arXiv, Nobel e Europe PMC, além de Wikipédia, Wikidata, IBGE, BrasilAPI e Open Library.",
-            "!zoar tema: Desciclopédia só nesse comando, como paródia — fora dele ela não entra nem vira aprendizado. Ex.: !zoar Roblox.",
-            "Mais respostas sobre ele mesmo, e “quem te criou?” agora é “por alguém aí”, sem revelar ninguém.",
-            "Ícone temático Material You que acompanha a paleta do Samsung, e ícones de verdade no + e na setinha de enviar.",
-            "Modo Simsimi local já vem ligado, aprendendo pares de conversa no aparelho.",
-            "Cards de notícia limpos, sem código vazando na descrição.",
-            "Correções de bugs, principalmente no fluxo do !zoar."};
+            "yoio atualizado 🐰 conversa limpa, memória, pesquisa por dentro e texto montado na hora, sem IA e sem frase pronta."};
         ScrollView sc=new ScrollView(this);
         LinearLayout list=new LinearLayout(this); list.setOrientation(LinearLayout.VERTICAL);
         for(String item:items){
@@ -1163,7 +1097,7 @@ public class MainActivity extends Activity {
         return iv;
     }
 
-    // Aparência oficial do yoio: foto enviada pelo Pedro (fundo verde,
+    // Aparência oficial do yoio: foto enviada pelo criador (fundo verde,
     // forma branca com dois olhos ovais pretos), também usada no ícone.
     ImageView yoioAvatar(final int sizeDp){
         ImageView iv=new ImageView(this);
@@ -1230,7 +1164,7 @@ public class MainActivity extends Activity {
         compWrap.addView(comp,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
         main.addView(compWrap,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
         send.setOnClickListener(new View.OnClickListener(){public void onClick(View v){sendMessage();}});
-        // 13.18 correcao do Pedro: sem navigation bar/rail e sem
+        // 13.18 correcao do criador: sem navigation bar/rail e sem
         // FAB + embaixo do input. Conversa limpa M3; conversas,
         // nova conversa e configuracoes seguem no topo (menu,
         // avatar, +) e no drawer, como ja existiam.
@@ -4298,7 +4232,7 @@ public class MainActivity extends Activity {
             String nome=com.pedroca.yoio.motor.Conta.extrairTrocaNome(text);
             if(nome==null){
                 contaResponder("esse nome não serve 😭 até 40 letras, "
-                    +"sem @ — manda tipo “meu nome é Pedroca”.");
+                    +"sem @ — manda tipo “meu nome é Alex”.");
                 return true;
             }
             salvarNomeExibicao(nome);
@@ -4656,7 +4590,7 @@ public class MainActivity extends Activity {
             salvarMemoriaMotor(); }catch(Throwable ignored){}
         if(!cfgBool("memory",true)) return;
         if(user==null) user=""; if(bot==null) bot="";
-        // Aprende com a conversa: palavras do Pedro pesam nas escolhas
+        // Aprende com a conversa: palavras do criador pesam nas escolhas
         // futuras de vocabulário/assunto, só contagem local sem IA.
         boolean zoarCmd=user.trim().toLowerCase(Locale.US).startsWith("!zoar");
         if(!zoarCmd) try{ antiLearn(user,""); }catch(Throwable ignored){}
@@ -4859,7 +4793,7 @@ public class MainActivity extends Activity {
     // ---- Structured page reading: Título/Texto/Categoria/Fonte/Dados/Imagens/Links ----
 
     // ---- Limpeza anti-codigo (script/style/JS/CSS/JSON) ----
-    // Print do Pedro: card de noticia mostrou JS do interstitial do
+    // Print do criador: card de noticia mostrou JS do interstitial do
     // Google News ("use strict";this.default_DotsSplashUi...) como
     // descricao. Codigo nunca entra em preview/resumo/aprendizado:
     // se a descricao estiver contaminada, ela e omitida.
@@ -5870,7 +5804,7 @@ public class MainActivity extends Activity {
         List<Img> list=pendingImages.get();
         return list==null?0:list.size();
     }
-    // Card de link com preview (titulo/descricao/imagem). Pedro pediu
+    // Card de link com preview (titulo/descricao/imagem). o criador pediu
     // linkar com preview: o link vive no card clicavel, nao solto no
     // texto da mensagem.
     void addCard(String url,String title,String desc,String image,String source){
@@ -5947,7 +5881,7 @@ public class MainActivity extends Activity {
         return new String[]{x,lang};
     }
     // ---- Pesquisa em toda mensagem conversacional relevante ----
-    // Pedro pediu: pesquisar tudo em toda mensagem. Comandos locais
+    // o criador pediu: pesquisar tudo em toda mensagem. Comandos locais
     // obvios, quiz sem pesquisa, saudacao curta, memoria pessoal e
     // perguntas sobre o proprio bot continuam locais; o resto pesquisa
     // por dentro antes de responder, sem IA/LLM.
@@ -5970,7 +5904,7 @@ public class MainActivity extends Activity {
         // Saudacao/despedida/agradecimento/reacao curta: conversa local.
         if(t.matches("^(oi|ola|e ai|bom dia|boa tarde|boa noite|obrigado|obrigada|valeu|tchau|ate logo|sim|nao|ok|beleza|entendi|kkk+|affs|serio|nossa|mds|meu deus)( .{0,18})?$"))
             return false;
-        // Memoria pessoal e ensino: guardar local, nao pesquisar o Pedro.
+        // Memoria pessoal e ensino: guardar local, nao pesquisar o criador.
         if(t.matches("^(meu nome e|me chamo|pode me chamar de|eu gosto de|gosto de|eu nao gosto de|nao gosto de|odeio|aprende|lembra que|guarda que|anota que|meu aniversario|eu moro|moro em|tenho \\d+ anos|meu email|meu favorito|minha favorita)\\b.*"))
             return false;
         // Sobre o proprio yoio: ele responde de si, sem web.
@@ -6017,7 +5951,7 @@ public class MainActivity extends Activity {
         return true;
     }
     String painSolutionQuery(String raw){
-        // Padrão definido pelo Pedro: pesquisar exatamente
+        // Padrão definido pelo criador: pesquisar exatamente
         // "solução" + o que a pessoa falou, sem trocar a frase por
         // uma consulta inventada de causas/cuidados.
         String said=raw==null?"":raw.trim().replaceAll("\\s+"," ")
@@ -6030,7 +5964,7 @@ public class MainActivity extends Activity {
         String n=norm(q==null?"":q);
         return n.startsWith("solucao ")&&hasPainWord(canonical(q));
     }
-    // Consulta de cuidado com dor: a exata do Pedro ("solução ...")
+    // Consulta de cuidado com dor: a exata do criador ("solução ...")
     // ou a variação focada de reserva ("dor no pé o que fazer...").
     boolean isPainCareQuery(String q){
         if(q==null) return false;
@@ -6274,7 +6208,7 @@ public class MainActivity extends Activity {
         if(ext!=null&&ext.trim().length()>0)
             summary=physicalPain?painRelevantSummary(ext,raw,q):firstSentences(ext,2,560);
         if(physicalPain&&summary.length()==0){
-            // A consulta exata do Pedro veio primeiro. Se só voltou
+            // A consulta exata do criador veio primeiro. Se só voltou
             // definição/turismo, tenta variação focada de cuidado,
             // MedlinePlus (saúde, sem chave) e fonte .gov.br. Nunca
             // Wikipédia/Wikidata aqui: é descrição, não solução.
@@ -6338,7 +6272,7 @@ public class MainActivity extends Activity {
     }
 
     // ---- Comandos naturais de pesquisa (sem IA/LLM) ----
-    // Pedro pediu mais jeitos de mandar pesquisar: pesquisa/procura/
+    // o criador pediu mais jeitos de mandar pesquisar: pesquisa/procura/
     // busca em varias formas, solucao/como resolver/o que fazer,
     // explica/compara/noticias/imagens e outros. Cada comando vira
     // uma rota ja existente (web/news/image/context), que le por
@@ -8271,7 +8205,7 @@ public class MainActivity extends Activity {
         if(code>=95)return "trovoada";
         return "condição código "+code;
     }
-    // ---- APIs sugeridas pelo Pedro: música/clima/lugares sem chave ----
+    // ---- APIs sugeridas pelo criador: música/clima/lugares sem chave ----
     String chartsAnswer(){
         try{
             JSONObject root=jsonObj("https://itunes.apple.com/br/rss/topsongs/limit=10/json");
@@ -9004,7 +8938,6 @@ public class MainActivity extends Activity {
         if(n.equals("iconico")||n.equals("iconica")) return informalEntry(w,"marcante, lendário, inesquecível","lendário,marcante");
         if(n.equals("close")) return informalEntry(w,"amigo próximo, parceiro de confiança","parceiro,amigo");
         if(n.equals("uó")) return informalEntry(w,"ruim, péssimo, de má qualidade","péssimo,ruim");
-        if(n.equals("pedroca")) return informalEntry(w,"apelido carinhoso do Pedro, o divo","divo,Pedro");
         // Gírias 4.2: pacote pesquisado (internetês, abreviações de
         // mensagem, redes/geração Z e Alpha, Brasil geral e regiões),
         // com significado e exemplo. Pesada só é explicada, não usada.
@@ -14697,7 +14630,7 @@ public class MainActivity extends Activity {
 
     // ---- Cérebro de texto (sem IA): pré-processamento, intenção por
     // pontuação, alfabeto/mistura de palavras, aliases aprendidos e
-    // banco de treino no estilo do Pedro. APIs de linguagem (LanguageTool,
+    // banco de treino no estilo do criador. APIs de linguagem (LanguageTool,
     // Datamuse, Wikcionário) entram como apoio, nunca como LLM. ----
     String canonical(String raw){
         if(raw==null) return "";
@@ -14736,7 +14669,7 @@ public class MainActivity extends Activity {
         return sb.toString().replaceAll("\\s+"," ").trim();
     }
     String expandToken(String tok){
-        // abreviações e gírias do Pedro
+        // abreviações e gírias do criador
         if(tok.equals("vc")||tok.equals("vce")||tok.equals("voce")) return "voce";
         if(tok.equals("pq")||tok.equals("porq")||tok.equals("pqo")) return "porque";
         if(tok.equals("tbm")||tok.equals("tb")) return "tambem";
@@ -14917,7 +14850,7 @@ public class MainActivity extends Activity {
         return null;
     }
     String scoreIntent(String t){
-        // exemplos no estilo do Pedro, já na forma canônica
+        // exemplos no estilo do criador, já na forma canônica
         String[][] bank={
             {"saudacao","oi","ola","oi mano","e ai","bom dia mano","oi divo"},
             {"ajuda_curta","me ajuda","ajuda eu","o que voce faz","o que sabe fazer","como funciona"},
@@ -15010,7 +14943,7 @@ public class MainActivity extends Activity {
         if(m.find()){
             String letters=m.group(1).replaceAll("[^a-z]","");
             if(letters.length()==0) return "Me passa as letras, tipo \"forma palavra com as letras d i v o\".";
-            String[] vocab={"divo","diva","casa","musica","legal","amor","vida","sol","lua","mar","flor","azul","rosa","gato","coelho","pedro","yoio","pop","arte","luz","ceu","rio","pao","bola","livro","tempo","noite","festa","danca","som"};
+            String[] vocab={"divo","diva","casa","musica","legal","amor","vida","sol","lua","mar","flor","azul","rosa","gato","coelho","alex","yoio","pop","arte","luz","ceu","rio","pao","bola","livro","tempo","noite","festa","danca","som"};
             char[] sorted=letters.toCharArray(); java.util.Arrays.sort(sorted);
             for(String v:vocab){
                 char[] vs=v.toCharArray(); java.util.Arrays.sort(vs);
@@ -15614,7 +15547,7 @@ public class MainActivity extends Activity {
         p.opinion=t.contains("acho que")||t.contains("parece que")||t.contains("eu acho")||t.contains("na minha opiniao");
         p.feeling=t.matches(".*\\b(cansado|cansada|triste|feliz|animado|animada|estressado|estressada|preocupado|preocupada|ansioso|ansiosa|com raiva|com medo|com sono|com fome|saudade|sozinho|sozinha)\\b.*");
         p.plan=t.matches(".*\\b(amanha|depois|mais tarde|semana que vem|vou|quero|pretendo|planejo|preciso)\\b.*");
-        p.slang=cfgBool("slang",true)&&t.matches(".*\\b(divo|diva|divou|affs|aff|mano|mana|lacrou|lacracao|arrasou|babado|crush|flop|flopou|hit|hitou|close|entregou|servindo|serviu|pedroca|se pa|pode pa|pode crer|firmeza|demoro|e nois|tmj|pprt|real oficial|plot twist|spoiler|cancelado|biscoito|zoeira|zuar|trollar|hater|fanfic|ship|bias|stan|fandom|comeback|mother|slay|serve|tea|shade|aura|farmar aura|npc|main character|lore|pov|drip|flex|ghostear|bagulho|parada|treco|bagaceira|muvuca|de role|na moral|sem maldade|so fe|ta osso|brabo|monstro|fera|mito|patroa|cria|no corre|na correria|ralando|qual foi|salve|vixe|vish|caraca|deu ruim|to fora|vc|pq|tbm|hj|agr|dps|kd|obg|pfv|ctz|dmr|blz|sdds|fds|lowkey|highkey|no cap|surtar|surto|pirar|meme|cringe|vibe|mood|aesthetic|trend|shippar|stalkear|print|viralizar)\\b.*");
+        p.slang=cfgBool("slang",true)&&t.matches(".*\\b(divo|diva|divou|affs|aff|mano|mana|lacrou|lacracao|arrasou|babado|crush|flop|flopou|hit|hitou|close|entregou|servindo|serviu|se pa|pode pa|pode crer|firmeza|demoro|e nois|tmj|pprt|real oficial|plot twist|spoiler|cancelado|biscoito|zoeira|zuar|trollar|hater|fanfic|ship|bias|stan|fandom|comeback|mother|slay|serve|tea|shade|aura|farmar aura|npc|main character|lore|pov|drip|flex|ghostear|bagulho|parada|treco|bagaceira|muvuca|de role|na moral|sem maldade|so fe|ta osso|brabo|monstro|fera|mito|patroa|cria|no corre|na correria|ralando|qual foi|salve|vixe|vish|caraca|deu ruim|to fora|vc|pq|tbm|hj|agr|dps|kd|obg|pfv|ctz|dmr|blz|sdds|fds|lowkey|highkey|no cap|surtar|surto|pirar|meme|cringe|vibe|mood|aesthetic|trend|shippar|stalkear|print|viralizar)\\b.*");
         if(t.matches(".*\\b(feliz|animado|animada|legal|otimo|adoro|amo|gosto)\\b.*")) p.sentiment="positivo";
         else if(t.matches(".*\\b(triste|cansado|cansada|raiva|medo|ansioso|ansiosa|preocupado|preocupada|odeio|chato)\\b.*")) p.sentiment="pesado";
         else p.sentiment="neutro";
@@ -17654,7 +17587,7 @@ public class MainActivity extends Activity {
         finally{ if(c!=null)c.disconnect(); }
     }
     // ---- Autonomia nas regras, personalidade própria do yoio ----
-    // O estilo do Pedro é registrado só para INTERPRETAR (gíria, frase
+    // O estilo do criador é registrado só para INTERPRETAR (gíria, frase
     // curta, abreviação). As respostas continuam na voz do yoio:
     // formal/responsável no padrão, leve só nos modos de humor.
     void recordStyle(String raw){

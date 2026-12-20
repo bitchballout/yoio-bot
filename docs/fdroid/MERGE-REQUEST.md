@@ -1,6 +1,6 @@
 # Merge request no fdroiddata — texto pronto
 
-- Fork: `fdroid/fdroiddata` na conta do Pedro (público, branch não protegida)
+- Fork: `fdroid/fdroiddata` na conta do criador (público, branch não protegida)
 - Branch: `com.pedroca.yoio`
 - Arquivo único: `metadata/com.pedroca.yoio.yml`
   (conteúdo de `docs/fdroid/com.pedroca.yoio.yml`)

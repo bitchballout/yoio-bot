@@ -39,8 +39,7 @@ coreano, chinês, russo, árabe e hindi.
 - A senha mostrada é a **salva neste aparelho**. No servidor, a conta
   guarda só o **hash** (PBKDF2) — não dá pra recuperar a senha de lá.
 
-## Nome sem ser o user (12.1)
-
+## Nome sem ser o user
 - Nome de exibição separado do @username: o user continua o mesmo pra
   entrar, o nome é como o yoio te chama e aparece no menu e em
   **Configurações → Nome**.
@@ -52,7 +51,6 @@ coreano, chinês, russo, árabe e hindi.
 - `dados da minha conta`, `qual meu nome` e `qual meu user` respondem
   com os dados reais da conta logada, sem senha/hash/token.
 
-## Easter egg dos EUA (10.5)
-
+## Easter egg dos EUA
 Se o usuário dos EUA (idioma inglês) falar só `yoio`, ele responde
 `hey it's me, it's Verity`. Em outro país/idioma, a frase não aparece.

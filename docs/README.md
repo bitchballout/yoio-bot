@@ -2,7 +2,7 @@
 
 O **yoio** é um chatbot brasileiro, open source (MIT), feito inteiramente com
 regras. **Sem IA, sem modelo de linguagem.** Modelo atual: **Yoio 3.0
-Hummingbird (Beija-Flor)**, motor **YIO-3**, app Android na versão **10.5**.
+Hummingbird (Beija-Flor)**, motor **YIO-3**, app Android.
 
 Versão bonita desta documentação: <https://yoio.is-a.bot/docs>
 
