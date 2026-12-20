@@ -301,7 +301,7 @@ public class MainActivity extends Activity {
     int drawerToken=0;
     boolean whatsNewShownThisSession=false;
     AlertDialog whatsNewDialog=null;
-    static final int WHATS_NEW_VERSION=132;
+    static final int WHATS_NEW_VERSION=133;
     String pais=""; String idioma="pt"; boolean paisFromSettings=false;
     final Runnable reminderRunnable=new Runnable(){public void run(){ checkReminders(); }};
     long answerSeqCounter=0; long answerDeliverSeq=1;
@@ -337,60 +337,43 @@ public class MainActivity extends Activity {
     ProgressBar trainingProgress=null;
     Chat trainingTarget=null;
 
-    // ---- 13.17 Material You (M3) de verdade, sem lib nova ----
-    // Cor dinamica do sistema (Android 12+, system_accent/neutral)
-    // com o verde neon do yoio como base/fallback. Escolha manual
-    // de cor em Personalizacao continua vencendo a dinamica.
-    boolean corDinamica(){ return Build.VERSION.SDK_INT>=31
-        &&"verde".equals(prefs==null?"verde":prefs.getString("cfg:accent","verde")); }
-    int sysCor(String nome,int fallback){
-        if(Build.VERSION.SDK_INT<31) return fallback;
-        try{ int id=getResources().getIdentifier(nome,"color","android");
-            if(id!=0) return getResources().getColor(id,getTheme());
-        }catch(Throwable ignored){}
-        return fallback;
-    }
+    // ---- Paleta de cores do yoio (Material You 3, semente verde neon) ----
+    // Destaque e sempre o verde neon #96FF74, igual ao icone legacy.
+    // A cor dinamica do sistema nao manda mais no destaque (era ela
+    // que pintava o botao principal de azul). Escolha manual de cor
+    // em Personalizacao continua valendo pra quem trocar.
+    static final int NEON=Color.rgb(150,255,116);        // #96FF74 primario
+    static final int SOBRE_NEON=Color.rgb(10,40,14);     // texto sobre o neon
+    static final int VERDE_TEXTO=Color.rgb(27,94,32);    // destaque legivel em fundo claro
+    static final int VERDE_TEXTO_ESCURO=Color.rgb(165,214,167);
+    boolean corManual(){ String c=prefs==null?"verde":prefs.getString("cfg:accent","verde");
+        return !"verde".equals(c); }
     int mistura(int a,int b,float t){ // t=0 a, t=1 b
         return Color.rgb(
             Math.round(Color.red(a)+(Color.red(b)-Color.red(a))*t),
             Math.round(Color.green(a)+(Color.green(b)-Color.green(a))*t),
             Math.round(Color.blue(a)+(Color.blue(b)-Color.blue(a))*t));
     }
-    int neonYoio(){ return dark?Color.rgb(150,255,116):Color.rgb(46,125,50); }
-    int bg(){ if(corDinamica()) return sysCor(dark?"system_neutral1_900":"system_neutral1_50",
-            dark?Color.rgb(18,20,18):Color.rgb(247,250,245));
-        return dark?Color.rgb(18,20,18):Color.rgb(247,250,245); }
-    int surface(){ // surfaceContainerLow M3
-        if(corDinamica()) return sysCor(dark?"system_neutral2_800":"system_neutral2_100",
-            dark?Color.rgb(34,38,34):Color.rgb(238,244,237));
-        return dark?Color.rgb(34,38,34):Color.rgb(238,244,237); }
-    int surfaceAlta(){ // surfaceContainerHigh
-        if(corDinamica()) return sysCor(dark?"system_neutral2_700":"system_neutral2_50",
-            dark?Color.rgb(46,52,46):Color.rgb(228,238,227));
-        return dark?Color.rgb(46,52,46):Color.rgb(228,238,227); }
-    int tonal(){ // primaryContainer: dinamica misturada ao neon yoio
-        int base=dark?Color.rgb(38,66,42):Color.rgb(205,238,204);
-        if(corDinamica()){ int dyn=sysCor(dark?"system_accent1_800":"system_accent1_100",base);
-            return mistura(dyn,neonYoio(),dark?0.22f:0.18f); }
-        return base; }
-    int textC(){ if(corDinamica()) return sysCor(dark?"system_neutral1_50":"system_neutral1_900",
-            dark?Color.rgb(238,242,238):Color.rgb(24,29,24));
-        return dark?Color.rgb(238,242,238):Color.rgb(24,29,24); }
-    int muted(){ if(corDinamica()) return sysCor(dark?"system_neutral2_200":"system_neutral2_700",
-            dark?Color.rgb(178,186,178):Color.rgb(86,96,86));
-        return dark?Color.rgb(178,186,178):Color.rgb(86,96,86); }
+    int neonYoio(){ return NEON; }
+    int bg(){ return dark?Color.rgb(16,21,16):Color.rgb(247,250,245); }
+    int surface(){ return dark?Color.rgb(30,38,30):Color.rgb(238,244,237); } // surfaceContainerLow
+    int surfaceAlta(){ return dark?Color.rgb(42,52,42):Color.rgb(228,238,227); } // surfaceContainerHigh
+    int tonal(){ return dark?Color.rgb(38,66,42):Color.rgb(205,238,204); } // primaryContainer
+    int textC(){ return dark?Color.rgb(238,242,238):Color.rgb(24,29,24); }
+    int muted(){ return dark?Color.rgb(178,186,178):Color.rgb(86,96,86); }
     int outlineM3(){ return dark?Color.argb(90,200,215,200):Color.argb(80,70,95,70); }
-    int accent(){
+    int accent(){ // cor de preenchimento do destaque (botao principal, chip, envio)
         String c=prefs==null?"verde":prefs.getString("cfg:accent","verde");
         if("azul".equals(c)) return dark?Color.rgb(144,202,249):Color.rgb(25,118,210);
         if("roxo".equals(c)) return dark?Color.rgb(206,147,216):Color.rgb(123,31,162);
         if("rosa".equals(c)) return dark?Color.rgb(244,143,177):Color.rgb(194,24,91);
-        if(corDinamica()){ int dyn=sysCor(dark?"system_accent1_200":"system_accent1_600",
-            dark?Color.rgb(165,214,167):Color.rgb(46,125,50));
-            return mistura(dyn,neonYoio(),0.35f); } // sistema + neon yoio
-        return dark?Color.rgb(165,214,167):Color.rgb(46,125,50);
+        return NEON;
     }
-    int sobreAccent(){ return dark?Color.rgb(10,40,14):Color.WHITE; }
+    int accentTexto(){ // destaque como texto/link, legivel no fundo
+        if(corManual()) return accent();
+        return dark?VERDE_TEXTO_ESCURO:VERDE_TEXTO;
+    }
+    int sobreAccent(){ return corManual()?(dark?Color.rgb(10,40,14):Color.WHITE):SOBRE_NEON; }
     boolean sistemaEscuro(){
         return (getResources().getConfiguration().uiMode
             &Configuration.UI_MODE_NIGHT_MASK)==Configuration.UI_MODE_NIGHT_YES; }
@@ -489,7 +472,7 @@ public class MainActivity extends Activity {
         TextView sub=tv("Versão "+version+" · modelo Yoio 3.0 Hummingbird (Beija-Flor) · motor YIO-3",13,muted(),false);
         sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(4),0,dp(12)); box.addView(sub);
         String[] items={
-            "yoio atualizado 🐰 conta com código de recuperação: guarda o código que aparece no cadastro e, se esquecer a senha, troca com ele em \"esqueci minha senha\", sem e-mail. Tela de entrada com a placa LLM não, não dê nem água. Sem IA e sem frase pronta."};
+            "yoio atualizado 🐰 ícone novo com os olhinhos legacy no verde neon, e paleta de cores do yoio em tudo: botão principal verde neon, sem azul do sistema. Sem IA e sem frase pronta."};
         ScrollView sc=new ScrollView(this);
         LinearLayout list=new LinearLayout(this); list.setOrientation(LinearLayout.VERTICAL);
         for(String item:items){
@@ -505,7 +488,7 @@ public class MainActivity extends Activity {
         TextView later=tv("Depois",16,textC(),true); later.setGravity(Gravity.CENTER);
         later.setBackground(round(tonal(),999)); later.setPadding(0,dp(13),0,dp(13));
         later.setContentDescription("Depois");
-        TextView ok=tv("Ok",16,Color.WHITE,true); ok.setGravity(Gravity.CENTER);
+        TextView ok=tv("Ok",16,sobreAccent(),true); ok.setGravity(Gravity.CENTER);
         ok.setBackground(round(accent(),999)); ok.setPadding(0,dp(13),0,dp(13));
         ok.setContentDescription("Ok");
         LinearLayout.LayoutParams bp1=lp(0,ViewGroup.LayoutParams.WRAP_CONTENT,1);
@@ -787,7 +770,6 @@ public class MainActivity extends Activity {
         else if("gen_msg".equals(key)) v=new String[]{"Sua senha atual, por favor não revele a ninguém.\n\n%s","Keep this password safe, it is only yours:\n\n%s\n\nIt is already in the password field. Do not share it.","Guarda esta contraseña, es solo tuya:\n\n%s\n\nYa está en el campo de contraseña. No la compartas.","Garde ce mot de passe, il n'est qu'à toi :\n\n%s\n\nIl est déjà dans le champ. Ne le partage pas.","Bewahre dieses Passwort gut auf, es gehört nur dir:\n\n%s\n\nEs steht schon im Passwortfeld. Teile es mit niemandem.","Conserva questa password, è solo tua:\n\n%s\n\nÈ già nel campo password. Non condividerla.","このパスワードを大切に保管してね：\n\n%s\n\nパスワード欄に入力済み。誰にも教えないで。","이 비밀번호를 잘 보관하세요:\n\n%s\n\n비밀번호 칸에 이미 입력됐어요. 공유하지 마세요.","保管好这个密码，它只属于你：\n\n%s\n\n已填入密码框。不要分享给任何人。","Сохраните этот пароль, он только ваш:\n\n%s\n\nОн уже в поле пароля. Никому не сообщайте.","احتفظ بكلمة المرور هذه، فهي لك وحدك:\n\n%s\n\nتم وضعها في حقل كلمة المرور. لا تشاركها.","इस पासवर्ड को संभालकर रखें, यह सिर्फ़ आपका है:\n\n%s\n\nयह पासवर्ड फ़ील्ड में भर दिया गया है। किसी से साझा न करें।"};
         else if("gen_local".equals(key)) v=new String[]{"(sem internet: gerei aqui no aparelho mesmo)","(offline: generated right here on your device)","(sin internet: generada en tu dispositivo)","(hors ligne : généré sur ton appareil)","(offline: direkt auf deinem Gerät generiert)","(offline: generata sul tuo dispositivo)","（オフライン：端末で生成したよ）","(오프라인: 기기에서 생성했어요)","（离线：在你的设备上生成的）","(офлайн: сгенерировано на устройстве)","(دون إنترنت: تم إنشاؤها على جهازك)","(ऑफ़लाइन: आपके डिवाइस पर बनाया गया)"};
         else if("continue".equals(key)) v=new String[]{"Continuar","Continue","Continuar","Continuer","Weiter","Continua","続ける","계속","继续","Продолжить","متابعة","जारी रखें"};
-        else if("login_note".equals(key)) v=new String[]{"Conta real no banco: só username + senha, sem e-mail.","Real account: username + password only, no e-mail.","Cuenta real: solo usuario + contraseña, sin correo.","Vrai compte : nom d'utilisateur + mot de passe seulement, sans e-mail.","Echtes Konto: nur Benutzername + Passwort, keine E-Mail.","Account vero: solo nome utente + password, senza e-mail.","本物のアカウント：ユーザー名＋パスワードだけ、メールなし。","실제 계정: 사용자 이름 + 비밀번호만, 이메일 없음.","真实账户：只要用户名 + 密码，没有邮箱。","Настоящий аккаунт: только имя пользователя + пароль, без e-mail.","حساب حقيقي: اسم المستخدم + كلمة المرور فقط، دون بريد إلكتروني.","असली खाता: सिर्फ़ यूज़रनेम + पासवर्ड, ईमेल नहीं।"};
         else if("err_user".equals(key)) v=new String[]{"Username inválido: letras, números, ponto, hífen ou _.","Invalid username: letters, numbers, dot, hyphen or _.","Usuario inválido: letras, números, punto, guión o _.","Nom d'utilisateur invalide : lettres, chiffres, point, tiret ou _.","Ungültiger Benutzername: Buchstaben, Zahlen, Punkt, Bindestrich oder _.","Nome utente non valido: lettere, numeri, punto, trattino o _.","ユーザー名が無効：英数字、ドット、ハイフン、_ のみ。","잘못된 사용자 이름: 문자, 숫자, 점, 하이픈, _ 만 가능.","用户名无效：只能用字母、数字、点、连字符或 _。","Недопустимое имя пользователя: буквы, цифры, точка, дефис или _.","اسم مستخدم غير صالح: أحرف وأرقام ونقطة وشرطة أو _.","अमान्य यूज़रनेम: अक्षर, अंक, डॉट, हाइफ़न या _।"};
         else if("err_passmin".equals(key)) v=new String[]{"Senha da conta real: mínimo 4 caracteres.","Password: at least 4 characters.","Contraseña: mínimo 4 caracteres.","Mot de passe : 4 caractères minimum.","Passwort: mindestens 4 Zeichen.","Password: minimo 4 caratteri.","パスワードは4文字以上。","비밀번호는 최소 4자.","密码至少 4 个字符。","Пароль: минимум 4 символа.","كلمة المرور: 4 أحرف على الأقل.","पासवर्ड: कम से कम 4 अक्षर।"};
         else if("checking".equals(key)) v=new String[]{"Conferindo conta no banco...","Checking your account...","Comprobando tu cuenta...","Vérification du compte...","Konto wird geprüft...","Controllo account...","アカウント確認中...","계정 확인 중...","正在核对账户...","Проверка аккаунта...","جارٍ التحقق من الحساب...","खाता जांचा जा रहा है..."};
@@ -877,7 +859,7 @@ public class MainActivity extends Activity {
         shortcuts.setOrientation(LinearLayout.HORIZONTAL); shortcuts.setGravity(Gravity.CENTER);
         String[][] atalhos={{"🇧🇷\nBR","Brasil"},{"🇺🇸\nEUA","EUA"}};
         for(final String[] a:atalhos){
-            TextView circle=tv(a[0],24,Color.WHITE,true); circle.setGravity(Gravity.CENTER);
+            TextView circle=tv(a[0],24,sobreAccent(),true); circle.setGravity(Gravity.CENTER);
             circle.setBackground(round(accent(),999));
             circle.setContentDescription(a[1]);
             LinearLayout.LayoutParams cp=lp(dp(104),dp(104));
@@ -900,7 +882,7 @@ public class MainActivity extends Activity {
         searchBox.addView(input,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
         final TextView err=tv("",14,Color.rgb(190,40,40),false);
         err.setPadding(0,dp(8),0,dp(8)); searchBox.addView(err);
-        TextView confirm=tv(tr("confirm"),17,Color.WHITE,true); confirm.setGravity(Gravity.CENTER);
+        TextView confirm=tv(tr("confirm"),17,sobreAccent(),true); confirm.setGravity(Gravity.CENTER);
         confirm.setBackground(round(accent(),28)); confirm.setPadding(0,dp(15),0,dp(15));
         searchBox.addView(confirm,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
         LinearLayout.LayoutParams bx=lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -937,7 +919,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/13.23 (Android)");
+                c.setRequestProperty("User-Agent","yoio/13.24 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String digitos=readAll(c).replaceAll("[^0-9]","");
                     if(digitos.length()>=8){ senha=digitos.substring(0,8); via=true; }
@@ -967,7 +949,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/13.23 (Android)");
+                c.setRequestProperty("User-Agent","yoio/13.24 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String resp=readAll(c);
                     String digitos=resp.replaceAll("[^0-9]","");
@@ -1020,12 +1002,10 @@ public class MainActivity extends Activity {
         gp.setMargins(0,dp(12),0,0); page.addView(genBtn,gp);
         genBtn.setOnClickListener(new View.OnClickListener(){public void onClick(View v){ gerarSenhaRandomOrg(pass,genBtn); }});
         final TextView error=tv("",14,Color.rgb(190,40,40),false); error.setPadding(0,dp(10),0,dp(10)); page.addView(error);
-        TextView btn=tv(tr("continue"),17,Color.WHITE,true); btn.setGravity(Gravity.CENTER);
+        TextView btn=tv(tr("continue"),17,sobreAccent(),true); btn.setGravity(Gravity.CENTER);
         btn.setBackground(round(accent(),28)); btn.setPadding(0,dp(16),0,dp(16));
         page.addView(btn,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
-        TextView note=tv(tr("login_note"),13,muted(),false);
-        note.setPadding(0,dp(20),0,0); page.addView(note);
-        TextView forgot=tv(tr("forgot"),16,accent(),true);
+        TextView forgot=tv(tr("forgot"),16,accentTexto(),true);
         forgot.setGravity(Gravity.CENTER); forgot.setPadding(0,dp(18),0,dp(10));
         forgot.setClickable(true); forgot.setFocusable(true);
         forgot.setOnClickListener(new View.OnClickListener(){public void onClick(View v){showRecuperarSenha();}});
@@ -1166,10 +1146,10 @@ public class MainActivity extends Activity {
         pp.setMargins(0,dp(12),0,0); page.addView(pass,pp);
         final TextView error=tv("",14,Color.rgb(190,40,40),false);
         error.setPadding(0,dp(10),0,dp(10)); page.addView(error);
-        TextView btn=tv(tr("change_password"),17,Color.WHITE,true); btn.setGravity(Gravity.CENTER);
+        TextView btn=tv(tr("change_password"),17,sobreAccent(),true); btn.setGravity(Gravity.CENTER);
         btn.setBackground(round(accent(),28)); btn.setPadding(0,dp(16),0,dp(16));
         page.addView(btn,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
-        TextView back=tv(tr("back_login"),16,accent(),true);
+        TextView back=tv(tr("back_login"),16,accentTexto(),true);
         back.setGravity(Gravity.CENTER); back.setPadding(0,dp(18),0,dp(10));
         back.setClickable(true); back.setFocusable(true);
         back.setOnClickListener(new View.OnClickListener(){public void onClick(View v){showLogin();}});
@@ -1186,7 +1166,7 @@ public class MainActivity extends Activity {
                 try{
                     java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL("https://yoio.is-a.bot/api/contas/recuperar").openConnection();
                     c.setRequestMethod("POST"); c.setRequestProperty("Content-Type","application/json"); c.setDoOutput(true);
-                    c.setRequestProperty("User-Agent","yoio/13.23 (Android)");
+                    c.setRequestProperty("User-Agent","yoio/13.24 (Android)");
                     c.setConnectTimeout(8000); c.setReadTimeout(15000);
                     JSONObject pedido=new JSONObject();
                     pedido.put("username",u.toLowerCase(Locale.US));
@@ -1241,7 +1221,7 @@ public class MainActivity extends Activity {
                         java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL("https://yoio.is-a.bot/api/conta/recuperacao").openConnection();
                         c.setRequestMethod("POST"); c.setRequestProperty("Content-Type","application/json");
                         c.setRequestProperty("Authorization","Bearer "+tokenSessao);
-                        c.setRequestProperty("User-Agent","yoio/13.23 (Android)");
+                        c.setRequestProperty("User-Agent","yoio/13.24 (Android)");
                         c.setConnectTimeout(8000); c.setReadTimeout(15000); c.setDoOutput(true);
                         c.getOutputStream().write("{}".getBytes("UTF-8"));
                         final int codeHttp=c.getResponseCode();
@@ -1347,7 +1327,7 @@ public class MainActivity extends Activity {
         composer.setHintTextColor(muted()); composer.setBackgroundColor(Color.TRANSPARENT); composer.setTextSize(chatFontSize());
         composer.setMaxLines(8);
         comp.addView(composer,lp(0,ViewGroup.LayoutParams.WRAP_CONTENT,1));
-        ImageView send=materialIconBtn("ic_arrow_upward_material",accent(),Color.WHITE,"Enviar mensagem");
+        ImageView send=materialIconBtn("ic_arrow_upward_material",accent(),sobreAccent(),"Enviar mensagem");
         LinearLayout.LayoutParams sendLp=lp(dp(44),dp(44)); sendLp.setMargins(dp(4),0,0,0);
         comp.addView(send,sendLp);
         compWrap.addView(comp,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -1510,7 +1490,7 @@ public class MainActivity extends Activity {
     String versaoAtual(){
         try{ String v=getPackageManager().getPackageInfo(getPackageName(),0).versionName;
             if(v!=null&&v.length()>0) return v; }catch(Exception ignored){}
-        return "13.23";
+        return "13.24";
     }
     boolean versaoMaisNova(String remota,String local){
         try{ String[] a=remota.trim().split("\\."), b=local.trim().split("\\.");
@@ -2082,7 +2062,7 @@ public class MainActivity extends Activity {
         }
         String host=card.source!=null&&card.source.length()>0?card.source:hostOf(card.url);
         if(host.length()>0){
-            TextView h=tv(host,11,accent(),true);
+            TextView h=tv(host,11,accentTexto(),true);
             h.setBackground(round(surface(),999));
             h.setPadding(dp(10),dp(4),dp(10),dp(4));
             h.setMaxLines(1); h.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -2102,7 +2082,7 @@ public class MainActivity extends Activity {
             dd.setMaxLines(3); dd.setEllipsize(android.text.TextUtils.TruncateAt.END);
             cc.addView(dd);
         }
-        TextView open=tv("Abrir matéria ›",13,accent(),true);
+        TextView open=tv("Abrir matéria ›",13,accentTexto(),true);
         open.setBackground(round(surface(),999));
         open.setPadding(dp(14),dp(7),dp(14),dp(7));
         LinearLayout.LayoutParams op=new LinearLayout.LayoutParams(
@@ -2381,7 +2361,7 @@ public class MainActivity extends Activity {
         // Mode toggle: normal page view | structured reading sections
         LinearLayout modeRow=new LinearLayout(this); modeRow.setOrientation(LinearLayout.HORIZONTAL);
         modeRow.setPadding(dp(14),dp(4),dp(14),dp(6));
-        pageModeBtn=tv("Página",15,Color.WHITE,true); pageModeBtn.setGravity(Gravity.CENTER);
+        TextView pageModeBtn=tv("Página",15,sobreAccent(),true); pageModeBtn.setGravity(Gravity.CENTER);
         pageModeBtn.setBackground(round(accent(),20)); pageModeBtn.setPadding(dp(16),dp(9),dp(16),dp(9));
         readerModeBtn=tv("Leitura dividida",15,textC(),true); readerModeBtn.setGravity(Gravity.CENTER);
         readerModeBtn.setBackground(round(surface(),20)); readerModeBtn.setPadding(dp(16),dp(9),dp(16),dp(9));
@@ -2497,13 +2477,13 @@ public class MainActivity extends Activity {
     void showPageMode(){
         if(webView!=null) webView.setVisibility(View.VISIBLE);
         if(readerScroll!=null) readerScroll.setVisibility(View.GONE);
-        if(pageModeBtn!=null){ pageModeBtn.setBackground(round(accent(),20)); pageModeBtn.setTextColor(Color.WHITE); }
+        if(pageModeBtn!=null){ pageModeBtn.setBackground(round(accent(),20)); pageModeBtn.setTextColor(sobreAccent()); }
         if(readerModeBtn!=null){ readerModeBtn.setBackground(round(surface(),20)); readerModeBtn.setTextColor(textC()); }
     }
     void showReaderMode(){
         if(webView!=null) webView.setVisibility(View.GONE);
         if(readerScroll!=null) readerScroll.setVisibility(View.VISIBLE);
-        if(readerModeBtn!=null){ readerModeBtn.setBackground(round(accent(),20)); readerModeBtn.setTextColor(Color.WHITE); }
+        if(readerModeBtn!=null){ readerModeBtn.setBackground(round(accent(),20)); readerModeBtn.setTextColor(sobreAccent()); }
         if(pageModeBtn!=null){ pageModeBtn.setBackground(round(surface(),20)); pageModeBtn.setTextColor(textC()); }
         final String current=webView==null?"":webView.getUrl();
         boolean home=current==null||current.length()==0||current.contains("duckduckgo.com");
@@ -2527,7 +2507,7 @@ public class MainActivity extends Activity {
         }}).start();
     }
     void readerSection(String title){
-        TextView h=tv(title,19,accent(),true);
+        TextView h=tv(title,19,accentTexto(),true);
         h.setPadding(0,dp(20),0,dp(6));
         readerBox.addView(h,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
         View div=new View(this); div.setBackgroundColor(dark?Color.rgb(70,75,70):Color.rgb(225,228,225));
@@ -2574,7 +2554,7 @@ public class MainActivity extends Activity {
             lh.setPadding(0,dp(10),0,dp(2));
             readerBox.addView(lh,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
             for(final String[] link:d.links){
-                TextView lt=tv("• "+link[0]+"\n"+link[1],14,accent(),false);
+                TextView lt=tv("• "+link[0]+"\n"+link[1],14,accentTexto(),false);
                 lt.setPadding(0,dp(7),0,dp(7));
                 lt.setOnClickListener(new View.OnClickListener(){public void onClick(View v){loadInBrowser(link[1]);}});
                 readerBox.addView(lt,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -2690,7 +2670,7 @@ public class MainActivity extends Activity {
         showQuizQuestion();
     }
     TextView pillBtn(String label,boolean filled){
-        TextView b=tv(label,16,filled?Color.WHITE:textC(),true);
+        TextView b=tv(label,16,filled?sobreAccent():textC(),true);
         b.setGravity(Gravity.CENTER);
         b.setBackground(filled?round(accent(),24):strokeRound(surface(),dark?Color.rgb(85,92,85):Color.rgb(205,212,205),24));
         b.setPadding(dp(16),dp(10),dp(16),dp(10));
@@ -3583,7 +3563,7 @@ public class MainActivity extends Activity {
             java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                 "https://www.random.org/integers/?num=1&min=0&max=100&col=1&base=10&format=plain&rnd=new").openConnection();
             c.setConnectTimeout(2500); c.setReadTimeout(2500);
-            c.setRequestProperty("User-Agent","yoio/13.23 (Android)");
+            c.setRequestProperty("User-Agent","yoio/13.24 (Android)");
             java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
             String line=br.readLine(); br.close();
             if(line!=null){ int v=Integer.parseInt(line.trim()); if(v>=0&&v<=100) return v; }
@@ -3719,7 +3699,7 @@ public class MainActivity extends Activity {
         String[] partes=(m.correcao==null?"":m.correcao).split("\u0001",2);
         final String chipTexto=partes.length>0?partes[0]:"vc quis dizer?";
         final String frase=partes.length>1?partes[1]:"";
-        TextView chip=tv("✏️ "+chipTexto+" ›",13,accent(),true);
+        TextView chip=tv("✏️ "+chipTexto+" ›",13,accentTexto(),true);
         chip.setBackground(round(tonal(),999));
         chip.setPadding(dp(14),dp(7),dp(14),dp(7));
         chip.setContentDescription(chipTexto+". Toque para reenviar corrigido: "+frase);
@@ -3877,7 +3857,7 @@ public class MainActivity extends Activity {
                     }});
                 linha.addView(cancelar);
             }else{
-                TextView feito=tv("✓",15,accent(),true);
+                TextView feito=tv("✓",15,accentTexto(),true);
                 feito.setPadding(dp(11),dp(5),dp(11),dp(5));
                 linha.addView(feito);
             }
@@ -3931,12 +3911,12 @@ public class MainActivity extends Activity {
             for(int c=0;c<3;c++){
                 final int idx=r*3+c;
                 String simbolo=tab[idx]==1?"X":tab[idx]==2?"O":String.valueOf(idx+1);
-                int cor=tab[idx]==1?accent():tab[idx]==2?textC():muted();
+                int cor=tab[idx]==1?accentTexto():tab[idx]==2?textC():muted();
                 TextView celula=tv(simbolo,tab[idx]==0?15:30,cor,tab[idx]!=0);
                 celula.setGravity(Gravity.CENTER);
                 int fundo=linhaVence[idx]?accent():(idx==ultima?tonal():bg());
                 celula.setBackground(strokeRound(fundo,tonal(),18));
-                if(linhaVence[idx]) celula.setTextColor(Color.WHITE);
+                if(linhaVence[idx]) celula.setTextColor(sobreAccent());
                 celula.setContentDescription("Casa "+(idx+1)+(tab[idx]==0?", livre":tab[idx]==1?", X":", O"));
                 LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(cell,cell);
                 cp.setMargins(c==0?0:gap,r==0?0:gap,0,0);
@@ -3956,7 +3936,7 @@ public class MainActivity extends Activity {
         placar.setPadding(0,dp(10),0,dp(8));
         card.addView(placar);
         LinearLayout botoes=new LinearLayout(this); botoes.setOrientation(LinearLayout.HORIZONTAL);
-        TextView revanche=tv("↻ Revanche",14,Color.WHITE,true);
+        TextView revanche=tv("↻ Revanche",14,sobreAccent(),true);
         revanche.setGravity(Gravity.CENTER); revanche.setBackground(round(accent(),999));
         revanche.setPadding(0,dp(10),0,dp(10)); revanche.setClickable(true);
         revanche.setOnClickListener(new View.OnClickListener(){public void onClick(View v){
@@ -3982,7 +3962,7 @@ public class MainActivity extends Activity {
             final String cod=opcoes[i][1];
             boolean atual=opcoes[i][0].equalsIgnoreCase(nivel)
                 ||("Fácil".equals(opcoes[i][0])&&"fácil".equals(nivel));
-            TextView chip=tv(opcoes[i][0],13,atual?Color.WHITE:textC(),atual);
+            TextView chip=tv(opcoes[i][0],13,atual?sobreAccent():textC(),atual);
             chip.setGravity(Gravity.CENTER);
             chip.setBackground(round(atual?accent():tonal(),999));
             chip.setPadding(0,dp(7),0,dp(7)); chip.setClickable(true);
@@ -4471,7 +4451,7 @@ public class MainActivity extends Activity {
                     java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                         "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                     c.setConnectTimeout(2500); c.setReadTimeout(2500);
-                    c.setRequestProperty("User-Agent","yoio/13.23 (Android)");
+                    c.setRequestProperty("User-Agent","yoio/13.24 (Android)");
                     java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
                     String line=br.readLine(); br.close();
                     if(line!=null){ String d=line.replaceAll("[^0-9]",""); if(d.length()==8){ senha=d; via=true; } }
@@ -6797,7 +6777,7 @@ public class MainActivity extends Activity {
             URL u=new URL(urlStr);
             c=(HttpURLConnection)u.openConnection();
             c.setConnectTimeout(2500); c.setReadTimeout(readMs);
-            c.setRequestProperty("User-Agent","yoio/13.23 (Android)");
+            c.setRequestProperty("User-Agent","yoio/13.24 (Android)");
             c.setRequestProperty("Accept","application/json");
             int code=c.getResponseCode();
             if(code<200||code>=300) return null;
