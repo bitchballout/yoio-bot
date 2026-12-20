@@ -301,7 +301,7 @@ public class MainActivity extends Activity {
     int drawerToken=0;
     boolean whatsNewShownThisSession=false;
     AlertDialog whatsNewDialog=null;
-    static final int WHATS_NEW_VERSION=130;
+    static final int WHATS_NEW_VERSION=131;
     String pais=""; String idioma="pt"; boolean paisFromSettings=false;
     final Runnable reminderRunnable=new Runnable(){public void run(){ checkReminders(); }};
     long answerSeqCounter=0; long answerDeliverSeq=1;
@@ -489,7 +489,7 @@ public class MainActivity extends Activity {
         TextView sub=tv("Versão "+version+" · modelo Yoio 3.0 Hummingbird (Beija-Flor) · motor YIO-3",13,muted(),false);
         sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(4),0,dp(12)); box.addView(sub);
         String[] items={
-            "yoio atualizado 🐰 conversa limpa, memória, pesquisa por dentro e texto montado na hora, sem IA e sem frase pronta."};
+            "yoio atualizado 🐰 tela de entrada nova: LLM não, não dê nem água. Conversa limpa, memória, pesquisa por dentro e texto montado na hora, sem IA e sem frase pronta."};
         ScrollView sc=new ScrollView(this);
         LinearLayout list=new LinearLayout(this); list.setOrientation(LinearLayout.VERTICAL);
         for(String item:items){
@@ -923,7 +923,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/13.21 (Android)");
+                c.setRequestProperty("User-Agent","yoio/13.22 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String digitos=readAll(c).replaceAll("[^0-9]","");
                     if(digitos.length()>=8){ senha=digitos.substring(0,8); via=true; }
@@ -953,7 +953,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/13.21 (Android)");
+                c.setRequestProperty("User-Agent","yoio/13.22 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String resp=readAll(c);
                     String digitos=resp.replaceAll("[^0-9]","");
@@ -985,7 +985,7 @@ public class MainActivity extends Activity {
         screen="login";
         applyBars();
         LinearLayout page=new LinearLayout(this); page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(dp(28),dp(330),dp(28),dp(28));
+        page.setPadding(dp(28),dp(352),dp(28),dp(28));
         TextView title=tv("yoio",44,textC(),true); title.setGravity(Gravity.CENTER); page.addView(title);
         TextView sub=tv(tr("login_sub"),18,textC(),false);
         sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(8),0,dp(26)); page.addView(sub);
@@ -1061,11 +1061,11 @@ public class MainActivity extends Activity {
         ImageView heroImg=new ImageView(this);
         int heroId=getResources().getIdentifier("exemplo","drawable",getPackageName());
         if(heroId!=0) heroImg.setImageResource(heroId);
-        heroImg.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        heroImg.setScaleType(ImageView.ScaleType.FIT_START);
         hero.addView(heroImg,new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.MATCH_PARENT));
         View fade=new View(this);
         fade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-            new int[]{Color.argb(46,255,255,255),Color.argb(140,255,255,255),Color.argb(245,255,255,255),Color.WHITE}));
+            new int[]{Color.argb(0,255,255,255),Color.argb(10,255,255,255),Color.argb(210,255,255,255),Color.WHITE}));
         hero.addView(fade,new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.MATCH_PARENT));
         ScrollView loginScroll=new ScrollView(this);
         loginScroll.addView(page); hero.addView(loginScroll);
@@ -1321,7 +1321,7 @@ public class MainActivity extends Activity {
     String versaoAtual(){
         try{ String v=getPackageManager().getPackageInfo(getPackageName(),0).versionName;
             if(v!=null&&v.length()>0) return v; }catch(Exception ignored){}
-        return "13.21";
+        return "13.22";
     }
     boolean versaoMaisNova(String remota,String local){
         try{ String[] a=remota.trim().split("\\."), b=local.trim().split("\\.");
@@ -3392,7 +3392,7 @@ public class MainActivity extends Activity {
             java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                 "https://www.random.org/integers/?num=1&min=0&max=100&col=1&base=10&format=plain&rnd=new").openConnection();
             c.setConnectTimeout(2500); c.setReadTimeout(2500);
-            c.setRequestProperty("User-Agent","yoio/13.21 (Android)");
+            c.setRequestProperty("User-Agent","yoio/13.22 (Android)");
             java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
             String line=br.readLine(); br.close();
             if(line!=null){ int v=Integer.parseInt(line.trim()); if(v>=0&&v<=100) return v; }
@@ -4280,7 +4280,7 @@ public class MainActivity extends Activity {
                     java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                         "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                     c.setConnectTimeout(2500); c.setReadTimeout(2500);
-                    c.setRequestProperty("User-Agent","yoio/13.21 (Android)");
+                    c.setRequestProperty("User-Agent","yoio/13.22 (Android)");
                     java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
                     String line=br.readLine(); br.close();
                     if(line!=null){ String d=line.replaceAll("[^0-9]",""); if(d.length()==8){ senha=d; via=true; } }
@@ -6606,7 +6606,7 @@ public class MainActivity extends Activity {
             URL u=new URL(urlStr);
             c=(HttpURLConnection)u.openConnection();
             c.setConnectTimeout(2500); c.setReadTimeout(readMs);
-            c.setRequestProperty("User-Agent","yoio/13.21 (Android)");
+            c.setRequestProperty("User-Agent","yoio/13.22 (Android)");
             c.setRequestProperty("Accept","application/json");
             int code=c.getResponseCode();
             if(code<200||code>=300) return null;
