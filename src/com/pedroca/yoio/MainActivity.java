@@ -301,7 +301,7 @@ public class MainActivity extends Activity {
     int drawerToken=0;
     boolean whatsNewShownThisSession=false;
     AlertDialog whatsNewDialog=null;
-    static final int WHATS_NEW_VERSION=134;
+    static final int WHATS_NEW_VERSION=135;
     String pais=""; String idioma="pt"; boolean paisFromSettings=false;
     final Runnable reminderRunnable=new Runnable(){public void run(){ checkReminders(); }};
     long answerSeqCounter=0; long answerDeliverSeq=1;
@@ -472,7 +472,7 @@ public class MainActivity extends Activity {
         TextView sub=tv("Versão "+version+" · modelo Yoio 3.0 Hummingbird (Beija-Flor) · motor YIO-3",13,muted(),false);
         sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(4),0,dp(12)); box.addView(sub);
         String[] items={
-            "yoio atualizado 🐰 tela de entrada limpa, campo só Senha. Sem IA e sem frase pronta."};
+            "yoio atualizado 🐰 gerar senha agora só ao criar conta; no login ficou só entrar e esqueci minha senha. Sem IA e sem frase pronta."};
         ScrollView sc=new ScrollView(this);
         LinearLayout list=new LinearLayout(this); list.setOrientation(LinearLayout.VERTICAL);
         for(String item:items){
@@ -766,10 +766,13 @@ public class MainActivity extends Activity {
         else if("password_hint".equals(key)) v=new String[]{"Senha","Password","Contraseña","Mot de passe","Passwort","Password","パスワード","비밀번호","密码","Пароль","كلمة المرور","पासवर्ड"};
         else if("generate".equals(key)) v=new String[]{"🎲 Gerar senha","🎲 Generate password","🎲 Generar contraseña","🎲 Générer un mot de passe","🎲 Passwort generieren","🎲 Genera password","🎲 パスワード生成","🎲 비밀번호 생성","🎲 生成密码","🎲 Сгенерировать пароль","🎲 إنشاء كلمة مرور","🎲 पासवर्ड बनाएं"};
         else if("generating".equals(key)) v=new String[]{"Gerando...","Generating...","Generando...","Génération...","Generiere...","Generazione...","生成中...","생성 중...","生成中...","Генерация...","جارٍ الإنشاء...","बन रहा है..."};
-        else if("gen_title".equals(key)) v=new String[]{"Sua senha atual","Your generated password","Tu contraseña generada","Ton mot de passe généré","Dein generiertes Passwort","La tua password generata","生成されたパスワード","생성된 비밀번호","你生成的密码","Ваш сгенерированный пароль","كلمة المرور التي تم إنشاؤها","आपका बनाया पासवर्ड"};
+        else if("gen_title".equals(key)) v=new String[]{"Senha gerada","Your generated password","Tu contraseña generada","Ton mot de passe généré","Dein generiertes Passwort","La tua password generata","生成されたパスワード","생성된 비밀번호","你生成的密码","Ваш сгенерированный пароль","كلمة المرور التي تم إنشاؤها","आपका बनाया पासवर्ड"};
         else if("gen_msg".equals(key)) v=new String[]{"Sua senha atual, por favor não revele a ninguém.\n\n%s","Keep this password safe, it is only yours:\n\n%s\n\nIt is already in the password field. Do not share it.","Guarda esta contraseña, es solo tuya:\n\n%s\n\nYa está en el campo de contraseña. No la compartas.","Garde ce mot de passe, il n'est qu'à toi :\n\n%s\n\nIl est déjà dans le champ. Ne le partage pas.","Bewahre dieses Passwort gut auf, es gehört nur dir:\n\n%s\n\nEs steht schon im Passwortfeld. Teile es mit niemandem.","Conserva questa password, è solo tua:\n\n%s\n\nÈ già nel campo password. Non condividerla.","このパスワードを大切に保管してね：\n\n%s\n\nパスワード欄に入力済み。誰にも教えないで。","이 비밀번호를 잘 보관하세요:\n\n%s\n\n비밀번호 칸에 이미 입력됐어요. 공유하지 마세요.","保管好这个密码，它只属于你：\n\n%s\n\n已填入密码框。不要分享给任何人。","Сохраните этот пароль, он только ваш:\n\n%s\n\nОн уже в поле пароля. Никому не сообщайте.","احتفظ بكلمة المرور هذه، فهي لك وحدك:\n\n%s\n\nتم وضعها في حقل كلمة المرور. لا تشاركها.","इस पासवर्ड को संभालकर रखें, यह सिर्फ़ आपका है:\n\n%s\n\nयह पासवर्ड फ़ील्ड में भर दिया गया है। किसी से साझा न करें।"};
         else if("gen_local".equals(key)) v=new String[]{"(sem internet: gerei aqui no aparelho mesmo)","(offline: generated right here on your device)","(sin internet: generada en tu dispositivo)","(hors ligne : généré sur ton appareil)","(offline: direkt auf deinem Gerät generiert)","(offline: generata sul tuo dispositivo)","（オフライン：端末で生成したよ）","(오프라인: 기기에서 생성했어요)","（离线：在你的设备上生成的）","(офлайн: сгенерировано на устройстве)","(دون إنترنت: تم إنشاؤها على جهازك)","(ऑफ़लाइन: आपके डिवाइस पर बनाया गया)"};
         else if("continue".equals(key)) v=new String[]{"Continuar","Continue","Continuar","Continuer","Weiter","Continua","続ける","계속","继续","Продолжить","متابعة","जारी रखें"};
+        else if("create_account".equals(key)) v=new String[]{"Criar conta","Create account","Crear cuenta","Créer un compte","Konto erstellen","Crea account","アカウント作成","계정 만들기","创建账号","Создать аккаунт","إنشاء حساب","खाता बनाएं"};
+        else if("err_exists".equals(key)) v=new String[]{"Esse username já tem conta. Volta pro login ou escolhe outro.","That username already has an account. Go back to sign in or pick another.","Ese usuario ya tiene cuenta. Vuelve al inicio de sesión o elige otro.","Ce nom d'utilisateur a déjà un compte. Retourne à la connexion ou choisis-en un autre.","Dieser Benutzername hat schon ein Konto. Zurück zur Anmeldung oder einen anderen wählen.","Questo nome utente ha già un account. Torna al login o scegline un altro.","そのユーザー名はもうアカウントがあるよ。ログインに戻るか、別の名前にしてね。","그 사용자 이름은 이미 계정이 있어요. 로그인으로 돌아가거나 다른 이름을 고르세요.","这个用户名已经有账号了。返回登录或换一个。","У этого имени уже есть аккаунт. Вернитесь ко входу или выберите другое.","اسم المستخدم هذا لديه حساب بالفعل. عد لتسجيل الدخول أو اختر آخر.","इस यूज़रनेम का खाता पहले से है। लॉगिन पर वापस जाएं या दूसरा चुनें।"};
+        else if("err_login".equals(key)) v=new String[]{"Username ou senha não confere. Se ainda não tem conta, toca em Criar conta.","Username or password does not match. If you do not have an account yet, tap Create account.","Usuario o contraseña no coincide. Si aún no tienes cuenta, toca Crear cuenta.","Nom d'utilisateur ou mot de passe incorrect. Si tu n'as pas encore de compte, touche Créer un compte.","Benutzername oder Passwort stimmt nicht. Wenn du noch kein Konto hast, tippe auf Konto erstellen.","Nome utente o password non corretto. Se non hai ancora un account, tocca Crea account.","ユーザー名かパスワードが合わないよ。まだアカウントがないなら「アカウント作成」を押してね。","사용자 이름이나 비밀번호가 맞지 않아요. 계정이 없으면 계정 만들기를 누르세요.","用户名或密码不对。还没有账号就点创建账号。","Имя пользователя или пароль не совпадает. Если аккаунта ещё нет, нажмите «Создать аккаунт».","اسم المستخدم أو كلمة المرور غير صحيح. إذا لم يكن لديك حساب بعد، اضغط إنشاء حساب.","यूज़रनेम या पासवर्ड मेल नहीं खाता। खाता नहीं है तो खाता बनाएं दबाएं।"};
         else if("err_user".equals(key)) v=new String[]{"Username inválido: letras, números, ponto, hífen ou _.","Invalid username: letters, numbers, dot, hyphen or _.","Usuario inválido: letras, números, punto, guión o _.","Nom d'utilisateur invalide : lettres, chiffres, point, tiret ou _.","Ungültiger Benutzername: Buchstaben, Zahlen, Punkt, Bindestrich oder _.","Nome utente non valido: lettere, numeri, punto, trattino o _.","ユーザー名が無効：英数字、ドット、ハイフン、_ のみ。","잘못된 사용자 이름: 문자, 숫자, 점, 하이픈, _ 만 가능.","用户名无效：只能用字母、数字、点、连字符或 _。","Недопустимое имя пользователя: буквы, цифры, точка, дефис или _.","اسم مستخدم غير صالح: أحرف وأرقام ونقطة وشرطة أو _.","अमान्य यूज़रनेम: अक्षर, अंक, डॉट, हाइफ़न या _।"};
         else if("err_passmin".equals(key)) v=new String[]{"Senha: mínimo 4 caracteres.","Password: at least 4 characters.","Contraseña: mínimo 4 caracteres.","Mot de passe : 4 caractères minimum.","Passwort: mindestens 4 Zeichen.","Password: minimo 4 caratteri.","パスワードは4文字以上。","비밀번호는 최소 4자.","密码至少 4 个字符。","Пароль: минимум 4 символа.","كلمة المرور: 4 أحرف على الأقل.","पासवर्ड: कम से कम 4 अक्षर।"};
         else if("checking".equals(key)) v=new String[]{"Conferindo conta no banco...","Checking your account...","Comprobando tu cuenta...","Vérification du compte...","Konto wird geprüft...","Controllo account...","アカウント確認中...","계정 확인 중...","正在核对账户...","Проверка аккаунта...","جارٍ التحقق من الحساب...","खाता जांचा जा रहा है..."};
@@ -899,9 +902,8 @@ public class MainActivity extends Activity {
         ScrollView sc=new ScrollView(this); sc.addView(page); setContentView(sc);
     }
 
-    // 10.4: Minha senha (Configurações, perto de Sair da conta).
-    // Senha salva em prefs "senha:atual"; se já existir, mostra a mesma.
-    // Nunca loga a senha.
+    // Minha senha (Configurações): so mostra a senha salva de
+    // verdade neste aparelho; nunca inventa outra. Nunca loga.
     void mostrarSenhaAtual(String senha,boolean viaRandom){
         dialogBuilder().setTitle("Sua senha atual")
             .setMessage("sua senha atual, por favor não releve a ninguém\n\n"+senha
@@ -912,32 +914,11 @@ public class MainActivity extends Activity {
     void mostrarMinhaSenha(){
         String salva=prefs.getString("senha:atual","");
         if(salva!=null&&salva.length()>0){ mostrarSenhaAtual(salva,false); return; }
-        toast("Gerando sua senha…");
-        new Thread(new Runnable(){public void run(){
-            String senha=null; boolean via=false;
-            try{
-                HttpURLConnection c=(HttpURLConnection)new URL(
-                    "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
-                c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/13.25 (Android)");
-                if(c.getResponseCode()>=200&&c.getResponseCode()<300){
-                    String digitos=readAll(c).replaceAll("[^0-9]","");
-                    if(digitos.length()>=8){ senha=digitos.substring(0,8); via=true; }
-                }
-                c.disconnect();
-            }catch(Throwable ignored){}
-            if(senha==null){
-                java.security.SecureRandom sr=new java.security.SecureRandom();
-                StringBuilder sb=new StringBuilder();
-                for(int i=0;i<8;i++) sb.append(sr.nextInt(10));
-                senha=sb.toString();
-            }
-            prefs.edit().putString("senha:atual",senha).apply();
-            final String pronta=senha; final boolean viaFinal=via;
-            handler.post(new Runnable(){public void run(){
-                if(!isFinishing()) mostrarSenhaAtual(pronta,viaFinal);
-            }});
-        }}).start();
+        dialogBuilder().setTitle("Sua senha atual")
+            .setMessage("A senha da conta não está salva neste aparelho, então não vou inventar outra e fingir que é a tua.\n\n"
+                +"Se tu ainda está logado, gera um código de recuperação novo em Configurações → Sair da conta → Código de recuperação e guarda ele. "
+                +"Com esse código dá pra trocar a senha depois, sem e-mail. No servidor a conta guarda só o hash, não dá pra recuperar a senha de lá.")
+            .setPositiveButton("Ok",null).show();
     }
     // Senha própria de 8 dígitos via random.org; offline = SecureRandom.
     // Nunca loga a senha.
@@ -949,7 +930,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/13.25 (Android)");
+                c.setRequestProperty("User-Agent","yoio/13.26 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String resp=readAll(c);
                     String digitos=resp.replaceAll("[^0-9]","");
@@ -968,7 +949,6 @@ public class MainActivity extends Activity {
             handler.post(new Runnable(){public void run(){
                 genBtn.setText(tr("generate")); genBtn.setEnabled(true);
                 pass.setText(pronta);
-                prefs.edit().putString("senha:atual",pronta).apply();
                 String msg=String.format(tr("gen_msg"),pronta);
                 if(foiLocal) msg=msg+"\n\n"+tr("gen_local");
                 dialogBuilder().setTitle(tr("gen_title")).setMessage(msg)
@@ -977,12 +957,16 @@ public class MainActivity extends Activity {
         }}).start();
     }
 
-    void showLogin(){
-        screen="login";
+    void showLogin(){ showEntrada(false); }
+    void showCriarConta(){ showEntrada(true); }
+    // Entrar e criar conta sao telas separadas: gerar senha so
+    // existe ao criar conta, nunca na tela de login.
+    void showEntrada(final boolean criar){
+        screen=criar?"criar":"login";
         applyBars();
         LinearLayout page=new LinearLayout(this); page.setOrientation(LinearLayout.VERTICAL);
         page.setPadding(dp(28),dp(Math.max(300,heroLoginAlturaDp()-150)),dp(28),dp(28));
-        TextView title=tv("yoio",44,textC(),true); title.setGravity(Gravity.CENTER); page.addView(title);
+        TextView title=tv(criar?tr("create_account"):"yoio",criar?40:44,textC(),true); title.setGravity(Gravity.CENTER); page.addView(title);
         TextView sub=tv(tr("login_sub"),18,textC(),false);
         sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(8),0,dp(26)); page.addView(sub);
         final EditText user=new EditText(this); user.setHint(tr("username")); user.setTextColor(textC());
@@ -996,20 +980,28 @@ public class MainActivity extends Activity {
         pass.setPadding(dp(18),dp(16),dp(18),dp(16)); pass.setTextSize(17);
         LinearLayout.LayoutParams pp=lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
         pp.setMargins(0,dp(12),0,0); page.addView(pass,pp);
-        final TextView genBtn=tv(tr("generate"),16,textC(),true); genBtn.setGravity(Gravity.CENTER);
-        genBtn.setBackground(round(tonal(),28)); genBtn.setPadding(0,dp(13),0,dp(13));
-        LinearLayout.LayoutParams gp=lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
-        gp.setMargins(0,dp(12),0,0); page.addView(genBtn,gp);
-        genBtn.setOnClickListener(new View.OnClickListener(){public void onClick(View v){ gerarSenhaRandomOrg(pass,genBtn); }});
+        if(criar){
+            final TextView genBtn=tv(tr("generate"),16,textC(),true); genBtn.setGravity(Gravity.CENTER);
+            genBtn.setBackground(round(tonal(),28)); genBtn.setPadding(0,dp(13),0,dp(13));
+            LinearLayout.LayoutParams gp=lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
+            gp.setMargins(0,dp(12),0,0); page.addView(genBtn,gp);
+            genBtn.setOnClickListener(new View.OnClickListener(){public void onClick(View v){ gerarSenhaRandomOrg(pass,genBtn); }});
+        }
         final TextView error=tv("",14,Color.rgb(190,40,40),false); error.setPadding(0,dp(10),0,dp(10)); page.addView(error);
-        TextView btn=tv(tr("continue"),17,sobreAccent(),true); btn.setGravity(Gravity.CENTER);
+        TextView btn=tv(criar?tr("create_account"):tr("continue"),17,sobreAccent(),true); btn.setGravity(Gravity.CENTER);
         btn.setBackground(round(accent(),28)); btn.setPadding(0,dp(16),0,dp(16));
         page.addView(btn,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
         TextView forgot=tv(tr("forgot"),16,accentTexto(),true);
         forgot.setGravity(Gravity.CENTER); forgot.setPadding(0,dp(18),0,dp(10));
         forgot.setClickable(true); forgot.setFocusable(true);
         forgot.setOnClickListener(new View.OnClickListener(){public void onClick(View v){showRecuperarSenha();}});
-        page.addView(forgot);
+        if(!criar) page.addView(forgot);
+        TextView alternar=tv(criar?tr("back_login"):tr("create_account"),16,accentTexto(),true);
+        alternar.setGravity(Gravity.CENTER); alternar.setPadding(0,dp(criar?18:8),0,dp(10));
+        alternar.setClickable(true); alternar.setFocusable(true);
+        alternar.setOnClickListener(new View.OnClickListener(){public void onClick(View v){
+            if(criar) showLogin(); else showCriarConta(); }});
+        page.addView(alternar);
         btn.setOnClickListener(new View.OnClickListener(){public void onClick(View v){
             String u=user.getText().toString().trim().replaceFirst("^@","");
             if(!Pattern.matches("^[A-Za-z0-9_.-]{2,30}$",u)){error.setText(tr("err_user"));return;}
@@ -1024,6 +1016,7 @@ public class MainActivity extends Activity {
                     JSONObject pedido=new JSONObject();
                     pedido.put("username",u.toLowerCase(Locale.US));
                     pedido.put("senha",senha);
+                    pedido.put("modo",criar?"criar":"entrar");
                     c.getOutputStream().write(pedido.toString().getBytes("UTF-8"));
                     final int code=c.getResponseCode();
                     String resp=""; try{ resp=readAll(c); }catch(Throwable ignored){}
@@ -1038,6 +1031,7 @@ public class MainActivity extends Activity {
                                 .equals(prefs.getString("conta:usuario",""));
                             SharedPreferences.Editor ed=prefs.edit()
                                 .putString("username",u).remove("email")
+                                .putString("senha:atual",senha)
                                 .putString("conta:token",tokenFinal)
                                 .putString("conta:usuario",u.toLowerCase(Locale.US));
                             if(outraConta) ed.remove("conta:nome")
@@ -1054,7 +1048,8 @@ public class MainActivity extends Activity {
                             // mostra o codigo uma vez antes de entrar.
                             if(codigoFinal.length()>0) mostrarCodigoRecuperacao(codigoFinal,entrar);
                             else entrar.run(); }
-                        else error.setText(tr("err_wrong"));
+                        else if(code==409) error.setText(tr("err_exists"));
+                        else error.setText(tr("err_login"));
                     }});
                 }catch(Throwable t){
                     handler.post(new Runnable(){public void run(){ error.setText(tr("err_conn")); }});
@@ -1166,7 +1161,7 @@ public class MainActivity extends Activity {
                 try{
                     java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL("https://yoio.is-a.bot/api/contas/recuperar").openConnection();
                     c.setRequestMethod("POST"); c.setRequestProperty("Content-Type","application/json"); c.setDoOutput(true);
-                    c.setRequestProperty("User-Agent","yoio/13.25 (Android)");
+                    c.setRequestProperty("User-Agent","yoio/13.26 (Android)");
                     c.setConnectTimeout(8000); c.setReadTimeout(15000);
                     JSONObject pedido=new JSONObject();
                     pedido.put("username",u.toLowerCase(Locale.US));
@@ -1221,7 +1216,7 @@ public class MainActivity extends Activity {
                         java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL("https://yoio.is-a.bot/api/conta/recuperacao").openConnection();
                         c.setRequestMethod("POST"); c.setRequestProperty("Content-Type","application/json");
                         c.setRequestProperty("Authorization","Bearer "+tokenSessao);
-                        c.setRequestProperty("User-Agent","yoio/13.25 (Android)");
+                        c.setRequestProperty("User-Agent","yoio/13.26 (Android)");
                         c.setConnectTimeout(8000); c.setReadTimeout(15000); c.setDoOutput(true);
                         c.getOutputStream().write("{}".getBytes("UTF-8"));
                         final int codeHttp=c.getResponseCode();
@@ -1490,7 +1485,7 @@ public class MainActivity extends Activity {
     String versaoAtual(){
         try{ String v=getPackageManager().getPackageInfo(getPackageName(),0).versionName;
             if(v!=null&&v.length()>0) return v; }catch(Exception ignored){}
-        return "13.25";
+        return "13.26";
     }
     boolean versaoMaisNova(String remota,String local){
         try{ String[] a=remota.trim().split("\\."), b=local.trim().split("\\.");
@@ -3563,7 +3558,7 @@ public class MainActivity extends Activity {
             java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                 "https://www.random.org/integers/?num=1&min=0&max=100&col=1&base=10&format=plain&rnd=new").openConnection();
             c.setConnectTimeout(2500); c.setReadTimeout(2500);
-            c.setRequestProperty("User-Agent","yoio/13.25 (Android)");
+            c.setRequestProperty("User-Agent","yoio/13.26 (Android)");
             java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
             String line=br.readLine(); br.close();
             if(line!=null){ int v=Integer.parseInt(line.trim()); if(v>=0&&v<=100) return v; }
@@ -4427,9 +4422,10 @@ public class MainActivity extends Activity {
         }
         if(com.pedroca.yoio.motor.Conta.ehPedidoSenha(text)){
             // mesmo pop-up do !senha; senha nao vai pro historico
-            contaResponder("abri o pop-up com tua senha atual 🐰 ela é a "
-                +"salva neste aparelho — no servidor a conta guarda só o "
-                +"hash, não dá pra recuperar a senha de lá. Não releve a ninguém.");
+            String salva=prefs.getString("senha:atual","");
+            contaResponder(salva!=null&&salva.length()>0
+                ?"abri o pop-up com tua senha atual 🐰 ela é a salva neste aparelho — no servidor a conta guarda só o hash, não dá pra recuperar a senha de lá. Não releve a ninguém."
+                :"a senha da conta não tá salva neste aparelho 🐰 não vou inventar outra. Se tu ainda tá logado, gera um código de recuperação novo em Configurações → Sair da conta → Código de recuperação e guarda ele.");
             mostrarMinhaSenha();
             return true;
         }
@@ -4440,35 +4436,18 @@ public class MainActivity extends Activity {
         if(raw==null) return false;
         String text=raw.trim(); String n=norm(text);
         Matcher m;
-        // !senha
+        // !senha: so mostra a senha salva de verdade neste aparelho.
+        // Gerar senha nova so acontece ao criar conta.
         if(n.equals("!senha")||n.startsWith("!senha ")||n.equals("gera senha")||n.equals("gerar senha")){
             zapCount("senha",text); final Chat target=current;
-            answerExecutor.execute(new Runnable(){public void run(){
-                String senha=prefs.getString("senha:atual",""); boolean via=false;
-                if(senha!=null&&senha.length()==0) senha=null;
-                try{
-                    if(senha==null){
-                    java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
-                        "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
-                    c.setConnectTimeout(2500); c.setReadTimeout(2500);
-                    c.setRequestProperty("User-Agent","yoio/13.25 (Android)");
-                    java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
-                    String line=br.readLine(); br.close();
-                    if(line!=null){ String d=line.replaceAll("[^0-9]",""); if(d.length()==8){ senha=d; via=true; } }
-                    }
-                }catch(Throwable ignored){}
-                if(senha==null){ java.security.SecureRandom sr=new java.security.SecureRandom();
-                    StringBuilder sb=new StringBuilder(); for(int i=0;i<8;i++) sb.append(sr.nextInt(10)); senha=sb.toString(); }
-                prefs.edit().putString("senha:atual",senha).apply();
-                final String sFinal=senha; final boolean viaFinal=via;
-                handler.post(new Runnable(){public void run(){
-                    if(target==null||isFinishing()) return;
-                    String ans="abri o pop-up com tua senha atual 🐰 ela é a salva neste aparelho"+(viaFinal?" (números do random.org 🎲)":"")+" — no servidor a conta guarda só o hash, não dá pra recuperar a senha de lá. Não releve a ninguém.";
-                    Msg reply=new Msg(false,ans); target.msgs.add(reply); saveChats();
-                    if(current==target){ addBubble(reply); scrollToBottom(); }
-                    try{ mostrarSenhaAtual(sFinal,viaFinal); }catch(Throwable ignored){}
-                }});
-            }});
+            String salva=prefs.getString("senha:atual","");
+            boolean temSalva=salva!=null&&salva.length()>0;
+            String ans=temSalva
+                ?"abri o pop-up com tua senha atual 🐰 ela é a salva neste aparelho — no servidor a conta guarda só o hash, não dá pra recuperar a senha de lá. Não releve a ninguém."
+                :"não vou gerar outra senha aqui 🐰 gerar senha é só ao criar conta. Se tu ainda tá logado, gera um código de recuperação novo em Configurações → Sair da conta → Código de recuperação e guarda ele; com ele dá pra trocar a senha se esquecer.";
+            Msg reply=new Msg(false,ans); target.msgs.add(reply); saveChats();
+            if(current==target){ addBubble(reply); scrollToBottom(); }
+            if(temSalva) mostrarSenhaAtual(salva,false);
             return true;
         }
         // chance
@@ -6777,7 +6756,7 @@ public class MainActivity extends Activity {
             URL u=new URL(urlStr);
             c=(HttpURLConnection)u.openConnection();
             c.setConnectTimeout(2500); c.setReadTimeout(readMs);
-            c.setRequestProperty("User-Agent","yoio/13.25 (Android)");
+            c.setRequestProperty("User-Agent","yoio/13.26 (Android)");
             c.setRequestProperty("Accept","application/json");
             int code=c.getResponseCode();
             if(code<200||code>=300) return null;
