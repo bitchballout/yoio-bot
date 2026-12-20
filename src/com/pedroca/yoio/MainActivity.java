@@ -301,7 +301,7 @@ public class MainActivity extends Activity {
     int drawerToken=0;
     boolean whatsNewShownThisSession=false;
     AlertDialog whatsNewDialog=null;
-    static final int WHATS_NEW_VERSION=133;
+    static final int WHATS_NEW_VERSION=134;
     String pais=""; String idioma="pt"; boolean paisFromSettings=false;
     final Runnable reminderRunnable=new Runnable(){public void run(){ checkReminders(); }};
     long answerSeqCounter=0; long answerDeliverSeq=1;
@@ -472,7 +472,7 @@ public class MainActivity extends Activity {
         TextView sub=tv("Versão "+version+" · modelo Yoio 3.0 Hummingbird (Beija-Flor) · motor YIO-3",13,muted(),false);
         sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(4),0,dp(12)); box.addView(sub);
         String[] items={
-            "yoio atualizado 🐰 ícone novo com os olhinhos legacy no verde neon, e paleta de cores do yoio em tudo: botão principal verde neon, sem azul do sistema. Sem IA e sem frase pronta."};
+            "yoio atualizado 🐰 tela de entrada limpa, campo só Senha. Sem IA e sem frase pronta."};
         ScrollView sc=new ScrollView(this);
         LinearLayout list=new LinearLayout(this); list.setOrientation(LinearLayout.VERTICAL);
         for(String item:items){
@@ -763,7 +763,7 @@ public class MainActivity extends Activity {
         else if("country_empty".equals(key)) v=new String[]{"Digita um país aí.","Type a country.","Escribe un país.","Écris un pays.","Gib ein Land ein.","Scrivi un paese.","国名を入力してね。","나라를 입력하세요.","请输入国家。","Введите страну.","اكتب بلدًا.","देश लिखें।"};
         else if("login_sub".equals(key)) v=new String[]{"um bot semi-inteligência, eu acho...","a semi-intelligence bot, I guess...","un bot semi-inteligente, creo...","un bot semi-intelligent, je crois...","ein halb-intelligenter Bot, glaube ich...","un bot semi-intelligente, credo...","半分賢いボット、たぶん...","반쯤 똑똑한 봇, 아마도...","一个半智能机器人，我猜...","полуумный бот, наверное...","روبوت نصف ذكي، أظن...","आधा-स्मार्ट बॉट, शायद..."};
         else if("username".equals(key)) v=new String[]{"Username","Username","Usuario","Nom d'utilisateur","Benutzername","Nome utente","ユーザー名","사용자 이름","用户名","Имя пользователя","اسم المستخدم","यूज़रनेम"};
-        else if("password_hint".equals(key)) v=new String[]{"Senha (conta real no banco)","Password (real account)","Contraseña (cuenta real)","Mot de passe (vrai compte)","Passwort (echtes Konto)","Password (account vero)","パスワード（本物のアカウント）","비밀번호 (실제 계정)","密码（真实账户）","Пароль (настоящий аккаунт)","كلمة المرور (حساب حقيقي)","पासवर्ड (असली खाता)"};
+        else if("password_hint".equals(key)) v=new String[]{"Senha","Password","Contraseña","Mot de passe","Passwort","Password","パスワード","비밀번호","密码","Пароль","كلمة المرور","पासवर्ड"};
         else if("generate".equals(key)) v=new String[]{"🎲 Gerar senha","🎲 Generate password","🎲 Generar contraseña","🎲 Générer un mot de passe","🎲 Passwort generieren","🎲 Genera password","🎲 パスワード生成","🎲 비밀번호 생성","🎲 生成密码","🎲 Сгенерировать пароль","🎲 إنشاء كلمة مرور","🎲 पासवर्ड बनाएं"};
         else if("generating".equals(key)) v=new String[]{"Gerando...","Generating...","Generando...","Génération...","Generiere...","Generazione...","生成中...","생성 중...","生成中...","Генерация...","جارٍ الإنشاء...","बन रहा है..."};
         else if("gen_title".equals(key)) v=new String[]{"Sua senha atual","Your generated password","Tu contraseña generada","Ton mot de passe généré","Dein generiertes Passwort","La tua password generata","生成されたパスワード","생성된 비밀번호","你生成的密码","Ваш сгенерированный пароль","كلمة المرور التي تم إنشاؤها","आपका बनाया पासवर्ड"};
@@ -771,7 +771,7 @@ public class MainActivity extends Activity {
         else if("gen_local".equals(key)) v=new String[]{"(sem internet: gerei aqui no aparelho mesmo)","(offline: generated right here on your device)","(sin internet: generada en tu dispositivo)","(hors ligne : généré sur ton appareil)","(offline: direkt auf deinem Gerät generiert)","(offline: generata sul tuo dispositivo)","（オフライン：端末で生成したよ）","(오프라인: 기기에서 생성했어요)","（离线：在你的设备上生成的）","(офлайн: сгенерировано на устройстве)","(دون إنترنت: تم إنشاؤها على جهازك)","(ऑफ़लाइन: आपके डिवाइस पर बनाया गया)"};
         else if("continue".equals(key)) v=new String[]{"Continuar","Continue","Continuar","Continuer","Weiter","Continua","続ける","계속","继续","Продолжить","متابعة","जारी रखें"};
         else if("err_user".equals(key)) v=new String[]{"Username inválido: letras, números, ponto, hífen ou _.","Invalid username: letters, numbers, dot, hyphen or _.","Usuario inválido: letras, números, punto, guión o _.","Nom d'utilisateur invalide : lettres, chiffres, point, tiret ou _.","Ungültiger Benutzername: Buchstaben, Zahlen, Punkt, Bindestrich oder _.","Nome utente non valido: lettere, numeri, punto, trattino o _.","ユーザー名が無効：英数字、ドット、ハイフン、_ のみ。","잘못된 사용자 이름: 문자, 숫자, 점, 하이픈, _ 만 가능.","用户名无效：只能用字母、数字、点、连字符或 _。","Недопустимое имя пользователя: буквы, цифры, точка, дефис или _.","اسم مستخدم غير صالح: أحرف وأرقام ونقطة وشرطة أو _.","अमान्य यूज़रनेम: अक्षर, अंक, डॉट, हाइफ़न या _।"};
-        else if("err_passmin".equals(key)) v=new String[]{"Senha da conta real: mínimo 4 caracteres.","Password: at least 4 characters.","Contraseña: mínimo 4 caracteres.","Mot de passe : 4 caractères minimum.","Passwort: mindestens 4 Zeichen.","Password: minimo 4 caratteri.","パスワードは4文字以上。","비밀번호는 최소 4자.","密码至少 4 个字符。","Пароль: минимум 4 символа.","كلمة المرور: 4 أحرف على الأقل.","पासवर्ड: कम से कम 4 अक्षर।"};
+        else if("err_passmin".equals(key)) v=new String[]{"Senha: mínimo 4 caracteres.","Password: at least 4 characters.","Contraseña: mínimo 4 caracteres.","Mot de passe : 4 caractères minimum.","Passwort: mindestens 4 Zeichen.","Password: minimo 4 caratteri.","パスワードは4文字以上。","비밀번호는 최소 4자.","密码至少 4 个字符。","Пароль: минимум 4 символа.","كلمة المرور: 4 أحرف على الأقل.","पासवर्ड: कम से कम 4 अक्षर।"};
         else if("checking".equals(key)) v=new String[]{"Conferindo conta no banco...","Checking your account...","Comprobando tu cuenta...","Vérification du compte...","Konto wird geprüft...","Controllo account...","アカウント確認中...","계정 확인 중...","正在核对账户...","Проверка аккаунта...","جارٍ التحقق من الحساب...","खाता जांचा जा रहा है..."};
         else if("err_wrong".equals(key)) v=new String[]{"Senha errada pra esse username.","Wrong password for that username.","Contraseña incorrecta para ese usuario.","Mot de passe incorrect pour ce nom d'utilisateur.","Falsches Passwort für diesen Benutzernamen.","Password errata per questo nome utente.","そのユーザー名のパスワードが違うよ。","그 사용자 이름의 비밀번호가 틀렸어요.","该用户名的密码不正确。","Неверный пароль для этого имени пользователя.","كلمة مرور خاطئة لاسم المستخدم هذا.","इस यूज़रनेम का पासवर्ड गलत है।"};
         else if("err_conn".equals(key)) v=new String[]{"Sem conexão com o banco de contas.","No connection to the account server.","Sin conexión con el servidor de cuentas.","Pas de connexion au serveur de comptes.","Keine Verbindung zum Konto-Server.","Nessuna connessione al server degli account.","アカウントサーバーに接続できないよ。","계정 서버에 연결할 수 없어요.","无法连接账户服务器。","Нет соединения с сервером аккаунтов.","لا اتصال بخادم الحسابات.","खाता सर्वर से कनेक्शन नहीं है।"};
@@ -919,7 +919,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/13.24 (Android)");
+                c.setRequestProperty("User-Agent","yoio/13.25 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String digitos=readAll(c).replaceAll("[^0-9]","");
                     if(digitos.length()>=8){ senha=digitos.substring(0,8); via=true; }
@@ -949,7 +949,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/13.24 (Android)");
+                c.setRequestProperty("User-Agent","yoio/13.25 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String resp=readAll(c);
                     String digitos=resp.replaceAll("[^0-9]","");
@@ -1166,7 +1166,7 @@ public class MainActivity extends Activity {
                 try{
                     java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL("https://yoio.is-a.bot/api/contas/recuperar").openConnection();
                     c.setRequestMethod("POST"); c.setRequestProperty("Content-Type","application/json"); c.setDoOutput(true);
-                    c.setRequestProperty("User-Agent","yoio/13.24 (Android)");
+                    c.setRequestProperty("User-Agent","yoio/13.25 (Android)");
                     c.setConnectTimeout(8000); c.setReadTimeout(15000);
                     JSONObject pedido=new JSONObject();
                     pedido.put("username",u.toLowerCase(Locale.US));
@@ -1221,7 +1221,7 @@ public class MainActivity extends Activity {
                         java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL("https://yoio.is-a.bot/api/conta/recuperacao").openConnection();
                         c.setRequestMethod("POST"); c.setRequestProperty("Content-Type","application/json");
                         c.setRequestProperty("Authorization","Bearer "+tokenSessao);
-                        c.setRequestProperty("User-Agent","yoio/13.24 (Android)");
+                        c.setRequestProperty("User-Agent","yoio/13.25 (Android)");
                         c.setConnectTimeout(8000); c.setReadTimeout(15000); c.setDoOutput(true);
                         c.getOutputStream().write("{}".getBytes("UTF-8"));
                         final int codeHttp=c.getResponseCode();
@@ -1490,7 +1490,7 @@ public class MainActivity extends Activity {
     String versaoAtual(){
         try{ String v=getPackageManager().getPackageInfo(getPackageName(),0).versionName;
             if(v!=null&&v.length()>0) return v; }catch(Exception ignored){}
-        return "13.24";
+        return "13.25";
     }
     boolean versaoMaisNova(String remota,String local){
         try{ String[] a=remota.trim().split("\\."), b=local.trim().split("\\.");
@@ -3563,7 +3563,7 @@ public class MainActivity extends Activity {
             java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                 "https://www.random.org/integers/?num=1&min=0&max=100&col=1&base=10&format=plain&rnd=new").openConnection();
             c.setConnectTimeout(2500); c.setReadTimeout(2500);
-            c.setRequestProperty("User-Agent","yoio/13.24 (Android)");
+            c.setRequestProperty("User-Agent","yoio/13.25 (Android)");
             java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
             String line=br.readLine(); br.close();
             if(line!=null){ int v=Integer.parseInt(line.trim()); if(v>=0&&v<=100) return v; }
@@ -4451,7 +4451,7 @@ public class MainActivity extends Activity {
                     java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                         "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                     c.setConnectTimeout(2500); c.setReadTimeout(2500);
-                    c.setRequestProperty("User-Agent","yoio/13.24 (Android)");
+                    c.setRequestProperty("User-Agent","yoio/13.25 (Android)");
                     java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
                     String line=br.readLine(); br.close();
                     if(line!=null){ String d=line.replaceAll("[^0-9]",""); if(d.length()==8){ senha=d; via=true; } }
@@ -6777,7 +6777,7 @@ public class MainActivity extends Activity {
             URL u=new URL(urlStr);
             c=(HttpURLConnection)u.openConnection();
             c.setConnectTimeout(2500); c.setReadTimeout(readMs);
-            c.setRequestProperty("User-Agent","yoio/13.24 (Android)");
+            c.setRequestProperty("User-Agent","yoio/13.25 (Android)");
             c.setRequestProperty("Accept","application/json");
             int code=c.getResponseCode();
             if(code<200||code>=300) return null;
