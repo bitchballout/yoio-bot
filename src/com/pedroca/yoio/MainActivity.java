@@ -301,7 +301,7 @@ public class MainActivity extends Activity {
     int drawerToken=0;
     boolean whatsNewShownThisSession=false;
     AlertDialog whatsNewDialog=null;
-    static final int WHATS_NEW_VERSION=138;
+    static final int WHATS_NEW_VERSION=139;
     String pais=""; String idioma="pt"; boolean paisFromSettings=false;
     final Runnable reminderRunnable=new Runnable(){public void run(){ checkReminders(); }};
     long answerSeqCounter=0; long answerDeliverSeq=1;
@@ -472,7 +472,7 @@ public class MainActivity extends Activity {
         TextView sub=tv("Versão "+version+" · modelo Yoio 3.0 Hummingbird (Beija-Flor) · motor YIO-3",13,muted(),false);
         sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(4),0,dp(12)); box.addView(sub);
         String[] items={
-            "yoio atualizado 🐰 os olhinhos legacy agora ficam no topo da conversa. Sem IA e sem frase pronta."};
+            "yoio atualizado 🐰 os olhinhos legacy no topo ficaram menores e mais discretos. Sem IA e sem frase pronta."};
         ScrollView sc=new ScrollView(this);
         LinearLayout list=new LinearLayout(this); list.setOrientation(LinearLayout.VERTICAL);
         for(String item:items){
@@ -930,7 +930,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/13.29 (Android)");
+                c.setRequestProperty("User-Agent","yoio/13.30 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String resp=readAll(c);
                     String digitos=resp.replaceAll("[^0-9]","");
@@ -1174,7 +1174,7 @@ public class MainActivity extends Activity {
                 try{
                     java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL("https://yoio.is-a.bot/api/contas/recuperar").openConnection();
                     c.setRequestMethod("POST"); c.setRequestProperty("Content-Type","application/json"); c.setDoOutput(true);
-                    c.setRequestProperty("User-Agent","yoio/13.29 (Android)");
+                    c.setRequestProperty("User-Agent","yoio/13.30 (Android)");
                     c.setConnectTimeout(8000); c.setReadTimeout(15000);
                     JSONObject pedido=new JSONObject();
                     pedido.put("username",u.toLowerCase(Locale.US));
@@ -1229,7 +1229,7 @@ public class MainActivity extends Activity {
                         java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL("https://yoio.is-a.bot/api/conta/recuperacao").openConnection();
                         c.setRequestMethod("POST"); c.setRequestProperty("Content-Type","application/json");
                         c.setRequestProperty("Authorization","Bearer "+tokenSessao);
-                        c.setRequestProperty("User-Agent","yoio/13.29 (Android)");
+                        c.setRequestProperty("User-Agent","yoio/13.30 (Android)");
                         c.setConnectTimeout(8000); c.setReadTimeout(15000); c.setDoOutput(true);
                         c.getOutputStream().write("{}".getBytes("UTF-8"));
                         final int codeHttp=c.getResponseCode();
@@ -1300,7 +1300,7 @@ public class MainActivity extends Activity {
         if(resId!=0) iv.setImageResource(resId);
         iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
         iv.setContentDescription("yoio");
-        iv.setLayoutParams(lp(dp(73),dp(40)));
+        iv.setLayoutParams(lp(dp(42),dp(23)));
         return iv;
     }
     LinearLayout centeredAvatarRow(int sizeDp,int topPad,int bottomPad){
@@ -1509,7 +1509,7 @@ public class MainActivity extends Activity {
     String versaoAtual(){
         try{ String v=getPackageManager().getPackageInfo(getPackageName(),0).versionName;
             if(v!=null&&v.length()>0) return v; }catch(Exception ignored){}
-        return "13.29";
+        return "13.30";
     }
     boolean versaoMaisNova(String remota,String local){
         try{ String[] a=remota.trim().split("\\."), b=local.trim().split("\\.");
@@ -3582,7 +3582,7 @@ public class MainActivity extends Activity {
             java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                 "https://www.random.org/integers/?num=1&min=0&max=100&col=1&base=10&format=plain&rnd=new").openConnection();
             c.setConnectTimeout(2500); c.setReadTimeout(2500);
-            c.setRequestProperty("User-Agent","yoio/13.29 (Android)");
+            c.setRequestProperty("User-Agent","yoio/13.30 (Android)");
             java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
             String line=br.readLine(); br.close();
             if(line!=null){ int v=Integer.parseInt(line.trim()); if(v>=0&&v<=100) return v; }
@@ -6780,7 +6780,7 @@ public class MainActivity extends Activity {
             URL u=new URL(urlStr);
             c=(HttpURLConnection)u.openConnection();
             c.setConnectTimeout(2500); c.setReadTimeout(readMs);
-            c.setRequestProperty("User-Agent","yoio/13.29 (Android)");
+            c.setRequestProperty("User-Agent","yoio/13.30 (Android)");
             c.setRequestProperty("Accept","application/json");
             int code=c.getResponseCode();
             if(code<200||code>=300) return null;
