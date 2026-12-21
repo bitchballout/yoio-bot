@@ -301,7 +301,7 @@ public class MainActivity extends Activity {
     int drawerToken=0;
     boolean whatsNewShownThisSession=false;
     AlertDialog whatsNewDialog=null;
-    static final int WHATS_NEW_VERSION=139;
+    static final int WHATS_NEW_VERSION=140;
     String pais=""; String idioma="pt"; boolean paisFromSettings=false;
     final Runnable reminderRunnable=new Runnable(){public void run(){ checkReminders(); }};
     long answerSeqCounter=0; long answerDeliverSeq=1;
@@ -464,19 +464,19 @@ public class MainActivity extends Activity {
         LinearLayout box=new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL);
         box.setBackground(round(bg(),28)); box.setPadding(dp(22),dp(20),dp(22),dp(18));
         box.addView(centeredAvatarRow(64,0,10));
-        TextView title=tv("Novidades do yoio ✨",22,textC(),true); title.setGravity(Gravity.CENTER);
+        TextView title=tv(ts("Novidades do yoio ✨"),22,textC(),true); title.setGravity(Gravity.CENTER);
         box.addView(title);
         String version="4.4";
         try{ String v=getPackageManager().getPackageInfo(getPackageName(),0).versionName;
              if(v!=null&&v.length()>0) version=v; }catch(Exception ignored){}
-        TextView sub=tv("Versão "+version+" · modelo Yoio 3.0 Hummingbird (Beija-Flor) · motor YIO-3",13,muted(),false);
+        TextView sub=tv(ts("Versão "+version+" · modelo Yoio 3.0 Hummingbird (Beija-Flor) · motor YIO-3"),13,muted(),false);
         sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(4),0,dp(12)); box.addView(sub);
         String[] items={
-            "yoio atualizado 🐰 os olhinhos legacy no topo ficaram menores e mais discretos. Sem IA e sem frase pronta."};
+            "yoio atualizado 🐰 configurações reorganizadas em grupos e no idioma do país escolhido, em todos os países. Sem IA e sem frase pronta."};
         ScrollView sc=new ScrollView(this);
         LinearLayout list=new LinearLayout(this); list.setOrientation(LinearLayout.VERTICAL);
         for(String item:items){
-            TextView row=tv("•  "+item,15,textC(),false);
+            TextView row=tv("•  "+ts(item),15,textC(),false);
             row.setLineSpacing(0,1.2f); row.setPadding(dp(4),dp(5),dp(4),dp(5));
             list.addView(row);
         }
@@ -485,7 +485,7 @@ public class MainActivity extends Activity {
         box.addView(sc,lp(ViewGroup.LayoutParams.MATCH_PARENT,Math.min(dp(360),maxH)));
         LinearLayout buttons=new LinearLayout(this); buttons.setOrientation(LinearLayout.HORIZONTAL);
         buttons.setPadding(0,dp(16),0,0);
-        TextView later=tv("Depois",16,textC(),true); later.setGravity(Gravity.CENTER);
+        TextView later=tv(ts("Depois"),16,textC(),true); later.setGravity(Gravity.CENTER);
         later.setBackground(round(tonal(),999)); later.setPadding(0,dp(13),0,dp(13));
         later.setContentDescription("Depois");
         TextView ok=tv("Ok",16,sobreAccent(),true); ok.setGravity(Gravity.CENTER);
@@ -930,7 +930,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/13.30 (Android)");
+                c.setRequestProperty("User-Agent","yoio/13.31 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String resp=readAll(c);
                     String digitos=resp.replaceAll("[^0-9]","");
@@ -1174,7 +1174,7 @@ public class MainActivity extends Activity {
                 try{
                     java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL("https://yoio.is-a.bot/api/contas/recuperar").openConnection();
                     c.setRequestMethod("POST"); c.setRequestProperty("Content-Type","application/json"); c.setDoOutput(true);
-                    c.setRequestProperty("User-Agent","yoio/13.30 (Android)");
+                    c.setRequestProperty("User-Agent","yoio/13.31 (Android)");
                     c.setConnectTimeout(8000); c.setReadTimeout(15000);
                     JSONObject pedido=new JSONObject();
                     pedido.put("username",u.toLowerCase(Locale.US));
@@ -1229,7 +1229,7 @@ public class MainActivity extends Activity {
                         java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL("https://yoio.is-a.bot/api/conta/recuperacao").openConnection();
                         c.setRequestMethod("POST"); c.setRequestProperty("Content-Type","application/json");
                         c.setRequestProperty("Authorization","Bearer "+tokenSessao);
-                        c.setRequestProperty("User-Agent","yoio/13.30 (Android)");
+                        c.setRequestProperty("User-Agent","yoio/13.31 (Android)");
                         c.setConnectTimeout(8000); c.setReadTimeout(15000); c.setDoOutput(true);
                         c.getOutputStream().write("{}".getBytes("UTF-8"));
                         final int codeHttp=c.getResponseCode();
@@ -1426,7 +1426,7 @@ public class MainActivity extends Activity {
                             chats.remove(c); if(current==c) current=chats.isEmpty()?null:chats.get(0);
                             if(current==null)newChat(false); saveChats(); renderChatList(); renderMessages();
                         }})
-                    .setNegativeButton("Cancelar",null).show(); return true;
+                    .setNegativeButton(ts("Cancelar"),null).show(); return true;
             }});
             chatList.addView(item,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
         }
@@ -1435,6 +1435,315 @@ public class MainActivity extends Activity {
     // ---- Configurações: Personalização do Bot (18) / Sobre / Sair da conta (18) ----
     static final int PERSONALIZATION_FUNCTIONS=19;
     static final int ACCOUNT_FUNCTIONS=18;
+
+    // Configuracoes no idioma do pais escolhido: os textos das
+    // telas de ajustes nascem em portugues e ts() traduz na hora
+    // de mostrar, nos 12 idiomas do app. Sem entrada, fica o original.
+    static final java.util.Map<String,String[]> TR_SET=new java.util.HashMap<String,String[]>();
+    static {
+        TR_SET.put("yoio atualizado 🐰 configurações reorganizadas em grupos e no idioma do país escolhido, em todos os países. Sem IA e sem frase pronta.",new String[]{"yoio updated 🐰 settings reorganized into groups and in the language of the chosen country, in every country. No AI and no ready-made phrases.","yoio actualizado 🐰 ajustes reorganizados en grupos y en el idioma del país elegido, en todos los países. Sin IA y sin frases hechas.","yoio mis à jour 🐰 réglages réorganisés en groupes et dans la langue du pays choisi, dans tous les pays. Sans IA et sans phrases toutes faites.","yoio aktualisiert 🐰 Einstellungen in Gruppen sortiert und in der Sprache des gewählten Landes, in allen Ländern. Ohne KI und ohne Fertigsätze.","yoio aggiornato 🐰 impostazioni riorganizzate in gruppi e nella lingua del paese scelto, in tutti i paesi. Senza IA e senza frasi pronte.","yoio更新 🐰 設定をグループに整理し、選んだ国の言語に。すべての国で。AIなし、決まり文句なし。","yoio 업데이트 🐰 설정을 그룹으로 정리하고 선택한 나라 언어로, 모든 나라에서. AI 없음, 정해진 문구 없음.","yoio 已更新 🐰 设置按组重新整理，并使用所选国家的语言，每个国家都一样。没有 AI，也没有现成句子。","yoio обновлён 🐰 настройки сгруппированы и на языке выбранной страны, во всех странах. Без ИИ и готовых фраз.","تم تحديث yoio 🐰 الإعدادات مرتبة في مجموعات وبلغة البلد المختار، في كل البلدان. دون ذكاء اصطناعي ودون عبارات جاهزة.","yoio अपडेट 🐰 सेटिंग समूहों में व्यवस्थित और चुने देश की भाषा में, हर देश में। AI नहीं और तैयार वाक्य नहीं।"});
+        TR_SET.put("Conta",new String[]{"Account","Cuenta","Compte","Konto","Account","アカウント","계정","账号","Аккаунт","الحساب","खाता"});
+        TR_SET.put("O bot",new String[]{"The bot","El bot","Le bot","Der Bot","Il bot","ボット","봇","机器人","Бот","البوت","बॉट"});
+        TR_SET.put("App",new String[]{"App","App","App","App","App","アプリ","앱","应用","Приложение","التطبيق","ऐप"});
+        TR_SET.put("Conta, bot, app e atualização.",new String[]{"Account, bot, app and updates.","Cuenta, bot, app y actualizaciones.","Compte, bot, app et mises à jour.","Konto, Bot, App und Updates.","Account, bot, app e aggiornamenti.","アカウント、ボット、アプリ、アップデート。","계정, 봇, 앱, 업데이트.","账号、机器人、应用和更新。","Аккаунт, бот, приложение и обновления.","الحساب والبوت والتطبيق والتحديثات.","खाता, बॉट, ऐप और अपडेट।"});
+        TR_SET.put("Configurações",new String[]{"Settings","Ajustes","Réglages","Einstellungen","Impostazioni","設定","설정","设置","Настройки","الإعدادات","सेटिंग्स"});
+        TR_SET.put("Personalização do Bot, Sobre e Sair da conta.",new String[]{"Bot customization, About and Sign out.","Personalización del bot, Acerca de y Cerrar sesión.","Personnalisation du bot, À propos et Déconnexion.","Bot-Anpassung, Über und Abmelden.","Personalizzazione del bot, Informazioni ed Esci.","ボットのカスタマイズ、情報、ログアウト。","봇 맞춤 설정, 정보, 로그아웃.","机器人自定义、关于和退出登录。","Настройка бота, О программе и Выход.","تخصيص البوت، حول، وتسجيل الخروج.","बॉट अनुकूलन, जानकारी और साइन आउट।"});
+        TR_SET.put("Personalização do Bot",new String[]{"Bot customization","Personalización del bot","Personnalisation du bot","Bot-Anpassung","Personalizzazione del bot","ボットのカスタマイズ","봇 맞춤 설정","机器人自定义","Настройка бота","تخصيص البوت","बॉट अनुकूलन"});
+        TR_SET.put("Modelo",new String[]{"Model","Modelo","Modèle","Modell","Modello","モデル","모델","模型","Модель","النموذج","मॉडल"});
+        TR_SET.put("Modelo do yoio",new String[]{"yoio model","Modelo de yoio","Modèle de yoio","yoio-Modell","Modello di yoio","yoioのモデル","yoio 모델","yoio 模型","Модель yoio","نموذج yoio","yoio मॉडल"});
+        TR_SET.put("Leve — rápido e quietinho, pra celular fraco e bateria",new String[]{"Light — fast and quiet, for weak phones and battery","Ligero — rápido y tranquilo, para móviles débiles y batería","Léger — rapide et discret, pour téléphones faibles et batterie","Leicht — schnell und leise, für schwache Handys und Akku","Leggero — veloce e silenzioso, per telefoni deboli e batteria","ライト — 速くて静か、弱いスマホと電池向け","가벼움 — 빠르고 조용함, 약한 폰과 배터리용","轻量 — 快而安静，适合弱手机和省电","Лёгкий — быстрый и тихий, для слабых телефонов и батареи","خفيف — سريع وهادئ، للهواتف الضعيفة والبطارية","हल्का — तेज़ और शांत, कमज़ोर फ़ोन और बैटरी के लिए"});
+        TR_SET.put("Normal — o equilíbrio de sempre",new String[]{"Normal — the usual balance","Normal — el equilibrio de siempre","Normal — l'équilibre habituel","Normal — die übliche Balance","Normale — il solito equilibrio","ノーマル — いつものバランス","보통 — 늘 하던 균형","普通 — 一贯的平衡","Обычный — привычный баланс","عادي — التوازن المعتاد","सामान्य — हमेशा का संतुलन"});
+        TR_SET.put("Max — pensa mais antes de falar, frase mais elaborada",new String[]{"Max — thinks more before speaking, richer sentences","Max — piensa más antes de hablar, frases más elaboradas","Max — réfléchit plus avant de parler, phrases plus riches","Max — denkt mehr nach, reichere Sätze","Max — pensa di più prima di parlare, frasi più ricche","Max — 話す前によく考え、より豊かな文","Max — 말하기 전에 더 생각하고 문장이 풍부함","Max — 说话前想得更多，句子更丰富","Max — больше думает перед ответом, фразы богаче","Max — يفكر أكثر قبل الكلام، جمل أغنى","Max — बोलने से पहले ज़्यादा सोचता है, वाक्य समृद्ध"});
+        TR_SET.put("Atualização do yoio",new String[]{"yoio update","Actualización de yoio","Mise à jour de yoio","yoio-Update","Aggiornamento di yoio","yoioのアップデート","yoio 업데이트","yoio 更新","Обновление yoio","تحديث yoio","yoio अपडेट"});
+        TR_SET.put("Verificar e atualizar",new String[]{"Check and update","Comprobar y actualizar","Vérifier et mettre à jour","Prüfen und aktualisieren","Controlla e aggiorna","確認して更新","확인하고 업데이트","检查并更新","Проверить и обновить","تحقق وحدّث","जाँचें और अपडेट करें"});
+        TR_SET.put("Verificar atualização",new String[]{"Check for updates","Buscar actualizaciones","Vérifier les mises à jour","Auf Updates prüfen","Controlla aggiornamenti","アップデートを確認","업데이트 확인","检查更新","Проверить обновления","التحقق من التحديثات","अपडेट जाँचें"});
+        TR_SET.put("Atualização",new String[]{"Update","Actualización","Mise à jour","Update","Aggiornamento","アップデート","업데이트","更新","Обновление","تحديث","अपडेट"});
+        TR_SET.put("Atualizar agora",new String[]{"Update now","Actualizar ahora","Mettre à jour","Jetzt aktualisieren","Aggiorna ora","今すぐ更新","지금 업데이트","立即更新","Обновить сейчас","حدّث الآن","अभी अपडेट करें"});
+        TR_SET.put("Depois",new String[]{"Later","Después","Plus tard","Später","Dopo","あとで","나중에","稍后","Позже","لاحقًا","बाद में"});
+        TR_SET.put("Verificando atualização...",new String[]{"Checking for updates...","Buscando actualizaciones...","Vérification des mises à jour...","Suche nach Updates...","Controllo aggiornamenti...","アップデート確認中...","업데이트 확인 중...","正在检查更新...","Проверка обновлений...","جارٍ التحقق من التحديثات...","अपडेट जाँच रहे हैं..."});
+        TR_SET.put("Ícones",new String[]{"Icons","Iconos","Icônes","Symbole","Icone","アイコン","아이콘","图标","Значки","الأيقونات","आइकन"});
+        TR_SET.put("Pasta icones: 3D, neon, clássico, escuro e Material You",new String[]{"Icons folder: 3D, neon, classic, dark and Material You","Carpeta de iconos: 3D, neón, clásico, oscuro y Material You","Dossier d'icônes : 3D, néon, classique, sombre et Material You","Symbolordner: 3D, Neon, klassisch, dunkel und Material You","Cartella icone: 3D, neon, classico, scuro e Material You","アイコンフォルダ：3D、ネオン、クラシック、ダーク、Material You","아이콘 폴더: 3D, 네온, 클래식, 다크, Material You","图标文件夹：3D、霓虹、经典、深色和 Material You","Папка значков: 3D, неон, классика, тёмный и Material You","مجلد الأيقونات: ثلاثي الأبعاد، نيون، كلاسيكي، داكن وMaterial You","आइकन फ़ोल्डर: 3D, नियॉन, क्लासिक, डार्क और Material You"});
+        TR_SET.put("Pasta icones do app, os 5 separados.",new String[]{"The app icons folder, all 5 separate.","La carpeta de iconos de la app, los 5 separados.","Le dossier d'icônes de l'app, les 5 séparés.","Der App-Symbolordner, alle 5 getrennt.","La cartella icone dell'app, tutte e 5 separate.","アプリのアイコンフォルダ、5つ別々。","앱 아이콘 폴더, 5개 따로.","应用图标文件夹，5 个分开。","Папка значков приложения, все 5 отдельно.","مجلد أيقونات التطبيق، الخمسة منفصلة.","ऐप आइकन फ़ोल्डer, सभी 5 अलग।"});
+        TR_SET.put("Neon",new String[]{"Neon","Neón","Néon","Neon","Neon","ネオン","네온","霓虹","Неон","نيون","नियॉन"});
+        TR_SET.put("Clássico",new String[]{"Classic","Clásico","Classique","Klassisch","Classico","クラシック","클래식","经典","Классика","كلاسيكي","क्लासिक"});
+        TR_SET.put("Escuro",new String[]{"Dark","Oscuro","Sombre","Dunkel","Scuro","ダーク","다크","深色","Тёмный","داكن","डार्क"});
+        TR_SET.put("Comandos de sorte",new String[]{"Luck commands","Comandos de suerte","Commandes de chance","Glücksbefehle","Comandi di fortuna","運コマンド","운 명령어","运气命令","Команды удачи","أوامر الحظ","किस्मत कमांड"});
+        TR_SET.put("Novidades",new String[]{"What's new","Novedades","Nouveautés","Neuigkeiten","Novità","新着情報","새 소식","新功能","Что нового","ما الجديد","नया क्या है"});
+        TR_SET.put("O que mudou nesta versão do yoio",new String[]{"What changed in this yoio version","Qué cambió en esta versión de yoio","Ce qui a changé dans cette version de yoio","Was sich in dieser yoio-Version geändert hat","Cosa è cambiato in questa versione di yoio","このyoioバージョンの変更点","이 yoio 버전에서 바뀐 것","这个 yoio 版本改了什么","Что изменилось в этой версии yoio","ما تغيّر في إصدار yoio هذا","इस yoio संस्करण में क्या बदला"});
+        TR_SET.put("Sobre",new String[]{"About","Acerca de","À propos","Über","Informazioni","情報","정보","关于","О программе","حول","जानकारी"});
+        TR_SET.put("Sobre o yoio",new String[]{"About yoio","Acerca de yoio","À propos de yoio","Über yoio","Informazioni su yoio","yoioについて","yoio 정보","关于 yoio","О yoio","حول yoio","yoio के बारे में"});
+        TR_SET.put("Sobre o yoio.",new String[]{"About yoio.","Acerca de yoio.","À propos de yoio.","Über yoio.","Informazioni su yoio.","yoioについて。","yoio 정보.","关于 yoio。","О yoio.","حول yoio.","yoio के बारे में।"});
+        TR_SET.put("Nome",new String[]{"Name","Nombre","Nom","Name","Nome","名前","이름","名字","Имя","الاسم","नाम"});
+        TR_SET.put("Ainda não botou · toque pra botar um nome sem ser o user",new String[]{"Not set yet · tap to add a name that is not your username","Aún no puesto · toca para poner un nombre que no sea tu usuario","Pas encore mis · touche pour ajouter un nom différent de ton pseudo","Noch nicht gesetzt · tippen, um einen Namen statt des Benutzernamens zu setzen","Non ancora impostato · tocca per mettere un nome diverso dallo username","まだ未設定 · ユーザー名とは別の名前を付けてね","아직 없음 · 사용자 이름과 다른 이름을 넣어보세요","还没设置 · 点按添加一个不同于用户名的名字","Ещё не задано · нажмите, чтобы добавить имя, отличное от логина","لم يُضبط بعد · اضغط لإضافة اسم غير اسم المستخدم","अभी नहीं रखा · यूज़रनेम से अलग नाम रखें"});
+        TR_SET.put("Dados da conta",new String[]{"Account data","Datos de la cuenta","Données du compte","Kontodaten","Dati dell'account","アカウントデータ","계정 데이터","账号数据","Данные аккаунта","بيانات الحساب","खाता डेटा"});
+        TR_SET.put("Nome, user, país, conversas · toque pra ver",new String[]{"Name, username, country, chats · tap to view","Nombre, usuario, país, conversaciones · toca para ver","Nom, pseudo, pays, conversations · touche pour voir","Name, Benutzername, Land, Chats · tippen zum Ansehen","Nome, username, paese, chat · tocca per vedere","名前、ユーザー名、国、会話 · タップして表示","이름, 사용자 이름, 나라, 대화 · 눌러서 보기","名字、用户名、国家、对话 · 点按查看","Имя, логин, страна, чаты · нажмите, чтобы посмотреть","الاسم، المستخدم، البلد، المحادثات · اضغط للعرض","नाम, यूज़र, देश, चैट · देखने के लिए दबाएं"});
+        TR_SET.put("O que eu lembro de tu",new String[]{"What I remember about you","Lo que recuerdo de ti","Ce que je retiens de toi","Was ich über dich weiß","Cosa ricordo di te","あなたについて覚えていること","당신에 대해 기억하는 것","我记得关于你的事","Что я помню о тебе","ما أتذكره عنك","तुम्हारे बारे में मुझे क्या याद है"});
+        TR_SET.put("Ver e apagar memória item a item · índice de busca local",new String[]{"View and delete memory item by item · local search index","Ver y borrar la memoria elemento a elemento · índice local","Voir et effacer la mémoire élément par élément · index local","Gedächtnis einzeln ansehen und löschen · lokaler Suchindex","Vedi e cancella la memoria voce per voce · indice locale","メモリを1つずつ見て削除 · ローカル検索インデックス","메모리를 항목별로 보고 지우기 · 로컬 검색 인덱스","逐项查看和删除记忆 · 本地搜索索引","Просмотр и удаление памяти по пунктам · локальный индекс","عرض وحذف الذاكرة عنصرًا عنصرًا · فهرس بحث محلي","मेमोरी आइटम-दर-आइटम देखें और मिटाएं · लोकल सर्च इंडेक्स"});
+        TR_SET.put("Minha senha",new String[]{"My password","Mi contraseña","Mon mot de passe","Mein Passwort","La mia password","私のパスワード","내 비밀번호","我的密码","Мой пароль","كلمة مروري","मेरा पासवर्ड"});
+        TR_SET.put("Senha atual salva neste aparelho · toque pra ver (não releve a ninguém)",new String[]{"Current password saved on this device · tap to view (do not share it)","Contraseña actual guardada en este dispositivo · toca para ver (no la compartas)","Mot de passe actuel enregistré sur cet appareil · touche pour voir (ne le partage pas)","Aktuelles Passwort auf diesem Gerät · tippen zum Ansehen (nicht teilen)","Password attuale salvata su questo dispositivo · tocca per vedere (non condividerla)","この端末に保存された現在のパスワード · タップして表示（共有しないで）","이 기기에 저장된 현재 비밀번호 · 눌러서 보기 (공유 금지)","此设备上保存的当前密码 · 点按查看（不要分享）","Текущий пароль на этом устройстве · нажмите, чтобы посмотреть (не делитесь)","كلمة المرور الحالية على هذا الجهاز · اضغط للعرض (لا تشاركها)","इस डिवाइस पर सेव वर्तमान पासवर्ड · देखने के लिए दबाएं (किसी को न बताएं)"});
+        TR_SET.put("Sair da conta",new String[]{"Sign out","Cerrar sesión","Se déconnecter","Abmelden","Esci dall'account","ログアウト","로그아웃","退出登录","Выйти из аккаунта","تسجيل الخروج","साइन आउट"});
+        TR_SET.put("Confirmar",new String[]{"Confirm","Confirmar","Confirmer","Bestätigen","Conferma","確認","확인","确认","Подтвердить","تأكيد","पुष्टि करें"});
+        TR_SET.put("Cancelar",new String[]{"Cancel","Cancelar","Annuler","Abbrechen","Annulla","キャンセル","취소","取消","Отмена","إلغاء","रद्द करें"});
+        TR_SET.put("Salvar",new String[]{"Save","Guardar","Enregistrer","Speichern","Salva","保存","저장","保存","Сохранить","حفظ","सेव करें"});
+        TR_SET.put("Ativado",new String[]{"On","Activado","Activé","An","Attivo","オン","켜짐","开启","Включено","مفعّل","चालू"});
+        TR_SET.put("Desativado",new String[]{"Off","Desactivado","Désactivé","Aus","Disattivo","オフ","꺼짐","关闭","Выключено","معطّل","बंद"});
+        TR_SET.put("1. Humor",new String[]{"1. Mood","1. Humor","1. Humeur","1. Stimmung","1. Umore","1. 気分","1. 기분","1. 心情","1. Настроение","1. المزاج","1. मूड"});
+        TR_SET.put("Humor",new String[]{"Mood","Humor","Humeur","Stimmung","Umore","気分","기분","心情","Настроение","المزاج","मूड"});
+        TR_SET.put("Formal",new String[]{"Formal","Formal","Formel","Formell","Formale","フォーマル","격식","正式","Формальный","رسمي","औपचारिक"});
+        TR_SET.put("Normal",new String[]{"Normal","Normal","Normal","Normal","Normale","ノーマル","보통","普通","Обычный","عادي","सामान्य"});
+        TR_SET.put("Brincalhão",new String[]{"Playful","Juguetón","Joueur","Verspielt","Scherzoso","遊び心","장난스러움","活泼","Игривый","مرح","मज़ाकिया"});
+        TR_SET.put("formal",new String[]{"formal","formal","formel","formell","formale","フォーマル","격식","正式","формальный","رسمي","औपचारिक"});
+        TR_SET.put("normal",new String[]{"normal","normal","normal","normal","normale","ノーマル","보통","普通","обычный","عادي","सामान्य"});
+        TR_SET.put("brincalhão",new String[]{"playful","juguetón","joueur","verspielt","scherzoso","遊び心","장난스러움","活泼","игривый","مرح","मज़ाकिया"});
+        TR_SET.put("2. Tamanho das respostas",new String[]{"2. Reply length","2. Tamaño de las respuestas","2. Longueur des réponses","2. Antwortlänge","2. Lunghezza delle risposte","2. 返信の長さ","2. 답변 길이","2. 回复长度","2. Длина ответов","2. طول الردود","2. जवाब की लंबाई"});
+        TR_SET.put("Tamanho das respostas",new String[]{"Reply length","Tamaño de las respuestas","Longueur des réponses","Antwortlänge","Lunghezza delle risposte","返信の長さ","답변 길이","回复长度","Длина ответов","طول الردود","जवाब की लंबाई"});
+        TR_SET.put("Curta",new String[]{"Short","Corta","Courte","Kurz","Breve","短い","짧음","短","Короткий","قصير","छोटा"});
+        TR_SET.put("curta",new String[]{"short","corta","courte","kurz","breve","短い","짧음","短","короткий","قصير","छोटा"});
+        TR_SET.put("Longa",new String[]{"Long","Larga","Longue","Lang","Lunga","長い","김","长","Длинный","طويل","लंबा"});
+        TR_SET.put("longa",new String[]{"long","larga","longue","lang","lunga","長い","김","长","длинный","طويل","लंबा"});
+        TR_SET.put("3. Respostas diretas",new String[]{"3. Direct replies","3. Respuestas directas","3. Réponses directes","3. Direkte Antworten","3. Risposte dirette","3. 直接的な返信","3. 직접 답변","3. 直接回复","3. Прямые ответы","3. ردود مباشرة","3. सीधे जवाब"});
+        TR_SET.put("4. Gírias",new String[]{"4. Slang","4. Jerga","4. Argot","4. Slang","4. Slang","4. スラング","4. 속어","4. 俚语","4. Сленг","4. عامية","4. स्लैंग"});
+        TR_SET.put("5. Autonomia e continuação",new String[]{"5. Autonomy and follow-ups","5. Autonomía y continuación","5. Autonomie et relances","5. Autonomie und Fortsetzung","5. Autonomia e continuazione","5. 自律と継続","5. 자율성과 이어가기","5. 自主与延续","5. Автономность и продолжение","5. الاستقلالية والمتابعة","5. स्वायत्तता और निरंतरता"});
+        TR_SET.put("6. Pesquisar em toda mensagem",new String[]{"6. Search on every message","6. Buscar en cada mensaje","6. Chercher à chaque message","6. Bei jeder Nachricht suchen","6. Cerca a ogni messaggio","6. 毎メッセージ検索","6. 모든 메시지에서 검색","6. 每条消息都搜索","6. Искать в каждом сообщении","6. البحث في كل رسالة","6. हर संदेश पर खोज"});
+        TR_SET.put("7. Resumir pesquisas",new String[]{"7. Summarize searches","7. Resumir búsquedas","7. Résumer les recherches","7. Suchen zusammenfassen","7. Riassumi le ricerche","7. 検索を要約","7. 검색 요약","7. 总结搜索","7. Суммировать поиски","7. تلخيص عمليات البحث","7. खोज का सार"});
+        TR_SET.put("8. Indicador digitando...",new String[]{"8. Typing indicator...","8. Indicador escribiendo...","8. Indicateur de saisie...","8. Tippanzeige...","8. Indicatore di digitazione...","8. 入力中表示...","8. 입력 표시...","8. 正在输入指示...","8. Индикатор печати...","8. مؤشر الكتابة...","8. टाइपिंग संकेतक..."});
+        TR_SET.put("8.1. Tradução automática EN→PT",new String[]{"8.1. Auto translation EN→PT","8.1. Traducción automática EN→PT","8.1. Traduction auto EN→PT","8.1. Auto-Übersetzung EN→PT","8.1. Traduzione automatica EN→PT","8.1. 自動翻訳 EN→PT","8.1. 자동 번역 EN→PT","8.1. 自动翻译 EN→PT","8.1. Автоперевод EN→PT","8.1. ترجمة تلقائية EN→PT","8.1. ऑटो अनुवाद EN→PT"});
+        TR_SET.put("8.2. Pensando visual (recortando/costurando)",new String[]{"8.2. Visual thinking (cutting/sewing)","8.2. Pensamiento visual (recortando/cosiendo)","8.2. Réflexion visuelle (découpage/couture)","8.2. Visuelles Denken (Schneiden/Nähen)","8.2. Pensiero visivo (taglio/cucitura)","8.2. 視覚的思考（切り貼り）","8.2. 시각적 생각 (자르기/꿰매기)","8.2. 可视思考（裁剪/缝合）","8.2. Визуальное мышление (резка/шитьё)","8.2. تفكير بصري (قص/خياطة)","8.2. दृश्य सोच (काटना/सीना)"});
+        TR_SET.put("9. Tema",new String[]{"9. Theme","9. Tema","9. Thème","9. Design","9. Tema","9. テーマ","9. 테마","9. 主题","9. Тема","9. المظهر","9. थीम"});
+        TR_SET.put("Tema",new String[]{"Theme","Tema","Thème","Design","Tema","テーマ","테마","主题","Тема","المظهر","थीम"});
+        TR_SET.put("Sistema",new String[]{"System","Sistema","Système","System","Sistema","システム","시스템","系统","Системная","النظام","सिस्टम"});
+        TR_SET.put("Claro",new String[]{"Light","Claro","Clair","Hell","Chiaro","ライト","밝음","浅色","Светлая","فاتح","हल्का"});
+        TR_SET.put("10. Cor de destaque",new String[]{"10. Accent color","10. Color de acento","10. Couleur d'accent","10. Akzentfarbe","10. Colore accento","10. アクセントカラー","10. 강조 색상","10. 强调色","10. Акцентный цвет","10. لون التمييز","10. एक्सेंट रंग"});
+        TR_SET.put("Cor de destaque",new String[]{"Accent color","Color de acento","Couleur d'accent","Akzentfarbe","Colore accento","アクセントカラー","강조 색상","强调色","Акцентный цвет","لون التمييز","एक्सेंट रंग"});
+        TR_SET.put("Material You (sistema + neon)",new String[]{"Material You (system + neon)","Material You (sistema + neón)","Material You (système + néon)","Material You (System + Neon)","Material You (sistema + neon)","Material You（システム＋ネオン）","Material You (시스템 + 네온)","Material You（系统 + 霓虹）","Material You (система + неон)","Material You (النظام + نيون)","Material You (सिस्टम + नियॉन)"});
+        TR_SET.put("Azul",new String[]{"Blue","Azul","Bleu","Blau","Blu","青","파랑","蓝色","Синий","أزرق","नीला"});
+        TR_SET.put("azul",new String[]{"blue","azul","bleu","blau","blu","青","파랑","蓝色","синий","أزرق","नीला"});
+        TR_SET.put("Roxo",new String[]{"Purple","Morado","Violet","Lila","Viola","紫","보라","紫色","Фиолетовый","بنفسجي","बैंगनी"});
+        TR_SET.put("roxo",new String[]{"purple","morado","violet","lila","viola","紫","보라","紫色","фиолетовый","بنفسجي","बैंगनी"});
+        TR_SET.put("Rosa",new String[]{"Pink","Rosa","Rose","Rosa","Rosa","ピンク","분홍","粉色","Розовый","وردي","गुलाबी"});
+        TR_SET.put("rosa",new String[]{"pink","rosa","rose","rosa","rosa","ピンク","분홍","粉色","розовый","وردي","गुलाबी"});
+        TR_SET.put("verde",new String[]{"green","verde","vert","grün","verde","緑","초록","绿色","зелёный","أخضر","हरा"});
+        TR_SET.put("11. Tamanho da fonte",new String[]{"11. Font size","11. Tamaño de fuente","11. Taille de police","11. Schriftgröße","11. Dimensione carattere","11. フォントサイズ","11. 글꼴 크기","11. 字体大小","11. Размер шрифта","11. حجم الخط","11. फ़ॉन्ट आकार"});
+        TR_SET.put("Tamanho da fonte",new String[]{"Font size","Tamaño de fuente","Taille de police","Schriftgröße","Dimensione carattere","フォントサイズ","글꼴 크기","字体大小","Размер шрифта","حجم الخط","फ़ॉन्ट आकार"});
+        TR_SET.put("Pequena (14)",new String[]{"Small (14)","Pequeña (14)","Petite (14)","Klein (14)","Piccola (14)","小 (14)","작음 (14)","小 (14)","Мелкий (14)","صغير (14)","छोटा (14)"});
+        TR_SET.put("Normal (16)",new String[]{"Normal (16)","Normal (16)","Normale (16)","Normal (16)","Normale (16)","普通 (16)","보통 (16)","普通 (16)","Обычный (16)","عادي (16)","सामान्य (16)"});
+        TR_SET.put("Grande (18)",new String[]{"Large (18)","Grande (18)","Grande (18)","Groß (18)","Grande (18)","大 (18)","큼 (18)","大 (18)","Крупный (18)","كبير (18)","बड़ा (18)"});
+        TR_SET.put("12. Nome do bot",new String[]{"12. Bot name","12. Nombre del bot","12. Nom du bot","12. Bot-Name","12. Nome del bot","12. ボットの名前","12. 봇 이름","12. 机器人名字","12. Имя бота","12. اسم البوت","12. बॉट का नाम"});
+        TR_SET.put("Nome do bot",new String[]{"Bot name","Nombre del bot","Nom du bot","Bot-Name","Nome del bot","ボットの名前","봇 이름","机器人名字","Имя бота","اسم البوت","बॉट का नाम"});
+        TR_SET.put("13. Jeito do bot",new String[]{"13. Bot style","13. Estilo del bot","13. Style du bot","13. Bot-Stil","13. Stile del bot","13. ボットのスタイル","13. 봇 스타일","13. 机器人风格","13. Стиль бота","13. أسلوب البوت","13. बॉट का अंदाज़"});
+        TR_SET.put("Jeito do bot",new String[]{"Bot style","Estilo del bot","Style du bot","Bot-Stil","Stile del bot","ボットのスタイル","봇 스타일","机器人风格","Стиль бота","أسلوب البوت","बॉट का अंदाज़"});
+        TR_SET.put("Direto",new String[]{"Direct","Directo","Direct","Direkt","Diretto","直接的","직접적","直接","Прямой","مباشر","सीधा"});
+        TR_SET.put("direto",new String[]{"direct","directo","direct","direkt","diretto","直接的","직접적","直接","прямой","مباشر","सीधा"});
+        TR_SET.put("Curioso",new String[]{"Curious","Curioso","Curieux","Neugierig","Curioso","好奇心旺盛","호기심","好奇","Любопытный","فضولي","जिज्ञासु"});
+        TR_SET.put("curioso",new String[]{"curious","curioso","curieux","neugierig","curioso","好奇心旺盛","호기심","好奇","любопытный","فضولي","जिज्ञासु"});
+        TR_SET.put("Calmo",new String[]{"Calm","Tranquilo","Calme","Ruhig","Calmo","穏やか","차분함","平静","Спокойный","هادئ","शांत"});
+        TR_SET.put("calmo",new String[]{"calm","tranquilo","calme","ruhig","calmo","穏やか","차분함","平静","спокойный","هادئ","शांत"});
+        TR_SET.put("14. Memória da conversa",new String[]{"14. Conversation memory","14. Memoria de la conversación","14. Mémoire de conversation","14. Gesprächsgedächtnis","14. Memoria della conversazione","14. 会話メモリ","14. 대화 메모리","14. 对话记忆","14. Память разговора","14. ذاكرة المحادثة","14. बातचीत मेमोरी"});
+        TR_SET.put("15. Criatividade das frases",new String[]{"15. Sentence creativity","15. Creatividad de frases","15. Créativité des phrases","15. Satzkreativität","15. Creatività delle frasi","15. 文の創造性","15. 문장 창의성","15. 句子创造力","15. Креативность фраз","15. إبداع الجمل","15. वाक्य रचनात्मकता"});
+        TR_SET.put("Criatividade das frases",new String[]{"Sentence creativity","Creatividad de frases","Créativité des phrases","Satzkreativität","Creatività delle frasi","文の創造性","문장 창의성","句子创造力","Креативность фраз","إبداع الجمل","वाक्य रचनात्मकता"});
+        TR_SET.put("Baixa",new String[]{"Low","Baja","Basse","Niedrig","Bassa","低","낮음","低","Низкая","منخفض","कम"});
+        TR_SET.put("baixa",new String[]{"low","baja","basse","niedrig","bassa","低","낮음","低","низкая","منخفض","कम"});
+        TR_SET.put("Alta",new String[]{"High","Alta","Haute","Hoch","Alta","高","높음","高","Высокая","عالٍ","ज़्यादा"});
+        TR_SET.put("alta",new String[]{"high","alta","haute","hoch","alta","高","높음","高","высокая","عالٍ","ज़्यादा"});
+        TR_SET.put("16. Emojis nas respostas",new String[]{"16. Emojis in replies","16. Emojis en respuestas","16. Emojis dans les réponses","16. Emojis in Antworten","16. Emoji nelle risposte","16. 返信の絵文字","16. 답변 이모지","16. 回复中的表情","16. Эмодзи в ответах","16. الإيموجي في الردود","16. जवाब में इमोजी"});
+        TR_SET.put("17. Perguntas de continuação",new String[]{"17. Follow-up questions","17. Preguntas de seguimiento","17. Questions de relance","17. Nachfragen","17. Domande di seguito","17. 続きの質問","17. 이어 질문","17. 追问","17. Уточняющие вопросы","17. أسئلة المتابعة","17. आगे के सवाल"});
+        TR_SET.put("18. Imagens automáticas",new String[]{"18. Automatic images","18. Imágenes automáticas","18. Images automatiques","18. Automatische Bilder","18. Immagini automatiche","18. 自動画像","18. 자동 이미지","18. 自动图片","18. Автоматические картинки","18. صور تلقائية","18. ऑटो तस्वीरें"});
+        TR_SET.put("1. Ver username",new String[]{"1. View username","1. Ver usuario","1. Voir le pseudo","1. Benutzername ansehen","1. Vedi username","1. ユーザー名を見る","1. 사용자 이름 보기","1. 查看用户名","1. Посмотреть логин","1. عرض اسم المستخدم","1. यूज़रनेम देखें"});
+        TR_SET.put("Username da conta",new String[]{"Account username","Usuario de la cuenta","Pseudo du compte","Konto-Benutzername","Username dell'account","アカウントのユーザー名","계정 사용자 이름","账号用户名","Логин аккаунта","اسم مستخدم الحساب","खाते का यूज़रनेम"});
+        TR_SET.put("Nenhum username salvo.",new String[]{"No username saved.","Ningún usuario guardado.","Aucun pseudo enregistré.","Kein Benutzername gespeichert.","Nessuno username salvato.","保存されたユーザー名なし。","저장된 사용자 이름 없음.","没有保存的用户名。","Логин не сохранён.","لا اسم مستخدم محفوظ.","कोई यूज़रनेम सेव नहीं।"});
+        TR_SET.put("2. Copiar username",new String[]{"2. Copy username","2. Copiar usuario","2. Copier le pseudo","2. Benutzername kopieren","2. Copia username","2. ユーザー名をコピー","2. 사용자 이름 복사","2. 复制用户名","2. Скопировать логин","2. نسخ اسم المستخدم","2. यूज़रनेम कॉपी करें"});
+        TR_SET.put("Copia o username da conta",new String[]{"Copies the account username","Copia el usuario de la cuenta","Copie le pseudo du compte","Kopiert den Konto-Benutzernamen","Copia lo username dell'account","アカウントのユーザー名をコピー","계정 사용자 이름 복사","复制账号用户名","Копирует логин аккаунта","ينسخ اسم مستخدم الحساب","खाते का यूज़रनेम कॉपी करता है"});
+        TR_SET.put("Username copiado.",new String[]{"Username copied.","Usuario copiado.","Pseudo copié.","Benutzername kopiert.","Username copiato.","ユーザー名をコピーしたよ。","사용자 이름 복사됨.","用户名已复制。","Логин скопирован.","تم نسخ اسم المستخدم.","यूज़रनेम कॉपी हो गया।"});
+        TR_SET.put("3. Login só com username",new String[]{"3. Sign in with username only","3. Entrar solo con usuario","3. Connexion avec pseudo seul","3. Nur mit Benutzername anmelden","3. Accesso solo con username","3. ユーザー名だけでログイン","3. 사용자 이름만으로 로그인","3. 只用用户名登录","3. Вход только по логину","3. الدخول باسم المستخدم فقط","3. सिर्फ़ यूज़रनेम से लॉगिन"});
+        TR_SET.put("Login só com username",new String[]{"Sign in with username only","Entrar solo con usuario","Connexion avec pseudo seul","Nur mit Benutzername anmelden","Accesso solo con username","ユーザー名だけでログイン","사용자 이름만으로 로그인","只用用户名登录","Вход только по логину","الدخول باسم المستخدم فقط","सिर्फ़ यूज़रनेम से लॉगिन"});
+        TR_SET.put("Sem e-mail: entra com username + senha",new String[]{"No e-mail: sign in with username + password","Sin correo: entra con usuario + contraseña","Sans e-mail : pseudo + mot de passe","Keine E-Mail: Benutzername + Passwort","Niente e-mail: username + password","メールなし：ユーザー名＋パスワード","이메일 없음: 사용자 이름 + 비밀번호","没有邮箱：用户名 + 密码","Без e-mail: логин + пароль","دون بريد: اسم المستخدم + كلمة المرور","ईमेल नहीं: यूज़रनेम + पासवर्ड"});
+        TR_SET.put("4. Sair da conta",new String[]{"4. Sign out","4. Cerrar sesión","4. Se déconnecter","4. Abmelden","4. Esci dall'account","4. ログアウト","4. 로그아웃","4. 退出登录","4. Выйти","4. تسجيل الخروج","4. साइन आउट"});
+        TR_SET.put("Volta para o login só com username",new String[]{"Back to username-only sign in","Vuelve al inicio solo con usuario","Retour à la connexion par pseudo","Zurück zur Anmeldung nur mit Benutzername","Torna al login solo username","ユーザー名だけのログインに戻る","사용자 이름 전용 로그인으로 돌아가기","回到只用用户名的登录","Назад ко входу только по логину","عودة للدخول باسم المستخدم فقط","सिर्फ़ यूज़रनेम लॉगिन पर वापस"});
+        TR_SET.put("Sair da conta?",new String[]{"Sign out?","¿Cerrar sesión?","Se déconnecter ?","Abmelden?","Esci dall'account?","ログアウトする？","로그아웃할까요?","退出登录？","Выйти из аккаунта?","تسجيل الخروج؟","साइन आउट करें?"});
+        TR_SET.put("Você volta para a tela de login. Conversas e dados locais continuam neste aparelho.",new String[]{"You go back to the sign-in screen. Chats and local data stay on this device.","Vuelves a la pantalla de inicio. Las conversaciones y datos locales quedan en este dispositivo.","Tu reviens à l'écran de connexion. Conversations et données locales restent sur cet appareil.","Du gehst zum Anmeldebildschirm zurück. Chats und lokale Daten bleiben auf diesem Gerät.","Torni alla schermata di login. Chat e dati locali restano su questo dispositivo.","ログイン画面に戻るよ。会話とローカルデータはこの端末に残る。","로그인 화면으로 돌아갑니다. 대화와 로컬 데이터는 이 기기에 남아요.","回到登录界面。对话和本地数据留在此设备。","Вы вернётесь к экрану входа. Чаты и локальные данные останутся на устройстве.","تعود لشاشة الدخول. المحادثات والبيانات المحلية تبقى على هذا الجهاز.","लॉगिन स्क्रीन पर वापस जाएंगे। चैट और लोकल डेटा इस डिवाइस पर रहेगा।"});
+        TR_SET.put("Código de recuperação",new String[]{"Recovery code","Código de recuperación","Code de récupération","Wiederherstellungscode","Codice di recupero","復旧コード","복구 코드","找回代码","Код восстановления","رمز الاستعادة","रिकवरी कोड"});
+        TR_SET.put("Pra trocar a senha se esquecer, sem e-mail · toque pra gerar um novo (o antigo para de valer)",new String[]{"To change your password if you forget it, no e-mail · tap to generate a new one (the old one stops working)","Para cambiar tu contraseña si la olvidas, sin correo · toca para generar uno nuevo (el viejo deja de valer)","Pour changer ton mot de passe oublié, sans e-mail · touche pour en générer un nouveau (l'ancien ne vaudra plus)","Um ein vergessenes Passwort zu ändern, ohne E-Mail · tippen für einen neuen Code (der alte gilt dann nicht mehr)","Per cambiare la password dimenticata, senza e-mail · tocca per generarne uno nuovo (il vecchio non vale più)","パスワードを忘れたら変えるため、メールなし · タップで新しいコード（古いのは無効）","비밀번호를 잊었을 때 바꾸기, 이메일 없음 · 눌러서 새 코드 (옛 코드는 무효)","忘记密码时改密码，不用邮箱 · 点按生成新代码（旧的失效）","Чтобы сменить забытый пароль, без e-mail · нажмите для нового кода (старый перестанет работать)","لتغيير كلمة المرور المنسية، دون بريد · اضغط لإنشاء رمز جديد (القديم يبطل)","भूला पासवर्ड बदलने के लिए, ईमेल नहीं · नया कोड बनाएं (पुराना बंद हो जाएगा)"});
+        TR_SET.put("Senha atual · toque pra ver (não releve a ninguém)",new String[]{"Current password · tap to view (do not share it)","Contraseña actual · toca para ver (no la compartas)","Mot de passe actuel · touche pour voir (ne le partage pas)","Aktuelles Passwort · tippen zum Ansehen (nicht teilen)","Password attuale · tocca per vedere (non condividerla)","現在のパスワード · タップして表示（共有しないで）","현재 비밀번호 · 눌러서 보기 (공유 금지)","当前密码 · 点按查看（不要分享）","Текущий пароль · нажмите, чтобы посмотреть (не делитесь)","كلمة المرور الحالية · اضغط للعرض (لا تشاركها)","वर्तमान पासवर्ड · देखने के लिए दबाएं (किसी को न बताएं)"});
+        TR_SET.put("Chats na conta",new String[]{"Chats in the account","Conversaciones en la cuenta","Conversations du compte","Chats im Konto","Chat nell'account","アカウントのチャット","계정의 채팅","账号里的对话","Чаты в аккаунте","محادثات الحساب","खाते में चैट"});
+        TR_SET.put("Entra com username e senha pra salvar os chats no banco",new String[]{"Sign in with username and password to save chats to the server","Entra con usuario y contraseña para guardar las conversaciones en el servidor","Connecte-toi avec pseudo et mot de passe pour sauver les conversations sur le serveur","Melde dich mit Benutzername und Passwort an, um Chats auf dem Server zu speichern","Accedi con username e password per salvare le chat sul server","ユーザー名とパスワードでログインしてチャットをサーバーに保存","사용자 이름과 비밀번호로 로그인해 채팅을 서버에 저장","用用户名和密码登录，把对话保存到服务器","Войдите по логину и паролю, чтобы сохранять чаты на сервере","سجّل باسم المستخدم وكلمة المرور لحفظ المحادثات على الخادم","यूज़रनेम और पासवर्ड से लॉगिन करके चैट सर्वर पर सेव करें"});
+        TR_SET.put("Sem sessão da conta neste aparelho.",new String[]{"No account session on this device.","Sin sesión de cuenta en este dispositivo.","Pas de session de compte sur cet appareil.","Keine Konto-Sitzung auf diesem Gerät.","Nessuna sessione account su questo dispositivo.","この端末にアカウントセッションなし。","이 기기에 계정 세션 없음.","此设备没有账号会话。","Нет сессии аккаунта на устройстве.","لا جلسة حساب على هذا الجهاز.","इस डिवाइस पर खाता सेशन नहीं।"});
+        TR_SET.put("Sincronizando chats com a conta…",new String[]{"Syncing chats with the account…","Sincronizando conversaciones con la cuenta…","Synchronisation des conversations…","Chats werden mit dem Konto synchronisiert…","Sincronizzo le chat con l'account…","アカウントとチャット同期中…","계정과 채팅 동기화 중…","正在与账号同步对话…","Синхронизация чатов с аккаунтом…","مزامنة المحادثات مع الحساب…","खाते के साथ चैट सिंक हो रही है…"});
+        TR_SET.put("5. Apagar conversas",new String[]{"5. Delete chats","5. Borrar conversaciones","5. Effacer les conversations","5. Chats löschen","5. Cancella chat","5. 会話を削除","5. 대화 지우기","5. 删除对话","5. Удалить чаты","5. حذف المحادثات","5. चैट मिटाएं"});
+        TR_SET.put("Apagar conversas?",new String[]{"Delete chats?","¿Borrar conversaciones?","Effacer les conversations ?","Chats löschen?","Cancella le chat?","会話を削除する？","대화를 지울까요?","删除对话？","Удалить чаты?","حذف المحادثات؟","चैट मिटाएं?"});
+        TR_SET.put("Todas as conversas salvas serão apagadas deste aparelho.",new String[]{"All saved chats will be deleted from this device.","Todas las conversaciones guardadas se borrarán de este dispositivo.","Toutes les conversations enregistrées seront effacées de cet appareil.","Alle gespeicherten Chats werden von diesem Gerät gelöscht.","Tutte le chat salvate saranno cancellate da questo dispositivo.","保存された会話はすべてこの端末から削除される。","저장된 대화가 모두 이 기기에서 지워집니다.","所有保存的对话将从此设备删除。","Все сохранённые чаты будут удалены с устройства.","ستُحذف كل المحادثات المحفوظة من هذا الجهاز.","सभी सेव चैट इस डिवाइस से मिट जाएंगी।"});
+        TR_SET.put("Conversas apagadas.",new String[]{"Chats deleted.","Conversaciones borradas.","Conversations effacées.","Chats gelöscht.","Chat cancellate.","会話を削除したよ。","대화 지워짐.","对话已删除。","Чаты удалены.","حُذفت المحادثات.","चैट मिट गई।"});
+        TR_SET.put("6. Apagar memória do bot",new String[]{"6. Delete bot memory","6. Borrar memoria del bot","6. Effacer la mémoire du bot","6. Bot-Gedächtnis löschen","6. Cancella memoria del bot","6. ボットのメモリを削除","6. 봇 메모리 지우기","6. 删除机器人记忆","6. Удалить память бота","6. حذف ذاكرة البوت","6. बॉट मेमोरी मिटाएं"});
+        TR_SET.put("Nome, gostos, contexto e assuntos lembrados",new String[]{"Name, tastes, context and remembered topics","Nombre, gustos, contexto y temas recordados","Nom, goûts, contexte et sujets retenus","Name, Vorlieben, Kontext und gemerkte Themen","Nome, gusti, contesto e argomenti ricordati","名前、好み、文脈、覚えた話題","이름, 취향, 맥락, 기억한 주제","名字、喜好、上下文和记住的话题","Имя, вкусы, контекст и запомненные темы","الاسم والأذواق والسياق والمواضيع المتذكرة","नाम, पसंद, संदर्भ और याद विषय"});
+        TR_SET.put("Apagar memória do bot?",new String[]{"Delete bot memory?","¿Borrar memoria del bot?","Effacer la mémoire du bot ?","Bot-Gedächtnis löschen?","Cancella la memoria del bot?","ボットのメモリを削除する？","봇 메모리를 지울까요?","删除机器人记忆？","Удалить память бота?","حذف ذاكرة البوت؟","बॉट मेमोरी मिटाएं?"});
+        TR_SET.put("O bot esquece nome, gostos, contexto e assuntos lembrados.",new String[]{"The bot forgets name, tastes, context and remembered topics.","El bot olvida nombre, gustos, contexto y temas recordados.","Le bot oublie nom, goûts, contexte et sujets retenus.","Der Bot vergisst Name, Vorlieben, Kontext und Themen.","Il bot dimentica nome, gusti, contesto e argomenti.","ボットは名前、好み、文脈、話題を忘れる。","봇이 이름, 취향, 맥락, 주제를 잊어요.","机器人会忘记名字、喜好、上下文和话题。","Бот забудет имя, вкусы, контекст и темы.","ينسى البوت الاسم والأذواق والسياق والمواضيع.","बॉट नाम, पसंद, संदर्भ और विषय भूल जाएगा।"});
+        TR_SET.put("Memória apagada.",new String[]{"Memory deleted.","Memoria borrada.","Mémoire effacée.","Gedächtnis gelöscht.","Memoria cancellata.","メモリ削除済み。","메모리 지워짐.","记忆已删除。","Память удалена.","حُذفت الذاكرة.","मेमोरी मिट गई।"});
+        TR_SET.put("7. Apagar notas",new String[]{"7. Delete notes","7. Borrar notas","7. Effacer les notes","7. Notizen löschen","7. Cancella note","7. メモを削除","7. 메모 지우기","7. 删除笔记","7. Удалить заметки","7. حذف الملاحظات","7. नोट मिटाएं"});
+        TR_SET.put("Apagar notas?",new String[]{"Delete notes?","¿Borrar notas?","Effacer les notes ?","Notizen löschen?","Cancella le note?","メモを削除する？","메모를 지울까요?","删除笔记？","Удалить заметки?","حذف الملاحظات؟","नोट मिटाएं?"});
+        TR_SET.put("Todas as notas locais serão apagadas.",new String[]{"All local notes will be deleted.","Todas las notas locales se borrarán.","Toutes les notes locales seront effacées.","Alle lokalen Notizen werden gelöscht.","Tutte le note locali saranno cancellate.","ローカルメモはすべて削除される。","로컬 메모가 모두 지워집니다.","所有本地笔记将被删除。","Все локальные заметки будут удалены.","ستُحذف كل الملاحظات المحلية.","सभी लोकल नोट मिट जाएंगे।"});
+        TR_SET.put("Notas apagadas.",new String[]{"Notes deleted.","Notas borradas.","Notes effacées.","Notizen gelöscht.","Note cancellate.","メモ削除済み。","메모 지워짐.","笔记已删除。","Заметки удалены.","حُذفت الملاحظات.","नोट मिट गए।"});
+        TR_SET.put("8. Apagar tarefas",new String[]{"8. Delete tasks","8. Borrar tareas","8. Effacer les tâches","8. Aufgaben löschen","8. Cancella attività","8. タスクを削除","8. 할 일 지우기","8. 删除任务","8. Удалить задачи","8. حذف المهام","8. काम मिटाएं"});
+        TR_SET.put("Apagar tarefas?",new String[]{"Delete tasks?","¿Borrar tareas?","Effacer les tâches ?","Aufgaben löschen?","Cancella le attività?","タスクを削除する？","할 일을 지울까요?","删除任务？","Удалить задачи?","حذف المهام؟","काम मिटाएं?"});
+        TR_SET.put("Todas as tarefas locais serão apagadas.",new String[]{"All local tasks will be deleted.","Todas las tareas locales se borrarán.","Toutes les tâches locales seront effacées.","Alle lokalen Aufgaben werden gelöscht.","Tutte le attività locali saranno cancellate.","ローカルタスクはすべて削除される。","로컬 할 일이 모두 지워집니다.","所有本地任务将被删除。","Все локальные задачи будут удалены.","ستُحذف كل المهام المحلية.","सभी लोकल काम मिट जाएंगे।"});
+        TR_SET.put("Tarefas apagadas.",new String[]{"Tasks deleted.","Tareas borradas.","Tâches effacées.","Aufgaben gelöscht.","Attività cancellate.","タスク削除済み。","할 일 지워짐.","任务已删除。","Задачи удалены.","حُذفت المهام.","काम मिट गए।"});
+        TR_SET.put("9. Apagar lembretes",new String[]{"9. Delete reminders","9. Borrar recordatorios","9. Effacer les rappels","9. Erinnerungen löschen","9. Cancella promemoria","9. リマインダーを削除","9. 알림 지우기","9. 删除提醒","9. Удалить напоминания","9. حذف التذكيرات","9. रिमाइंडर मिटाएं"});
+        TR_SET.put("Apagar lembretes?",new String[]{"Delete reminders?","¿Borrar recordatorios?","Effacer les rappels ?","Erinnerungen löschen?","Cancella i promemoria?","リマインダーを削除する？","알림을 지울까요?","删除提醒？","Удалить напоминания?","حذف التذكيرات؟","रिमाइंडर मिटाएं?"});
+        TR_SET.put("Todos os lembretes locais serão apagados.",new String[]{"All local reminders will be deleted.","Todos los recordatorios locales se borrarán.","Tous les rappels locaux seront effacés.","Alle lokalen Erinnerungen werden gelöscht.","Tutti i promemoria locali saranno cancellati.","ローカルリマインダーはすべて削除される。","로컬 알림이 모두 지워집니다.","所有本地提醒将被删除。","Все локальные напоминания будут удалены.","ستُحذف كل التذكيرات المحلية.","सभी लोकल रिमाइंडर मिट जाएंगे।"});
+        TR_SET.put("Lembretes apagados.",new String[]{"Reminders deleted.","Recordatorios borrados.","Rappels effacés.","Erinnerungen gelöscht.","Promemoria cancellati.","リマインダー削除済み。","알림 지워짐.","提醒已删除。","Напоминания удалены.","حُذفت التذكيرات.","रिमाइंडर मिट गए।"});
+        TR_SET.put("10. Apagar respostas aprendidas",new String[]{"10. Delete learned replies","10. Borrar respuestas aprendidas","10. Effacer les réponses apprises","10. Gelernte Antworten löschen","10. Cancella risposte imparate","10. 学んだ返信を削除","10. 배운 답변 지우기","10. 删除学到的回复","10. Удалить выученные ответы","10. حذف الردود المتعلمة","10. सीखे जवाब मिटाएं"});
+        TR_SET.put("Aprende X = Y e apelidos ensinados",new String[]{"Learned X = Y and taught nicknames","X = Y aprendido y apodos enseñados","X = Y appris et surnoms enseignés","Gelerntes X = Y und beigebrachte Spitznamen","X = Y imparati e soprannomi insegnati","学んだ X = Y と教えたあだ名","배운 X = Y와 가르친 별명","学到的 X = Y 和教的昵称","Выученные X = Y и прозвища","X = Y المتعلمة والألقاب المعلّمة","सीखा X = Y और सिखाए उपनाम"});
+        TR_SET.put("Apagar respostas aprendidas?",new String[]{"Delete learned replies?","¿Borrar respuestas aprendidas?","Effacer les réponses apprises ?","Gelernte Antworten löschen?","Cancella le risposte imparate?","学んだ返信を削除する？","배운 답변을 지울까요?","删除学到的回复？","Удалить выученные ответы?","حذف الردود المتعلمة؟","सीखे जवाब मिटाएं?"});
+        TR_SET.put("Respostas ensinadas e apelidos serão apagados.",new String[]{"Taught replies and nicknames will be deleted.","Las respuestas enseñadas y apodos se borrarán.","Les réponses enseignées et surnoms seront effacés.","Beigebrachte Antworten und Spitznamen werden gelöscht.","Risposte insegnate e soprannomi saranno cancellati.","教えた返信とあだ名は削除される。","가르친 답변과 별명이 지워집니다.","教的回复和昵称将被删除。","Выученные ответы и прозвища будут удалены.","ستُحذف الردود المعلّمة والألقاب.","सिखाए जवाब और उपनाम मिट जाएंगे।"});
+        TR_SET.put("Respostas aprendidas apagadas.",new String[]{"Learned replies deleted.","Respuestas aprendidas borradas.","Réponses apprises effacées.","Gelernte Antworten gelöscht.","Risposte imparate cancellate.","学んだ返信削除済み。","배운 답변 지워짐.","学到的回复已删除。","Выученные ответы удалены.","حُذفت الردود المتعلمة.","सीखे जवाब मिट गए।"});
+        TR_SET.put("11. Apagar estilo aprendido",new String[]{"11. Delete learned style","11. Borrar estilo aprendido","11. Effacer le style appris","11. Gelernten Stil löschen","11. Cancella stile imparato","11. 学んだスタイルを削除","11. 배운 스타일 지우기","11. 删除学到的风格","11. Удалить выученный стиль","11. حذف الأسلوب المتعلم","11. सीखा अंदाज़ मिटाएं"});
+        TR_SET.put("Jeito de falar registrado só para interpretar",new String[]{"Your way of speaking, recorded only to understand you","Tu forma de hablar, registrada solo para interpretarte","Ta façon de parler, notée seulement pour te comprendre","Deine Sprechweise, nur zum Verstehen gespeichert","Il tuo modo di parlare, registrato solo per capirti","話し方、理解するためだけに記録","말투, 이해하려고만 기록","你的说话方式，只为理解你而记录","Ваша манера речи, только чтобы понимать вас","طريقة كلامك، مسجلة فقط لفهمك","तुम्हारा बोलने का तरीका, सिर्फ़ समझने के लिए"});
+        TR_SET.put("Apagar estilo aprendido?",new String[]{"Delete learned style?","¿Borrar estilo aprendido?","Effacer le style appris ?","Gelernten Stil löschen?","Cancella lo stile imparato?","学んだスタイルを削除する？","배운 스타일을 지울까요?","删除学到的风格？","Удалить выученный стиль?","حذف الأسلوب المتعلم؟","सीखा अंदाज़ मिटाएं?"});
+        TR_SET.put("O registro do seu jeito de falar será apagado.",new String[]{"The record of your way of speaking will be deleted.","El registro de tu forma de hablar se borrará.","L'enregistrement de ta façon de parler sera effacé.","Die Aufzeichnung deiner Sprechweise wird gelöscht.","La registrazione del tuo modo di parlare sarà cancellata.","話し方の記録は削除される。","말투 기록이 지워집니다.","你的说话方式记录将被删除。","Запись вашей манеры речи будет удалена.","سيُحذف سجل طريقة كلامك.","तुम्हारे बोलने के तरीके का रिकॉर्ड मिट जाएगा।"});
+        TR_SET.put("Estilo aprendido apagado.",new String[]{"Learned style deleted.","Estilo aprendido borrado.","Style appris effacé.","Gelernter Stil gelöscht.","Stile imparato cancellato.","学んだスタイル削除済み。","배운 스타일 지워짐.","学到的风格已删除。","Выученный стиль удалён.","حُذف الأسلوب المتعلم.","सीखा अंदाज़ मिट गया।"});
+        TR_SET.put("12. Exportar dados locais",new String[]{"12. Export local data","12. Exportar datos locales","12. Exporter les données locales","12. Lokale Daten exportieren","12. Esporta dati locali","12. ローカルデータを書き出し","12. 로컬 데이터 내보내기","12. 导出本地数据","12. Экспорт локальных данных","12. تصدير البيانات المحلية","12. लोकल डेटा एक्सपोर्ट"});
+        TR_SET.put("Compartilha um JSON com os dados locais",new String[]{"Shares a JSON with local data","Comparte un JSON con los datos locales","Partage un JSON avec les données locales","Teilt ein JSON mit lokalen Daten","Condivide un JSON con i dati locali","ローカルデータのJSONを共有","로컬 데이터 JSON 공유","分享本地数据的 JSON","Делится JSON с локальными данными","يشارك JSON بالبيانات المحلية","लोकल डेटा का JSON साझा करें"});
+        TR_SET.put("Exportar dados locais",new String[]{"Export local data","Exportar datos locales","Exporter les données locales","Lokale Daten exportieren","Esporta dati locali","ローカルデータを書き出し","로컬 데이터 내보내기","导出本地数据","Экспорт локальных данных","تصدير البيانات المحلية","लोकल डेटा एक्सपोर्ट"});
+        TR_SET.put("Dados locais do yoio",new String[]{"yoio local data","Datos locales de yoio","Données locales de yoio","Lokale yoio-Daten","Dati locali di yoio","yoioのローカルデータ","yoio 로컬 데이터","yoio 本地数据","Локальные данные yoio","بيانات yoio المحلية","yoio लोकल डेटा"});
+        TR_SET.put("Não foi possível exportar agora.",new String[]{"Could not export right now.","No se pudo exportar ahora.","Export impossible pour le moment.","Export gerade nicht möglich.","Impossibile esportare ora.","今は書き出せなかった。","지금 내보낼 수 없어요.","现在无法导出。","Не удалось экспортировать.","تعذر التصدير الآن.","अभी एक्सपोर्ट नहीं हो सका।"});
+        TR_SET.put("13. Importar dados locais",new String[]{"13. Import local data","13. Importar datos locales","13. Importer les données locales","13. Lokale Daten importieren","13. Importa dati locali","13. ローカルデータを取り込み","13. 로컬 데이터 가져오기","13. 导入本地数据","13. Импорт локальных данных","13. استيراد البيانات المحلية","13. लोकल डेटा इम्पोर्ट"});
+        TR_SET.put("Cola um JSON exportado do yoio",new String[]{"Paste a JSON exported from yoio","Pega un JSON exportado de yoio","Colle un JSON exporté de yoio","Füge ein aus yoio exportiertes JSON ein","Incolla un JSON esportato da yoio","yoioから書き出したJSONを貼ってね","yoio에서 내보낸 JSON 붙여넣기","粘贴从 yoio 导出的 JSON","Вставьте JSON, экспортированный из yoio","الصق JSON مصدّرًا من yoio","yoio से एक्सपोर्ट JSON पेस्ट करें"});
+        TR_SET.put("Cole o JSON aqui",new String[]{"Paste the JSON here","Pega el JSON aquí","Colle le JSON ici","JSON hier einfügen","Incolla il JSON qui","JSONをここに貼ってね","JSON을 여기에 붙여넣기","把 JSON 粘贴到这里","Вставьте JSON сюда","الصق JSON هنا","JSON यहाँ पेस्ट करें"});
+        TR_SET.put("Importar dados locais",new String[]{"Import local data","Importar datos locales","Importer les données locales","Lokale Daten importieren","Importa dati locali","ローカルデータを取り込み","로컬 데이터 가져오기","导入本地数据","Импорт локальных данных","استيراد البيانات المحلية","लोकल डेटा इम्पोर्ट"});
+        TR_SET.put("Importar",new String[]{"Import","Importar","Importer","Importieren","Importa","取り込み","가져오기","导入","Импортировать","استيراد","इम्पोर्ट करें"});
+        TR_SET.put("Dados importados.",new String[]{"Data imported.","Datos importados.","Données importées.","Daten importiert.","Dati importati.","データ取り込み済み。","데이터 가져옴.","数据已导入。","Данные импортированы.","تم استيراد البيانات.","डेटा इम्पोर्ट हो गया।"});
+        TR_SET.put("JSON inválido, nada foi importado.",new String[]{"Invalid JSON, nothing was imported.","JSON inválido, nada se importó.","JSON invalide, rien n'a été importé.","Ungültiges JSON, nichts importiert.","JSON non valido, niente importato.","無効なJSON、何も取り込まれなかった。","잘못된 JSON, 아무것도 가져오지 않음.","JSON 无效，未导入任何内容。","Неверный JSON, ничего не импортировано.","JSON غير صالح، لم يُستورد شيء.","अमान्य JSON, कुछ इम्पोर्ट नहीं हुआ।"});
+        TR_SET.put("14. Resetar personalização",new String[]{"14. Reset customization","14. Restablecer personalización","14. Réinitialiser la personnalisation","14. Anpassung zurücksetzen","14. Ripristina personalizzazione","14. カスタマイズをリセット","14. 맞춤 설정 초기화","14. 重置自定义","14. Сбросить настройки","14. إعادة ضبط التخصيص","14. अनुकूलन रीसेट"});
+        TR_SET.put("Volta humor, tema e ajustes ao padrão",new String[]{"Mood, theme and settings back to default","Humor, tema y ajustes al valor por defecto","Humeur, thème et réglages par défaut","Stimmung, Design und Einstellungen auf Standard","Umore, tema e impostazioni predefinite","気分、テーマ、設定を初期値へ","기분, 테마, 설정을 기본값으로","心情、主题和设置恢复默认","Настроение, тема и настройки по умолчанию","المزاج والمظهر والإعدادات للافتراضي","मूड, थीम और सेटिंग डिफ़ॉल्ट पर"});
+        TR_SET.put("Resetar personalização?",new String[]{"Reset customization?","¿Restablecer personalización?","Réinitialiser la personnalisation ?","Anpassung zurücksetzen?","Ripristina la personalizzazione?","カスタマイズをリセットする？","맞춤 설정을 초기화할까요?","重置自定义？","Сбросить настройки?","إعادة ضبط التخصيص؟","अनुकूलन रीसेट करें?"});
+        TR_SET.put("Humor, tema, cor, fonte e demais ajustes voltam ao padrão.",new String[]{"Mood, theme, color, font and other settings go back to default.","Humor, tema, color, fuente y demás ajustes vuelven al valor por defecto.","Humeur, thème, couleur, police et autres réglages reviennent par défaut.","Stimmung, Design, Farbe, Schrift und andere Einstellungen werden Standard.","Umore, tema, colore, carattere e altre impostazioni tornano predefinite.","気分、テーマ、色、フォントなどが初期値に戻る。","기분, 테마, 색, 글꼴 등이 기본값으로 돌아갑니다.","心情、主题、颜色、字体等恢复默认。","Настроение, тема, цвет, шрифт и прочее — по умолчанию.","المزاج والمظهر واللون والخط وغيرها للافتراضي.","मूड, थीम, रंग, फ़ॉन्ट आदि डिफ़ॉल्ट पर।"});
+        TR_SET.put("Personalização resetada.",new String[]{"Customization reset.","Personalización restablecida.","Personnalisation réinitialisée.","Anpassung zurückgesetzt.","Personalizzazione ripristinata.","カスタマイズをリセットしたよ。","맞춤 설정 초기화됨.","自定义已重置。","Настройки сброшены.","أُعيد ضبط التخصيص.","अनुकूलन रीसेट हो गया।"});
+        TR_SET.put("15. Resetar treino",new String[]{"15. Reset training","15. Restablecer entrenamiento","15. Réinitialiser l'entraînement","15. Training zurücksetzen","15. Ripristina allenamento","15. トレーニングをリセット","15. 훈련 초기화","15. 重置训练","15. Сбросить обучение","15. إعادة ضبط التدريب","15. ट्रेनिंग रीसेट"});
+        TR_SET.put("Apaga aulas salvas e treina de novo",new String[]{"Deletes saved lessons and trains again","Borra las lecciones guardadas y entrena de nuevo","Efface les leçons et réentraîne","Löscht gespeicherte Lektionen und trainiert neu","Cancella le lezioni salvate e riallena","保存した授業を消して再トレーニング","저장된 수업을 지우고 다시 훈련","删除保存的课程并重新训练","Удаляет сохранённые уроки и обучает заново","يحذف الدروس المحفوظة ويدرب من جديد","सेव पाठ मिटाकर फिर ट्रेनिंग"});
+        TR_SET.put("Resetar treino?",new String[]{"Reset training?","¿Restablecer entrenamiento?","Réinitialiser l'entraînement ?","Training zurücksetzen?","Ripristina l'allenamento?","トレーニングをリセットする？","훈련을 초기화할까요?","重置训练？","Сбросить обучение?","إعادة ضبط التدريب؟","ट्रेनिंग रीसेट करें?"});
+        TR_SET.put("As aulas salvas serão apagadas e o treino roda de novo em segundo plano.",new String[]{"Saved lessons will be deleted and training runs again in the background.","Las lecciones guardadas se borrarán y el entrenamiento corre de nuevo en segundo plano.","Les leçons seront effacées et l'entraînement repart en arrière-plan.","Gespeicherte Lektionen werden gelöscht, Training läuft im Hintergrund neu.","Le lezioni salvate saranno cancellate e l'allenamento riparte in background.","保存した授業は消え、トレーニングが裏で再実行される。","저장된 수업이 지워지고 훈련이 백그라운드에서 다시 돌아갑니다.","保存的课程将被删除，训练在后台重新运行。","Сохранённые уроки удалятся, обучение запустится снова в фоне.","ستُحذف الدروس المحفوظة ويعمل التدريب من جديد في الخلفية.","सेव पाठ मिटेंगे और ट्रेनिंग बैकग्राउंड में फिर चलेगी।"});
+        TR_SET.put("Treino resetado e rodando de novo.",new String[]{"Training reset and running again.","Entrenamiento restablecido y corriendo de nuevo.","Entraînement réinitialisé et relancé.","Training zurückgesetzt und läuft wieder.","Allenamento ripristinato e ripartito.","トレーニングをリセットして再実行中。","훈련 초기화되고 다시 실행 중.","训练已重置并重新运行。","Обучение сброшено и запущено снова.","أُعيد ضبط التدريب ويعمل من جديد.","ट्रेनिंग रीसेट होकर फिर चल रही है।"});
+        TR_SET.put("16. Apagar cache de imagens",new String[]{"16. Delete image cache","16. Borrar caché de imágenes","16. Effacer le cache d'images","16. Bildcache löschen","16. Cancella cache immagini","16. 画像キャッシュを削除","16. 이미지 캐시 지우기","16. 删除图片缓存","16. Удалить кэш картинок","16. حذف ذاكرة الصور","16. तस्वीर कैश मिटाएं"});
+        TR_SET.put("Imagens guardadas das respostas",new String[]{"Images saved from replies","Imágenes guardadas de las respuestas","Images gardées des réponses","Gespeicherte Bilder aus Antworten","Immagini salvate dalle risposte","返信から保存した画像","답변에서 저장된 이미지","回复中保存的图片","Картинки из ответов","صور محفوظة من الردود","जवाबों से सेव तस्वीरें"});
+        TR_SET.put("Apagar cache de imagens?",new String[]{"Delete image cache?","¿Borrar caché de imágenes?","Effacer le cache d'images ?","Bildcache löschen?","Cancella la cache immagini?","画像キャッシュを削除する？","이미지 캐시를 지울까요?","删除图片缓存？","Удалить кэш картинок?","حذف ذاكرة الصور؟","तस्वीर कैश मिटाएं?"});
+        TR_SET.put("As imagens guardadas em cache serão apagadas.",new String[]{"Cached images will be deleted.","Las imágenes en caché se borrarán.","Les images en cache seront effacées.","Bilder im Cache werden gelöscht.","Le immagini in cache saranno cancellate.","キャッシュ画像は削除される。","캐시 이미지가 지워집니다.","缓存图片将被删除。","Картинки в кэше будут удалены.","ستُحذف الصور المخزنة مؤقتًا.","कैश तस्वीरें मिट जाएंगी।"});
+        TR_SET.put("17. Ver uso local",new String[]{"17. View local usage","17. Ver uso local","17. Voir l'usage local","17. Lokale Nutzung ansehen","17. Vedi uso locale","17. ローカル使用量を見る","17. 로컬 사용량 보기","17. 查看本地用量","17. Локальное использование","17. عرض الاستخدام المحلي","17. लोकल उपयोग देखें"});
+        TR_SET.put("Conversas, mensagens e dados salvos",new String[]{"Chats, messages and saved data","Conversaciones, mensajes y datos guardados","Conversations, messages et données","Chats, Nachrichten und gespeicherte Daten","Chat, messaggi e dati salvati","会話、メッセージ、保存データ","대화, 메시지, 저장 데이터","对话、消息和保存的数据","Чаты, сообщения и сохранённые данные","المحادثات والرسائل والبيانات المحفوظة","चैट, संदेश और सेव डेटा"});
+        TR_SET.put("Uso local",new String[]{"Local usage","Uso local","Usage local","Lokale Nutzung","Uso locale","ローカル使用量","로컬 사용량","本地用量","Локальное использование","الاستخدام المحلي","लोकल उपयोग"});
+        TR_SET.put("18. Apagar todos os dados e sair",new String[]{"18. Delete all data and sign out","18. Borrar todos los datos y salir","18. Tout effacer et se déconnecter","18. Alle Daten löschen und abmelden","18. Cancella tutti i dati ed esci","18. 全データを削除してログアウト","18. 모든 데이터 지우고 로그아웃","18. 删除全部数据并退出","18. Удалить всё и выйти","18. حذف كل البيانات والخروج","18. सारा डेटा मिटाकर साइन आउट"});
+        TR_SET.put("Apaga conta, conversas, memória e ajustes",new String[]{"Deletes account, chats, memory and settings","Borra cuenta, conversaciones, memoria y ajustes","Efface compte, conversations, mémoire et réglages","Löscht Konto, Chats, Gedächtnis und Einstellungen","Cancella account, chat, memoria e impostazioni","アカウント、会話、メモリ、設定を削除","계정, 대화, 메모리, 설정 지우기","删除账号、对话、记忆和设置","Удаляет аккаунт, чаты, память и настройки","يحذف الحساب والمحادثات والذاكرة والإعدادات","खाता, चैट, मेमोरी और सेटिंग मिटाएं"});
+        TR_SET.put("Apagar todos os dados e sair?",new String[]{"Delete all data and sign out?","¿Borrar todos los datos y salir?","Tout effacer et se déconnecter ?","Alle Daten löschen und abmelden?","Cancella tutti i dati ed esci?","全データを削除してログアウトする？","모든 데이터를 지우고 로그아웃할까요?","删除全部数据并退出？","Удалить все данные и выйти?","حذف كل البيانات والخروج؟","सारा डेटा मिटाकर साइन आउट करें?"});
+        TR_SET.put("Conta, conversas, memória, notas, tarefas, lembretes, treino e ajustes serão apagados deste aparelho.",new String[]{"Account, chats, memory, notes, tasks, reminders, training and settings will be deleted from this device.","Cuenta, conversaciones, memoria, notas, tareas, recordatorios, entrenamiento y ajustes se borrarán de este dispositivo.","Compte, conversations, mémoire, notes, tâches, rappels, entraînement et réglages seront effacés de cet appareil.","Konto, Chats, Gedächtnis, Notizen, Aufgaben, Erinnerungen, Training und Einstellungen werden von diesem Gerät gelöscht.","Account, chat, memoria, note, attività, promemoria, allenamento e impostazioni saranno cancellati da questo dispositivo.","アカウント、会話、メモリ、メモ、タスク、リマインダー、トレーニング、設定がこの端末から削除される。","계정, 대화, 메모리, 메모, 할 일, 알림, 훈련, 설정이 이 기기에서 지워집니다.","账号、对话、记忆、笔记、任务、提醒、训练和设置将从此设备删除。","Аккаунт, чаты, память, заметки, задачи, напоминания, обучение и настройки будут удалены с устройства.","سيُحذف الحساب والمحادثات والذاكرة والملاحظات والمهام والتذكيرات والتدريب والإعدادات من هذا الجهاز.","खाता, चैट, मेमोरी, नोट, काम, रिमाइंडर, ट्रेनिंग और सेटिंग इस डिवाइस से मिट जाएंगे।"});
+        TR_SET.put("O que é",new String[]{"What it is","Qué es","Ce que c'est","Was es ist","Che cos'è","何か","무엇인지","它是什么","Что это","ما هو","यह क्या है"});
+        TR_SET.put("Um bot de regras com o jeito dele: conversa, pesquisa em fontes tradicionais, entra em sites públicos e monta os próprios textos e respostas.",new String[]{"A rule-based bot with its own way: it chats, searches traditional sources, visits public sites and builds its own texts and replies.","Un bot de reglas con su estilo: conversa, busca en fuentes tradicionales, entra en sitios públicos y arma sus propios textos y respuestas.","Un bot à règles avec son style : il discute, cherche dans des sources traditionnelles, visite des sites publics et construit ses textes et réponses.","Ein regelbasierter Bot mit eigener Art: er chattet, sucht in traditionellen Quellen, besucht öffentliche Seiten und baut eigene Texte und Antworten.","Un bot a regole con il suo stile: conversa, cerca in fonti tradizionali, visita siti pubblici e costruisce testi e risposte proprie.","ルールベースのボット：会話し、伝統的な情報源を調べ、公開サイトを見て、自分の文章と返信を作る。","규칙 기반 봇: 대화하고, 전통적인 출처를 검색하고, 공개 사이트를 보고, 자기 글과 답변을 만듭니다.","规则机器人，有自己的风格：聊天、搜索传统来源、访问公开网站，并组装自己的文本和回复。","Бот на правилах со своим характером: общается, ищет в традиционных источниках, заходит на публичные сайты и собирает свои тексты и ответы.","بوت قائم على القواعد بأسلوبه: يتحدث، يبحث في مصادر تقليدية، يزور مواقع عامة ويبني نصوصه وردوده.","नियम-आधारित बॉट अपने अंदाज़ में: बात करता है, पारंपरिक स्रोत खोजता है, सार्वजनिक साइट देखता है और अपने टेक्स्ट व जवाब बनाता है।"});
+        TR_SET.put("Sem IA",new String[]{"No AI","Sin IA","Sans IA","Ohne KI","Senza IA","AIなし","AI 없음","没有 AI","Без ИИ","بدون ذكاء اصطناعي","AI नहीं"});
+        TR_SET.put("Não usa IA nem modelo de linguagem. O motor interno YIO-3 é AIML/RiveScript + gramática + Markov + memória + pesquisa, tudo por regras.",new String[]{"It uses no AI and no language model. The internal YIO-3 engine is AIML/RiveScript + grammar + Markov + memory + search, all rule-based.","No usa IA ni modelo de lenguaje. El motor interno YIO-3 es AIML/RiveScript + gramática + Markov + memoria + búsqueda, todo por reglas.","Il n'utilise ni IA ni modèle de langage. Le moteur interne YIO-3 est AIML/RiveScript + grammaire + Markov + mémoire + recherche, tout en règles.","Er nutzt keine KI und kein Sprachmodell. Die interne YIO-3-Engine ist AIML/RiveScript + Grammatik + Markov + Gedächtnis + Suche, alles regelbasiert.","Non usa IA né modelli di linguaggio. Il motore interno YIO-3 è AIML/RiveScript + grammatica + Markov + memoria + ricerca, tutto a regole.","AIも言語モデルも使わない。内部エンジンYIO-3はAIML/RiveScript＋文法＋マルコフ＋メモリ＋検索、すべてルール。","AI도 언어 모델도 안 써요. 내부 YIO-3 엔진은 AIML/RiveScript + 문법 + 마르코프 + 메모리 + 검색, 전부 규칙 기반.","不用 AI，也不用语言模型。内部 YIO-3 引擎是 AIML/RiveScript + 语法 + 马尔可夫 + 记忆 + 搜索，全部规则。","Не использует ИИ и языковые модели. Внутренний движок YIO-3 — AIML/RiveScript + грамматика + Марков + память + поиск, всё на правилах.","لا يستخدم ذكاءً اصطناعيًا ولا نموذج لغة. المحرك الداخلي YIO-3 هو AIML/RiveScript + قواعد + ماركوف + ذاكرة + بحث، كله بالقواعد.","AI या भाषा मॉडल नहीं। अंदर का YIO-3 इंजन AIML/RiveScript + व्याकरण + मार्कोव + मेमोरी + खोज है, सब नियमों से।"});
+        TR_SET.put("Treino",new String[]{"Training","Entrenamiento","Entraînement","Training","Allenamento","トレーニング","훈련","训练","Обучение","التدريب","ट्रेनिंग"});
+        TR_SET.put("Vocabulário",new String[]{"Vocabulary","Vocabulario","Vocabulaire","Wortschatz","Vocabolario","語彙","어휘","词汇","Словарь","المفردات","शब्दावली"});
+        TR_SET.put("Dicionário privado",new String[]{"Private dictionary","Diccionario privado","Dictionnaire privé","Privates Wörterbuch","Dizionario privato","プライベート辞書","개인 사전","私人词典","Личный словарь","قاموس خاص","निजी शब्दकोश"});
+        TR_SET.put("Textos de treino",new String[]{"Training texts","Textos de entrenamiento","Textes d'entraînement","Trainingstexte","Testi di allenamento","トレーニングテキスト","훈련 텍스트","训练文本","Учебные тексты","نصوص التدريب","ट्रेनिंग टेक्स्ट"});
+        TR_SET.put("Frases próprias",new String[]{"Own sentences","Frases propias","Phrases propres","Eigene Sätze","Frasi proprie","自分の文","자기 문장","自己的句子","Собственные фразы","جمل خاصة","अपने वाक्य"});
+        TR_SET.put("Aprendendo pesquisando",new String[]{"Learning by searching","Aprendiendo buscando","Apprendre en cherchant","Lernen durch Suchen","Imparare cercando","検索して学ぶ","검색하며 배우기","通过搜索学习","Учится поиском","التعلم بالبحث","खोजकर सीखना"});
+        TR_SET.put("Cérebro livre",new String[]{"Free brain","Cerebro libre","Cerveau libre","Freies Gehirn","Cervello libero","自由な脳","자유로운 뇌","自由大脑","Свободный мозг","دماغ حر","मुक्त दिमाग"});
+        TR_SET.put("Sistemas e chips",new String[]{"Systems and chips","Sistemas y chips","Systèmes et puces","Systeme und Chips","Sistemi e chip","システムとチップ","시스템과 칩","系统和芯片","Системы и чипы","أنظمة وشرائح","सिस्टम और चिप"});
+        TR_SET.put("Falares",new String[]{"Speech styles","Formas de hablar","Façons de parler","Sprechweisen","Modi di parlare","話し方","말투","说话方式","Манеры речи","أساليب الكلام","बोलने के तरीके"});
+        TR_SET.put("Funções",new String[]{"Features","Funciones","Fonctions","Funktionen","Funzioni","機能","기능","功能","Функции","الوظائف","फ़ीचर"});
+        TR_SET.put("Points e APIs",new String[]{"Points and APIs","Points y APIs","Points et APIs","Points und APIs","Points e API","PointsとAPI","Points와 API","Points 和 API","Points и API","النقاط وAPIs","Points और API"});
+        TR_SET.put("Personalização do app",new String[]{"App customization","Personalización de la app","Personnalisation de l'app","App-Anpassung","Personalizzazione dell'app","アプリのカスタマイズ","앱 맞춤 설정","应用自定义","Настройка приложения","تخصيص التطبيق","ऐप अनुकूलन"});
+        TR_SET.put("5 opções de ícone na pasta icones: 3D, neon, clássico, escuro e Material You",new String[]{"5 icon options in the icons folder: 3D, neon, classic, dark and Material You","5 opciones de icono en la carpeta: 3D, neón, clásico, oscuro y Material You","5 options d'icône dans le dossier : 3D, néon, classique, sombre et Material You","5 Symboloptionen im Ordner: 3D, Neon, klassisch, dunkel und Material You","5 opzioni icona nella cartella: 3D, neon, classico, scuro e Material You","アイコンフォルダに5つ：3D、ネオン、クラシック、ダーク、Material You","아이콘 폴더에 5개: 3D, 네온, 클래식, 다크, Material You","图标文件夹里 5 个选项：3D、霓虹、经典、深色和 Material You","5 вариантов значка в папке: 3D, неон, классика, тёмный и Material You","5 خيارات أيقونة في المجلد: ثلاثي الأبعاد، نيون، كلاسيكي، داكن وMaterial You","आइकन फ़ोल्डर में 5 विकल्प: 3D, नियॉन, क्लासिक, डार्क और Material You"});
+        TR_SET.put("Ícone do app",new String[]{"App icon","Icono de la app","Icône de l'app","App-Symbol","Icona dell'app","アプリアイコン","앱 아이콘","应用图标","Значок приложения","أيقونة التطبيق","ऐप आइकन"});
+        TR_SET.put("🟢 Verde neon · Material You temático no Samsung · avatar do yoio",new String[]{"🟢 Neon green · themed Material You on Samsung · yoio avatar","🟢 Verde neón · Material You temático en Samsung · avatar de yoio","🟢 Vert néon · Material You thématique sur Samsung · avatar yoio","🟢 Neongrün · thematisches Material You auf Samsung · yoio-Avatar","🟢 Verde neon · Material You a tema su Samsung · avatar yoio","🟢 ネオングリーン · SamsungのテーマMaterial You · yoioアバター","🟢 네온 그린 · Samsung 테마 Material You · yoio 아바타","🟢 霓虹绿 · Samsung 主题 Material You · yoio 头像","🟢 Неоново-зелёный · тематический Material You на Samsung · аватар yoio","🟢 أخضر نيون · Material You مخصص على Samsung · صورة yoio","🟢 नियॉन हरा · Samsung पर थीम Material You · yoio अवतार"});
+        TR_SET.put("Informações do yoio",new String[]{"yoio information","Información de yoio","Informations sur yoio","yoio-Infos","Informazioni su yoio","yoioの情報","yoio 정보","yoio 信息","Информация о yoio","معلومات yoio","yoio जानकारी"});
+        TR_SET.put("Motor interno",new String[]{"Internal engine","Motor interno","Moteur interne","Interne Engine","Motore interno","内部エンジン","내부 엔진","内部引擎","Внутренний движок","المحرك الداخلي","अंदर का इंजन"});
+        TR_SET.put("Gírias",new String[]{"Slang","Jerga","Argot","Slang","Slang","スラング","속어","俚语","Сленг","عامية","स्लैंग"});
+        TR_SET.put("Modo Simsimi local",new String[]{"Local Simsimi mode","Modo Simsimi local","Mode Simsimi local","Lokaler Simsimi-Modus","Modalità Simsimi locale","ローカルSimsimiモード","로컬 Simsimi 모드","本地 Simsimi 模式","Локальный режим Simsimi","وضع Simsimi المحلي","लोकल Simsimi मोड"});
+        TR_SET.put("Novidades desta versão",new String[]{"What's new in this version","Novedades de esta versión","Nouveautés de cette version","Neu in dieser Version","Novità di questa versione","このバージョンの新着","이 버전의 새 소식","此版本的新功能","Что нового в этой версии","ما الجديد في هذا الإصدار","इस संस्करण में नया"});
+        TR_SET.put("Rever o popup de atualizações",new String[]{"See the update popup again","Ver de nuevo el popup de actualizaciones","Revoir la fenêtre de mise à jour","Update-Popup erneut ansehen","Rivedi il popup degli aggiornamenti","アップデートポップアップを再表示","업데이트 팝업 다시 보기","再次查看更新弹窗","Снова показать окно обновлений","إعادة عرض نافذة التحديثات","अपडेट पॉपअप फिर देखें"});
+        TR_SET.put("Dados",new String[]{"Data","Datos","Données","Daten","Dati","データ","데이터","数据","Данные","البيانات","डेटा"});
+        TR_SET.put("Conta, conversas, memória e personalização ficam salvos localmente neste aparelho.",new String[]{"Account, chats, memory and customization are saved locally on this device.","Cuenta, conversaciones, memoria y personalización se guardan localmente en este dispositivo.","Compte, conversations, mémoire et personnalisation sont enregistrés localement sur cet appareil.","Konto, Chats, Gedächtnis und Anpassung werden lokal auf diesem Gerät gespeichert.","Account, chat, memoria e personalizzazione sono salvati localmente su questo dispositivo.","アカウント、会話、メモリ、カスタマイズはこの端末にローカル保存。","계정, 대화, 메모리, 맞춤 설정은 이 기기에 로컬 저장됩니다.","账号、对话、记忆和自定义保存在此设备本地。","Аккаунт, чаты, память и настройки хранятся локально на устройстве.","الحساب والمحادثات والذاكرة والتخصيص محفوظة محليًا على هذا الجهاز.","खाता, चैट, मेमोरी और अनुकूलन इस डिवाइस पर लोकल सेव हैं।"});
+        TR_SET.put("Novidades do yoio ✨",new String[]{"What's new in yoio ✨","Novedades de yoio ✨","Nouveautés de yoio ✨","Neu bei yoio ✨","Novità di yoio ✨","yoioの新着 ✨","yoio 새 소식 ✨","yoio 新功能 ✨","Что нового в yoio ✨","ما الجديد في yoio ✨","yoio में नया ✨"});
+        TR_SET.put("Seu nome (sem ser o user)",new String[]{"Your name (not your username)","Tu nombre (sin ser tu usuario)","Ton nom (pas ton pseudo)","Dein Name (nicht der Benutzername)","Il tuo nome (non lo username)","あなたの名前（ユーザー名とは別）","당신의 이름 (사용자 이름 아님)","你的名字（不是用户名）","Ваше имя (не логин)","اسمك (ليس اسم المستخدم)","तुम्हारा नाम (यूज़रनेम नहीं)"});
+        TR_SET.put("Apagar nome",new String[]{"Delete name","Borrar nombre","Effacer le nom","Namen löschen","Cancella nome","名前を削除","이름 지우기","删除名字","Удалить имя","حذف الاسم","नाम मिटाएं"});
+        TR_SET.put("Nome inválido: até 40 letras, sem @.",new String[]{"Invalid name: up to 40 letters, no @.","Nombre inválido: hasta 40 letras, sin @.","Nom invalide : 40 lettres max, sans @.","Ungültiger Name: bis 40 Zeichen, kein @.","Nome non valido: fino a 40 lettere, senza @.","無効な名前：40文字まで、@なし。","잘못된 이름: 최대 40자, @ 없음.","名字无效：最多 40 个字符，不能有 @。","Неверное имя: до 40 букв, без @.","اسم غير صالح: حتى 40 حرفًا، دون @.","अमान्य नाम: 40 अक्षर तक, @ नहीं।"});
+        TR_SET.put("Tudo que ele guarda de tu neste aparelho. Toca num item pra apagar só ele. Conta, user e senha não entram aqui e não são apagados.",new String[]{"Everything it keeps about you on this device. Tap an item to delete only it. Account, username and password are not here and are not deleted.","Todo lo que guarda de ti en este dispositivo. Toca un elemento para borrar solo eso. Cuenta, usuario y contraseña no están aquí y no se borran.","Tout ce qu'il garde de toi sur cet appareil. Touche un élément pour l'effacer seul. Compte, pseudo et mot de passe n'y sont pas et ne sont pas effacés.","Alles, was er über dich auf diesem Gerät speichert. Tippe auf einen Eintrag, um nur ihn zu löschen. Konto, Benutzername und Passwort sind nicht hier und werden nicht gelöscht.","Tutto ciò che conserva di te su questo dispositivo. Tocca una voce per cancellare solo quella. Account, username e password non sono qui e non vengono cancellati.","この端末であなたについて保存しているすべて。項目をタップでそれだけ削除。アカウント、ユーザー名、パスワードはここになく、削除されません。","이 기기에 당신에 대해 저장한 모든 것. 항목을 눌러 그것만 지우세요. 계정, 사용자 이름, 비밀번호는 여기 없고 지워지지 않습니다.","它在此设备上保存的关于你的一切。点按一项只删除它。账号、用户名和密码不在这里，也不会被删除。","Всё, что он хранит о тебе на устройстве. Нажми пункт, чтобы удалить только его. Аккаунт, логин и пароль здесь отсутствуют и не удаляются.","كل ما يحتفظ به عنك على هذا الجهاز. اضغط عنصرًا لحذفه وحده. الحساب واسم المستخدم وكلمة المرور ليست هنا ولا تُحذف.","इस डिवाइस पर तुम्हारे बारे में जो कुछ सेव है। आइटम दबाकर सिर्फ़ वही मिटाएं। खाता, यूज़रनेम और पासवर्ड यहाँ नहीं हैं और नहीं मिटते।"});
+        TR_SET.put("Índice de busca local (debug)",new String[]{"Local search index (debug)","Índice de búsqueda local (debug)","Index de recherche local (debug)","Lokaler Suchindex (Debug)","Indice di ricerca locale (debug)","ローカル検索インデックス（デバッグ）","로컬 검색 인덱스 (디버그)","本地搜索索引（调试）","Локальный поисковый индекс (отладка)","فهرس البحث المحلي (تصحيح)","लोकल सर्च इंडेक्स (डीबग)"});
+        TR_SET.put("Nada guardado ainda",new String[]{"Nothing saved yet","Nada guardado aún","Rien d'enregistré pour le moment","Noch nichts gespeichert","Niente salvato ancora","まだ何も保存されていない","아직 저장된 것 없음","还没有保存任何东西","Пока ничего не сохранено","لا شيء محفوظ بعد","अभी कुछ सेव नहीं"});
+        TR_SET.put("Quando tu contar nome, gosto ou ensinar palavra, aparece aqui.",new String[]{"When you share your name, a taste or teach a word, it shows up here.","Cuando cuentes tu nombre, un gusto o enseñes una palabra, aparece aquí.","Quand tu donnes ton nom, un goût ou enseignes un mot, ça apparaît ici.","Wenn du Name, Vorliebe oder ein Wort teilst, erscheint es hier.","Quando racconti nome, gusto o insegni una parola, appare qui.","名前や好みを話したり言葉を教えるとここに出る。","이름, 취향을 말하거나 단어를 가르치면 여기 나타납니다.","当你说名字、喜好或教一个词时，会出现在这里。","Когда расскажешь имя, вкус или научишь слову, появится здесь.","عندما تذكر اسمك أو ذوقك أو تعلّم كلمة، يظهر هنا.","जब नाम, पसंद बताओगे या शब्द सिखाओगे, यहाँ दिखेगा।"});
+        TR_SET.put("Ensinado por tu · apagar",new String[]{"Taught by you · delete","Enseñado por ti · borrar","Enseigné par toi · effacer","Von dir beigebracht · löschen","Insegnato da te · cancella","あなたが教えた · 削除","당신이 가르침 · 지우기","你教的 · 删除","Научено тобой · удалить","علّمته أنت · حذف","तुमने सिखाया · मिटाएं"});
+        TR_SET.put("Apagar este ensinamento?",new String[]{"Delete this teaching?","¿Borrar esta enseñanza?","Effacer cet enseignement ?","Diese Lehre löschen?","Cancella questo insegnamento?","この教えを削除する？","이 가르침을 지울까요?","删除这个教导？","Удалить это обучение?","حذف هذا التعليم؟","यह सिखावन मिटाएं?"});
+        TR_SET.put("Apagado.",new String[]{"Deleted.","Borrado.","Effacé.","Gelöscht.","Cancellato.","削除済み。","지워짐.","已删除。","Удалено.","حُذف.","मिट गया।"});
+        TR_SET.put("Conversas indexadas (FTS5)",new String[]{"Indexed chats (FTS5)","Conversaciones indexadas (FTS5)","Conversations indexées (FTS5)","Indexierte Chats (FTS5)","Chat indicizzate (FTS5)","インデックス済み会話 (FTS5)","인덱싱된 대화 (FTS5)","已索引对话 (FTS5)","Индексированные чаты (FTS5)","محادثات مفهرسة (FTS5)","इंडेक्स चैट (FTS5)"});
+        TR_SET.put("Apagar este item?",new String[]{"Delete this item?","¿Borrar este elemento?","Effacer cet élément ?","Diesen Eintrag löschen?","Cancella questa voce?","この項目を削除する？","이 항목을 지울까요?","删除这一项？","Удалить этот пункт?","حذف هذا العنصر؟","यह आइटम मिटाएं?"});
+        TR_SET.put("Apagar esta mensagem?",new String[]{"Delete this message?","¿Borrar este mensaje?","Effacer ce message ?","Diese Nachricht löschen?","Cancella questo messaggio?","このメッセージを削除する？","이 메시지를 지울까요?","删除这条消息？","Удалить это сообщение?","حذف هذه الرسالة؟","यह संदेश मिटाएं?"});
+        TR_SET.put("Ícone colocado! Olha na tela inicial",new String[]{"Icon set! Check your home screen","¡Icono puesto! Mira tu pantalla de inicio","Icône placée ! Regarde ton écran d'accueil","Symbol gesetzt! Schau auf dem Startbildschirm","Icona impostata! Guarda la schermata iniziale","アイコン設定完了！ホーム画面を見てね","아이콘 설정됨! 홈 화면을 보세요","图标已设置！看主屏幕","Значок установлен! Посмотри на главный экран","تم وضع الأيقونة! انظر لشاشتك الرئيسية","आइकन लग गया! होम स्क्रीन देखें"});
+        TR_SET.put("rápido e quietinho",new String[]{"fast and quiet","rápido y tranquilo","rapide et discret","schnell und leise","veloce e silenzioso","速くて静か","빠르고 조용함","快而安静","быстрый и тихий","سريع وهادئ","तेज़ और शांत"});
+        TR_SET.put("o equilíbrio de sempre",new String[]{"the usual balance","el equilibrio de siempre","l'équilibre habituel","die übliche Balance","il solito equilibrio","いつものバランス","늘 하던 균형","一贯的平衡","привычный баланс","التوازن المعتاد","हमेशा का संतुलन"});
+        TR_SET.put("pensa mais antes de falar",new String[]{"thinks more before speaking","piensa más antes de hablar","réfléchit plus avant de parler","denkt mehr nach vor dem Sprechen","pensa di più prima di parlare","話す前によく考える","말하기 전에 더 생각함","说话前想得更多","больше думает перед ответом","يفكر أكثر قبل الكلام","बोलने से पहले ज़्यादा सोचता है"});
+        TR_SET.put("toque pra trocar",new String[]{"tap to change","toca para cambiar","touche pour changer","tippen zum Wechseln","tocca per cambiare","タップして変更","눌러서 바꾸기","点按更换","нажмите, чтобы сменить","اضغط للتغيير","बदलने के लिए दबाएं"});
+        TR_SET.put("nome de exibição, separado do",new String[]{"display name, separate from","nombre visible, separado de","nom affiché, séparé de","Anzeigename, getrennt von","nome visualizzato, separato da","表示名、別：","표시 이름, 별도:","显示名，独立于","отображаемое имя, отдельно от","اسم العرض، منفصل عن","डिस्प्ले नाम, अलग"});
+        TR_SET.put("separado do",new String[]{"separate from","separado de","séparé de","getrennt von","separato da","別：","별도:","独立于","отдельно от","منفصل عن","अलग"});
+        TR_SET.put("toque pra ver",new String[]{"tap to view","toca para ver","touche pour voir","tippen zum Ansehen","tocca per vedere","タップして表示","눌러서 보기","点按查看","нажмите, чтобы посмотреть","اضغط للعرض","देखने के लिए दबाएं"});
+        TR_SET.put("toque para colocar",new String[]{"tap to set","toca para poner","touche pour placer","tippen zum Setzen","tocca per impostare","タップして設定","눌러서 설정","点按设置","нажмите, чтобы установить","اضغط للوضع","लगाने के लिए दबाएं"});
+        TR_SET.put("rápido e quietinho, pra celular fraco e bateria",new String[]{"fast and quiet, for weak phones and battery","rápido y tranquilo, para móviles débiles y batería","rapide et discret, pour téléphones faibles et batterie","schnell und leise, für schwache Handys und Akku","veloce e silenzioso, per telefoni deboli e batteria","速くて静か、弱いスマホと電池向け","빠르고 조용함, 약한 폰과 배터리용","快而安静，适合弱手机和省电","быстрый и тихий, для слабых телефонов и батареи","سريع وهادئ، للهواتف الضعيفة والبطارية","तेज़ और शांत, कमज़ोर फ़ोन और बैटरी के लिए"});
+        TR_SET.put("pensa mais antes de falar, frase mais elaborada",new String[]{"thinks more before speaking, richer sentences","piensa más antes de hablar, frases más elaboradas","réfléchit plus avant de parler, phrases plus riches","denkt mehr nach, reichere Sätze","pensa di più prima di parlare, frasi più ricche","話す前によく考え、より豊かな文","말하기 전에 더 생각하고 문장이 풍부함","说话前想得更多，句子更丰富","больше думает перед ответом, фразы богаче","يفكر أكثر قبل الكلام، جمل أغنى","बोलने से पहले ज़्यादा सोचता है, वाक्य समृद्ध"});
+        TR_SET.put("YIO-3 Leve",new String[]{"YIO-3 Light","YIO-3 Ligero","YIO-3 Léger","YIO-3 Leicht","YIO-3 Leggero","YIO-3 ライト","YIO-3 가벼움","YIO-3 轻量","YIO-3 Лёгкий","YIO-3 خفيف","YIO-3 हल्का"});
+        TR_SET.put("YIO-3 Normal",new String[]{"YIO-3 Normal","YIO-3 Normal","YIO-3 Normal","YIO-3 Normal","YIO-3 Normal","YIO-3 Normal","YIO-3 Normal","YIO-3 Normal","YIO-3 Normal","YIO-3 Normal","YIO-3 Normal"});
+        TR_SET.put("YIO-3 Max",new String[]{"YIO-3 Max","YIO-3 Max","YIO-3 Max","YIO-3 Max","YIO-3 Max","YIO-3 Max","YIO-3 Max","YIO-3 Max","YIO-3 Max","YIO-3 Max","YIO-3 Max"});
+        TR_SET.put("Não consegui abrir o download",new String[]{"Could not open the download","No pude abrir la descarga","Impossible d'ouvrir le téléchargement","Download konnte nicht geöffnet werden","Impossibile aprire il download","ダウンロードを開けなかった","다운로드를 열 수 없어요","无法打开下载","Не удалось открыть загрузку","تعذر فتح التنزيل","डाउनलोड नहीं खुल सका"});
+        TR_SET.put("yoio atualizado 🐰 configurações reorganizadas em grupos e no idioma do país escolhido, em todos os países. Sem IA e sem frase pronta.",new String[]{"yoio updated 🐰 settings now follow the language of the chosen country, in every country. No AI and no ready-made phrases.","yoio actualizado 🐰 los ajustes ahora siguen el idioma del país elegido, en todos los países. Sin IA y sin frases hechas.","yoio mis à jour 🐰 les réglages suivent maintenant la langue du pays choisi, dans tous les pays. Sans IA et sans phrases toutes faites.","yoio aktualisiert 🐰 die Einstellungen folgen jetzt der Sprache des gewählten Landes, in allen Ländern. Ohne KI und ohne Fertigsätze.","yoio aggiornato 🐰 le impostazioni ora seguono la lingua del paese scelto, in tutti i paesi. Senza IA e senza frasi pronte.","yoio更新 🐰 設定が選んだ国の言語に合うようになったよ、すべての国で。AIなし、決まり文句なし。","yoio 업데이트 🐰 이제 설정이 선택한 나라의 언어를 따라가요, 모든 나라에서. AI 없음, 정해진 문구 없음.","yoio 已更新 🐰 设置现在会跟随所选国家的语言，每个国家都一样。没有 AI，也没有现成句子。","yoio обновлён 🐰 настройки теперь следуют языку выбранной страны, во всех странах. Без ИИ и готовых фраз.","تم تحديث yoio 🐰 الإعدادات الآن تتبع لغة البلد المختار، في كل البلدان. دون ذكاء اصطناعي ودون عبارات جاهزة.","yoio अपडेट 🐰 सेटिंग अब चुने देश की भाषा में हैं, हर देश में। AI नहीं और तैयार वाक्य नहीं।"});
+        TR_SET.put("Yoio 3.0 Hummingbird (modelo público)",new String[]{"Yoio 3.0 Hummingbird (public model)","Yoio 3.0 Hummingbird (modelo público)","Yoio 3.0 Hummingbird (modèle public)","Yoio 3.0 Hummingbird (öffentliches Modell)","Yoio 3.0 Hummingbird (modello pubblico)","Yoio 3.0 Hummingbird（公開モデル）","Yoio 3.0 Hummingbird (공개 모델)","Yoio 3.0 Hummingbird（公开模型）","Yoio 3.0 Hummingbird (публичная модель)","Yoio 3.0 Hummingbird (النموذج العام)","Yoio 3.0 Hummingbird (सार्वजनिक मॉडल)"});
+        TR_SET.put("YIO-3 — terceira geração do cérebro de regras do yoio, por trás do Yoio 3.0 Hummingbird: grafo de relações, gramática PCFG, Markov bidirecional e realizador de português. Não é IA nem LLM.",new String[]{"YIO-3 — third generation of yoio's rule brain, behind Yoio 3.0 Hummingbird: relation graph, PCFG grammar, bidirectional Markov and a Portuguese realizer. Not AI, not an LLM.","YIO-3 — tercera generación del cerebro de reglas de yoio, detrás de Yoio 3.0 Hummingbird: grafo de relaciones, gramática PCFG, Markov bidireccional y realizador de portugués. No es IA ni LLM.","YIO-3 — troisième génération du cerveau à règles de yoio, derrière Yoio 3.0 Hummingbird : graphe de relations, grammaire PCFG, Markov bidirectionnel et réalisateur portugais. Ni IA ni LLM.","YIO-3 — dritte Generation des Regel-Gehirns von yoio, hinter Yoio 3.0 Hummingbird: Relationsgraph, PCFG-Grammatik, bidirektionaler Markov und portugiesischer Realisierer. Keine KI, kein LLM.","YIO-3 — terza generazione del cervello a regole di yoio, dietro Yoio 3.0 Hummingbird: grafo di relazioni, grammatica PCFG, Markov bidirezionale e realizzatore portoghese. Non è IA né LLM.","YIO-3 — yoioのルール脳の第3世代、Yoio 3.0 Hummingbirdの裏側：関係グラフ、PCFG文法、双方向マルコフ、ポルトガル語リアライザ。AIでもLLMでもない。","YIO-3 — yoio 규칙 뇌의 3세대, Yoio 3.0 Hummingbird 뒤: 관계 그래프, PCFG 문법, 양방향 마르코프, 포르투갈어 실현기. AI도 LLM도 아닙니다.","YIO-3 — yoio 规则大脑的第三代，在 Yoio 3.0 Hummingbird 背后：关系图、PCFG 语法、双向马尔可夫和葡萄牙语实现器。不是 AI，也不是 LLM。","YIO-3 — третье поколение мозга правил yoio, за Yoio 3.0 Hummingbird: граф отношений, грамматика PCFG, двунаправленный Марков и португальский реализатор. Не ИИ и не LLM.","YIO-3 — الجيل الثالث من دماغ قواعد yoio، خلف Yoio 3.0 Hummingbird: رسم علاقات، قواعد PCFG، ماركوف ثنائي الاتجاه ومحقق برتغالي. ليس ذكاءً اصطناعيًا ولا LLM.","YIO-3 — yoio के नियम दिमाग की तीसरी पीढ़ी, Yoio 3.0 Hummingbird के पीछे: संबंध ग्राफ़, PCFG व्याकरण, द्विदिश मार्कोव और पुर्तगाली रियलाइज़र। AI नहीं, LLM नहीं।"});
+    }
+    static final String[][] TR_SET_TPL={
+        {"^(\\d+) funções para ajustar o jeito do (.+)$","$1 settings to adjust how $2 works","$1 funciones para ajustar cómo funciona $2","$1 réglages pour ajuster $2","$1 Einstellungen, um $2 anzupassen","$1 funzioni per regolare $2","$2の調整設定 $1個","$2 조정 설정 $1개","$1 个设置来调整 $2","$1 настроек для $2","$1 إعدادات لضبط $2","$2 को समायोजित करने के $1 सेटिंग"},
+        {"^(\\d+) funções reais, salvas neste aparelho\\.$","$1 real settings, saved on this device.","$1 funciones reales, guardadas en este dispositivo.","$1 réglages réels, enregistrés sur cet appareil.","$1 echte Einstellungen, auf diesem Gerät gespeichert.","$1 funzioni reali, salvate su questo dispositivo.","本物の設定 $1個、この端末に保存。","실제 설정 $1개, 이 기기에 저장됨.","$1 个真实设置，保存在此设备。","$1 настоящих настроек, сохранены на устройстве.","$1 إعدادات حقيقية، محفوظة على هذا الجهاز.","$1 असली सेटिंग, इस डिवाइस पर सेव।"},
+        {"^(\\d+) funções de conta, sessão e dados locais\\.$","$1 account, session and local data settings.","$1 funciones de cuenta, sesión y datos locales.","$1 réglages de compte, session et données locales.","$1 Konto-, Sitzungs- und lokale Daten-Einstellungen.","$1 funzioni di account, sessione e dati locali.","アカウント、セッション、ローカルデータの設定 $1個。","계정, 세션, 로컬 데이터 설정 $1개.","$1 个账号、会话和本地数据设置。","$1 настроек аккаунта, сессии и локальных данных.","$1 إعدادات حساب وجلسة وبيانات محلية.","खाता, सेशन और लोकल डेटा की $1 सेटिंग।"},
+        {"^(\\d+) funções de conta, sessão e dados locais · (.+)$","$1 account, session and local data settings · $2","$1 funciones de cuenta, sesión y datos locales · $2","$1 réglages de compte, session et données locales · $2","$1 Konto-, Sitzungs- und lokale Daten-Einstellungen · $2","$1 funzioni di account, sessione e dati locali · $2","アカウント等の設定 $1個 · $2","계정 등 설정 $1개 · $2","$1 个账号等设置 · $2","$1 настроек аккаунта и прочего · $2","$1 إعدادات حساب وغيرها · $2","खाता आदि की $1 सेटिंग · $2"},
+        {"^Você está na ([\\d.]+) · atualiza aqui dentro mesmo$","You are on $1 · update right here","Estás en la $1 · actualiza aquí mismo","Tu es en $1 · mets à jour ici même","Du bist auf $1 · hier aktualisieren","Sei alla $1 · aggiorna qui dentro","バージョン $1 · ここで更新","버전 $1 · 여기서 업데이트","你正在用 $1 · 就在这里更新","Ты на версии $1 · обновляй прямо здесь","أنت على $1 · حدّث من هنا","तुम $1 पर हो · यहीं अपडेट करो"},
+        {"^Você está na ([\\d.]+) · toque para ver se está certinho ou desatualizado$","You are on $1 · tap to see if you are up to date","Estás en la $1 · toca para ver si estás al día","Tu es en $1 · touche pour vérifier si tu es à jour","Du bist auf $1 · tippen, um zu prüfen, ob alles aktuell ist","Sei alla $1 · tocca per vedere se sei aggiornato","バージョン $1 · タップして最新か確認","버전 $1 · 눌러서 최신인지 확인","你正在用 $1 · 点按查看是否最新","Ты на версии $1 · нажми, чтобы проверить актуальность","أنت على $1 · اضغط لمعرفة إن كنت محدثًا","तुम $1 पर हो · दबाकर देखें कि अपडेट है या नहीं"},
+        {"^!chance e amigos · (\\d+) comandos usados neste aparelho$","!chance and friends · $1 commands used on this device","!chance y amigos · $1 comandos usados en este dispositivo","!chance et amis · $1 commandes utilisées sur cet appareil","!chance und Freunde · $1 Befehle auf diesem Gerät benutzt","!chance e amici · $1 comandi usati su questo dispositivo","!chanceと仲間 · この端末で $1 コマンド使用","!chance와 친구들 · 이 기기에서 명령 $1개 사용","!chance 和朋友们 · 此设备用了 $1 个命令","!chance и друзья · $1 команд использовано на устройстве","!chance وأصدقاء · $1 أوامر مستخدمة على هذا الجهاز","!chance और दोस्त · इस डिवाइस पर $1 कमांड इस्तेमाल"},
+        {"^Versão ([\\d.]+)$","Version $1","Versión $1","Version $1","Version $1","Versione $1","バージョン $1","버전 $1","版本 $1","Версия $1","الإصدار $1","संस्करण $1"},
+        {"^Versão ([\\d.]+) · modelo Yoio 3\\.0 Hummingbird \\(Beija-Flor\\) · motor YIO-3$","Version $1 · Yoio 3.0 Hummingbird model · YIO-3 engine","Versión $1 · modelo Yoio 3.0 Hummingbird · motor YIO-3","Version $1 · modèle Yoio 3.0 Hummingbird · moteur YIO-3","Version $1 · Modell Yoio 3.0 Hummingbird · YIO-3-Engine","Versione $1 · modello Yoio 3.0 Hummingbird · motore YIO-3","バージョン $1 · Yoio 3.0 Hummingbirdモデル · YIO-3エンジン","버전 $1 · Yoio 3.0 Hummingbird 모델 · YIO-3 엔진","版本 $1 · Yoio 3.0 Hummingbird 模型 · YIO-3 引擎","Версия $1 · модель Yoio 3.0 Hummingbird · движок YIO-3","الإصدار $1 · نموذج Yoio 3.0 Hummingbird · محرك YIO-3","संस्करण $1 · Yoio 3.0 Hummingbird मॉडल · YIO-3 इंजन"},
+        {"^(\\d+) conversa\\(s\\) salva\\(s\\)$","$1 saved chat(s)","$1 conversación(es) guardada(s)","$1 conversation(s) enregistrée(s)","$1 gespeicherte Chats","$1 chat salvate","保存した会話 $1件","저장된 대화 $1개","$1 个保存的对话","$1 сохранённых чатов","$1 محادثات محفوظة","$1 सेव चैट"},
+        {"^(\\d+) nota\\(s\\)$","$1 note(s)","$1 nota(s)","$1 note(s)","$1 Notizen","$1 note","メモ $1件","메모 $1개","$1 条笔记","$1 заметок","$1 ملاحظات","$1 नोट"},
+        {"^(\\d+) tarefa\\(s\\)$","$1 task(s)","$1 tarea(s)","$1 tâche(s)","$1 Aufgaben","$1 attività","タスク $1件","할 일 $1개","$1 个任务","$1 задач","$1 مهام","$1 काम"},
+        {"^(\\d+) lembrete\\(s\\)$","$1 reminder(s)","$1 recordatorio(s)","$1 rappel(s)","$1 Erinnerungen","$1 promemoria","リマインダー $1件","알림 $1개","$1 个提醒","$1 напоминаний","$1 تذكيرات","$1 रिमाइंडर"},
+        {"^Cache apagado: (\\d+) arquivo\\(s\\)\\.$","Cache deleted: $1 file(s).","Caché borrada: $1 archivo(s).","Cache effacé : $1 fichier(s).","Cache gelöscht: $1 Dateien.","Cache cancellata: $1 file.","キャッシュ削除：$1 ファイル。","캐시 지워짐: 파일 $1개.","缓存已删除：$1 个文件。","Кэш удалён: $1 файлов.","حُذفت الذاكرة المؤقتة: $1 ملفات.","कैश मिट गया: $1 फ़ाइल।"},
+        {"^Não consegui verificar agora \\(sem internet\\?\\)\\. Você está na ([\\d.]+)\\.$","Could not check right now (no internet?). You are on $1.","No pude comprobar ahora (¿sin internet?). Estás en la $1.","Impossible de vérifier maintenant (pas d'internet ?). Tu es en $1.","Prüfung gerade nicht möglich (kein Internet?). Du bist auf $1.","Impossibile controllare ora (niente internet?). Sei alla $1.","今は確認できなかった（ネットなし？）。バージョン $1。","지금 확인할 수 없어요 (인터넷 없음?). 버전 $1.","现在无法检查（没网？）。你正在用 $1。","Не удалось проверить (нет интернета?). Ты на версии $1.","تعذر التحقق الآن (لا إنترنت؟). أنت على $1.","अभी जाँच नहीं हो सकी (इंटरनेट नहीं?)। तुम $1 पर हो।"},
+        {"^Tá certinho ✅ você está na versão mais nova: ([\\d.]+)$","All good ✅ you are on the newest version: $1","Todo bien ✅ estás en la versión más nueva: $1","Tout est bon ✅ tu es sur la dernière version : $1","Alles gut ✅ du hast die neueste Version: $1","Tutto a posto ✅ sei alla versione più nuova: $1","大丈夫 ✅ 最新バージョンだよ：$1","좋아요 ✅ 최신 버전이에요: $1","没问题 ✅ 你用的是最新版本：$1","Всё хорошо ✅ у тебя новейшая версия: $1","تمام ✅ أنت على أحدث إصدار: $1","सब ठीक ✅ तुम सबसे नए संस्करण पर हो: $1"},
+        {"^Você está desatualizado: sua versão é ([\\d.]+), a mais nova é ([\\d.]+)\\.$","You are out of date: your version is $1, the newest is $2.","Estás desactualizado: tu versión es la $1, la más nueva es la $2.","Tu n'es pas à jour : ta version est $1, la dernière est $2.","Du bist nicht aktuell: deine Version ist $1, die neueste ist $2.","Non sei aggiornato: la tua versione è $1, la più nuova è $2.","古いバージョンだよ：あなたは $1、最新は $2。","구버전이에요: 당신 버전은 $1, 최신은 $2.","你已过期：你的版本是 $1，最新是 $2。","Ты устарел: твоя версия $1, новейшая $2.","أنت غير محدث: إصدارك $1، والأحدث $2.","तुम पुराने हो: तुम्हारा संस्करण $1, सबसे नया $2।"},
+        {"^O yoio não usa e-mail pra entrar\\. Sua conta é o username (.+) com a sua senha — é só isso que precisa pra logar aqui e em yoio\\.is-a\\.bot/conta\\.$","yoio does not use e-mail to sign in. Your account is the username $1 with your password — that is all you need to log in here and at yoio.is-a.bot/conta.","yoio no usa correo para entrar. Tu cuenta es el usuario $1 con tu contraseña — es todo lo que necesitas para entrar aquí y en yoio.is-a.bot/conta.","yoio n'utilise pas d'e-mail pour se connecter. Ton compte est le pseudo $1 avec ton mot de passe — c'est tout ce qu'il faut ici et sur yoio.is-a.bot/conta.","yoio nutzt keine E-Mail zum Anmelden. Dein Konto ist der Benutzername $1 mit deinem Passwort — mehr brauchst du hier und auf yoio.is-a.bot/conta nicht.","yoio non usa l'e-mail per accedere. Il tuo account è lo username $1 con la tua password — è tutto ciò che serve qui e su yoio.is-a.bot/conta.","yoioはメールでログインしない。アカウントはユーザー名 $1 とパスワードだけ。ここでも yoio.is-a.bot/conta でもそれで入れる。","yoio는 이메일로 로그인하지 않아요. 계정은 사용자 이름 $1와 비밀번호뿐이에요. 여기와 yoio.is-a.bot/conta에서 그것만 있으면 됩니다.","yoio 不用邮箱登录。你的账号是用户名 $1 加密码——在这里和 yoio.is-a.bot/conta 只需要这些。","yoio не использует e-mail для входа. Твой аккаунт — логин $1 и пароль, этого достаточно здесь и на yoio.is-a.bot/conta.","لا يستخدم yoio البريد للدخول. حسابك هو اسم المستخدم $1 مع كلمة المرور — هذا كل ما تحتاجه هنا وفي yoio.is-a.bot/conta.","yoio ईमेल से लॉगिन नहीं करता। तुम्हारा खाता यूज़रनेम $1 और पासवर्ड है — यहाँ और yoio.is-a.bot/conta पर बस यही चाहिए।"},
+        {"^Nome de exibição, separado do (.+)\\. O user continua o mesmo pra entrar\\.$","Display name, separate from $1. Your username stays the same for signing in.","Nombre visible, separado de $1. Tu usuario sigue igual para entrar.","Nom affiché, séparé de $1. Ton pseudo reste le même pour te connecter.","Anzeigename, getrennt von $1. Dein Benutzername bleibt zum Anmelden gleich.","Nome visualizzato, separato da $1. Lo username resta lo stesso per accedere.","表示名、$1とは別。ログインのユーザー名はそのまま。","표시 이름, $1와 별도. 로그인 사용자 이름은 그대로예요.","显示名，独立于 $1。登录用户名不变。","Отображаемое имя, отдельно от $1. Логин для входа тот же.","اسم العرض، منفصل عن $1. اسم المستخدم للدخول يبقى كما هو.","डिस्प्ले नाम, $1 से अलग। लॉगिन यूज़रनेम वही रहेगा।"},
+        {"^Sincronizado com @(.+) · toque pra sincronizar agora \\(também em yoio\\.is-a\\.bot/conta\\)$","Synced with @$1 · tap to sync now (also at yoio.is-a.bot/conta)","Sincronizado con @$1 · toca para sincronizar ahora (también en yoio.is-a.bot/conta)","Synchronisé avec @$1 · touche pour synchroniser (aussi sur yoio.is-a.bot/conta)","Synchronisiert mit @$1 · tippen zum Synchronisieren (auch auf yoio.is-a.bot/conta)","Sincronizzato con @$1 · tocca per sincronizzare ora (anche su yoio.is-a.bot/conta)","@$1と同期済み · タップして今すぐ同期（yoio.is-a.bot/contaでも）","@$1와 동기화됨 · 눌러서 지금 동기화 (yoio.is-a.bot/conta에서도)","已与 @$1 同步 · 点按立即同步（也在 yoio.is-a.bot/conta）","Синхронизировано с @$1 · нажми для синхронизации (также на yoio.is-a.bot/conta)","متزامن مع @$1 · اضغط للمزامنة الآن (أيضًا في yoio.is-a.bot/conta)","@$1 के साथ सिंक · अभी सिंक करने के लिए दबाएं (yoio.is-a.bot/conta पर भी)"},
+        {"^Conversas: (\\d+)\\nMensagens: (\\d+)\\nDados salvos: (\\d+) itens\\nCache: (\\d+) KB\\nNotas: (\\d+)\\nTarefas: (\\d+)\\nLembretes: (\\d+)$","Chats: $1\nMessages: $2\nSaved data: $3 items\nCache: $4 KB\nNotes: $5\nTasks: $6\nReminders: $7","Conversaciones: $1\nMensajes: $2\nDatos guardados: $3 elementos\nCaché: $4 KB\nNotas: $5\nTareas: $6\nRecordatorios: $7","Conversations : $1\nMessages : $2\nDonnées : $3 éléments\nCache : $4 Ko\nNotes : $5\nTâches : $6\nRappels : $7","Chats: $1\nNachrichten: $2\nGespeicherte Daten: $3 Einträge\nCache: $4 KB\nNotizen: $5\nAufgaben: $6\nErinnerungen: $7","Chat: $1\nMessaggi: $2\nDati salvati: $3 voci\nCache: $4 KB\nNote: $5\nAttività: $6\nPromemoria: $7","会話：$1\nメッセージ：$2\n保存データ：$3件\nキャッシュ：$4 KB\nメモ：$5\nタスク：$6\nリマインダー：$7","대화: $1\n메시지: $2\n저장 데이터: $3개\n캐시: $4 KB\n메모: $5\n할 일: $6\n알림: $7","对话：$1\n消息：$2\n保存数据：$3 项\n缓存：$4 KB\n笔记：$5\n任务：$6\n提醒：$7","Чаты: $1\nСообщения: $2\nСохранённые данные: $3 пунктов\nКэш: $4 КБ\nЗаметки: $5\nЗадачи: $6\nНапоминания: $7","المحادثات: $1\nالرسائل: $2\nالبيانات المحفوظة: $3 عناصر\nالذاكرة المؤقتة: $4 KB\nالملاحظات: $5\nالمهام: $6\nالتذكيرات: $7","चैट: $1\nसंदेश: $2\nसेव डेटा: $3 आइटम\nकैश: $4 KB\nनोट: $5\nकाम: $6\nरिमाइंडर: $7"},
+        {"^(\\d+) aulas/rodadas contadas neste aparelho\\.$","$1 lessons/rounds counted on this device.","$1 lecciones/rondas contadas en este dispositivo.","$1 leçons/tours comptés sur cet appareil.","$1 Lektionen/Runden auf diesem Gerät gezählt.","$1 lezioni/turni contati su questo dispositivo.","この端末で数えた授業/ラウンド $1件。","이 기기에서 센 수업/라운드 $1개.","此设备上计数的课程/轮次 $1。","$1 уроков/раундов посчитано на устройстве.","$1 دروس/جولات محسوبة على هذا الجهاز.","इस डिवाइस पर गिने पाठ/राउंड $1।"},
+        {"^(\\d+) palavras com sentido, categoria, sinônimo e antônimo\\.$","$1 words with meaning, category, synonym and antonym.","$1 palabras con sentido, categoría, sinónimo y antónimo.","$1 mots avec sens, catégorie, synonyme et antonyme.","$1 Wörter mit Bedeutung, Kategorie, Synonym und Antonym.","$1 parole con senso, categoria, sinonimo e antonimo.","意味、カテゴリ、同義語、反意語のある単語 $1語。","뜻, 범주, 동의어, 반의어가 있는 단어 $1개.","$1 个有含义、类别、同义词和反义词的词。","$1 слов со значением, категорией, синонимом и антонимом.","$1 كلمات بمعنى وفئة ومرادف وضد.","अर्थ, श्रेणी, समानार्थी और विलोम वाले $1 शब्द।"},
+        {"^Últimas (\\d+) de (\\d+) · tocar apaga a mensagem da conversa e do índice$","Latest $1 of $2 · tap deletes the message from the chat and the index","Últimas $1 de $2 · tocar borra el mensaje de la conversación y del índice","Dernières $1 sur $2 · toucher efface le message de la conversation et de l'index","Letzte $1 von $2 · Tippen löscht die Nachricht aus Chat und Index","Ultime $1 di $2 · toccare cancella il messaggio dalla chat e dall'indice","最新 $1/$2件 · タップで会話とインデックスから削除","최근 $1/$2개 · 누르면 대화와 인덱스에서 메시지 삭제","最近 $1/$2 条 · 点按从对话和索引删除消息","Последние $1 из $2 · нажатие удаляет сообщение из чата и индекса","أحدث $1 من $2 · اللمس يحذف الرسالة من المحادثة والفهرس","ताज़ा $1/$2 · दबाने से संदेश चैट और इंडेक्स से मिटता है"},
+        {"^(.+) · apagar$","$1 · delete","$1 · borrar","$1 · effacer","$1 · löschen","$1 · cancella","$1 · 削除","$1 · 지우기","$1 · 删除","$1 · удалить","$1 · حذف","$1 · मिटाएं"},
+        {"^(.+) · apagar mensagem$","$1 · delete message","$1 · borrar mensaje","$1 · effacer le message","$1 · Nachricht löschen","$1 · cancella messaggio","$1 · メッセージ削除","$1 · 메시지 지우기","$1 · 删除消息","$1 · удалить сообщение","$1 · حذف الرسالة","$1 · संदेश मिटाएं"},
+        {"^(.+)\\n\\nApaga de verdade da memória dele\\. Não apaga conta, user nem senha\\.$","$1\n\nReally deletes it from its memory. Does not delete account, username or password.","$1\n\nLo borra de verdad de su memoria. No borra cuenta, usuario ni contraseña.","$1\n\nL'efface vraiment de sa mémoire. N'efface ni compte, ni pseudo, ni mot de passe.","$1\n\nLöscht es wirklich aus seinem Gedächtnis. Löscht weder Konto, Benutzername noch Passwort.","$1\n\nLo cancella davvero dalla sua memoria. Non cancella account, username né password.","$1\n\nメモリから本当に削除する。アカウント、ユーザー名、パスワードは消えない。","$1\n\n메모리에서 정말 지워요. 계정, 사용자 이름, 비밀번호는 안 지워져요.","$1\n\n真的从它的记忆里删除。不删除账号、用户名或密码。","$1\n\nПравда удаляет из его памяти. Не удаляет аккаунт, логин и пароль.","$1\n\nيحذفه حقًا من ذاكرته. لا يحذف الحساب ولا اسم المستخدم ولا كلمة المرور.","$1\n\nइसकी मेमोरी से सचमुच मिटता है। खाता, यूज़रनेम या पासवर्ड नहीं मिटता।"},
+    };
+    String ts(String s){
+        if(s==null||s.length()==0) return s;
+        String cur=idiomaAtual();
+        if("pt".equals(cur)) return s;
+        String[] langs={"en","es","fr","de","it","ja","ko","zh","ru","ar","hi"};
+        int idx=0; for(int i=0;i<langs.length;i++) if(langs[i].equals(cur)) idx=i;
+        String[] v=TR_SET.get(s);
+        if(v!=null) return v[idx];
+        for(String[] tpl:TR_SET_TPL){
+            java.util.regex.Matcher m=java.util.regex.Pattern.compile(tpl[0],java.util.regex.Pattern.DOTALL).matcher(s);
+            if(m.matches()){
+                String out=tpl[1+idx];
+                for(int g=m.groupCount();g>=1;g--) out=out.replace("$"+g,m.group(g));
+                return out;
+            }
+        }
+        if(s.contains(" · ")){
+            String[] parts=s.split(" · ",-1); StringBuilder sb=new StringBuilder();
+            for(int i=0;i<parts.length;i++){ if(i>0) sb.append(" · "); sb.append(ts(parts[i])); }
+            return sb.toString();
+        }
+        return s;
+    }
 
     LinearLayout settingsPage(String title,String subtitle){
         screen="Configurações".equals(title)?"settings"
@@ -1446,13 +1755,13 @@ public class MainActivity extends Activity {
         LinearLayout top=new LinearLayout(this); top.setOrientation(LinearLayout.HORIZONTAL);
         top.setGravity(Gravity.CENTER_VERTICAL);
         TextView back=iconBtn("←"); top.addView(back);
-        TextView t=tv(title,28,textC(),true); t.setPadding(dp(10),0,0,0); top.addView(t);
+        TextView t=tv(ts(title),28,textC(),true); t.setPadding(dp(10),0,0,0); top.addView(t);
         page.addView(top,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
         back.setOnClickListener(new View.OnClickListener(){public void onClick(View v){
             if("Configurações".equals(title)) showMain(); else showSettings();
         }});
         if(subtitle!=null&&subtitle.length()>0){
-            TextView sub=tv(subtitle,14,muted(),false); sub.setPadding(dp(4),dp(8),dp(4),dp(6)); page.addView(sub);
+            TextView sub=tv(ts(subtitle),14,muted(),false); sub.setPadding(dp(4),dp(8),dp(4),dp(6)); page.addView(sub);
         }
         ScrollView sc=new ScrollView(this); sc.setFillViewport(true);
         LinearLayout box=new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL);
@@ -1465,32 +1774,34 @@ public class MainActivity extends Activity {
     void settingRow(LinearLayout box,String title,String value,View.OnClickListener click){
         LinearLayout row=new LinearLayout(this); row.setOrientation(LinearLayout.VERTICAL);
         row.setBackground(round(surface(),24)); row.setPadding(dp(18),dp(15),dp(18),dp(15)); row.setClickable(click!=null);
-        row.addView(tv(title,16,textC(),true));
+        row.addView(tv(ts(title),16,textC(),true));
         if(value!=null&&value.length()>0){
-            TextView v=tv(value,13,muted(),false); v.setPadding(0,dp(3),0,0); row.addView(v);
+            TextView v=tv(ts(value),13,muted(),false); v.setPadding(0,dp(3),0,0); row.addView(v);
         }
         LinearLayout.LayoutParams p=lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
         p.setMargins(0,dp(4),0,dp(4)); box.addView(row,p);
         if(click!=null) row.setOnClickListener(click);
     }
-    void toast(String msg){ Toast.makeText(this,msg,Toast.LENGTH_SHORT).show(); }
+    void toast(String msg){ Toast.makeText(this,ts(msg),Toast.LENGTH_SHORT).show(); }
     void confirmAction(String title,String msg,final Runnable action){
-        dialogBuilder().setTitle(title).setMessage(msg)
-            .setPositiveButton("Confirmar",new android.content.DialogInterface.OnClickListener(){
+        dialogBuilder().setTitle(ts(title)).setMessage(ts(msg))
+            .setPositiveButton(ts("Confirmar"),new android.content.DialogInterface.OnClickListener(){
                 public void onClick(android.content.DialogInterface d,int w){ action.run(); }})
-            .setNegativeButton("Cancelar",null).show();
+            .setNegativeButton(ts("Cancelar"),null).show();
     }
     void infoDialog(String title,String msg){
-        dialogBuilder().setTitle(title).setMessage(msg)
+        dialogBuilder().setTitle(ts(title)).setMessage(ts(msg))
             .setPositiveButton("OK",null).show();
     }
     void choiceSetting(String title,final String[] labels,final String[] values,String current,
                        final java.util.function.Consumer<String> onPick){
         int checked=0; for(int i=0;i<values.length;i++) if(values[i].equals(current)) checked=i;
-        dialogBuilder().setTitle(title)
-            .setSingleChoiceItems(labels,checked,new android.content.DialogInterface.OnClickListener(){
+        String[] labelsTr=new String[labels.length];
+        for(int i=0;i<labels.length;i++) labelsTr[i]=ts(labels[i]);
+        dialogBuilder().setTitle(ts(title))
+            .setSingleChoiceItems(labelsTr,checked,new android.content.DialogInterface.OnClickListener(){
                 public void onClick(android.content.DialogInterface d,int which){ d.dismiss(); onPick.accept(values[which]); }})
-            .setNegativeButton("Cancelar",null).show();
+            .setNegativeButton(ts("Cancelar"),null).show();
     }
     void toggleRow(LinearLayout box,String title,final String key,boolean def){
         final boolean on=cfgBool(key,def);
@@ -1509,7 +1820,7 @@ public class MainActivity extends Activity {
     String versaoAtual(){
         try{ String v=getPackageManager().getPackageInfo(getPackageName(),0).versionName;
             if(v!=null&&v.length()>0) return v; }catch(Exception ignored){}
-        return "13.30";
+        return "13.31";
     }
     boolean versaoMaisNova(String remota,String local){
         try{ String[] a=remota.trim().split("\\."), b=local.trim().split("\\.");
@@ -1530,23 +1841,40 @@ public class MainActivity extends Activity {
             handler.post(new Runnable(){public void run(){
                 if(r==null) infoDialog("Atualização","Não consegui verificar agora (sem internet?). Você está na "+versaoAtual()+".");
                 else if(!versaoMaisNova(r,versaoAtual())) infoDialog("Atualização","Tá certinho ✅ você está na versão mais nova: "+versaoAtual());
-                else dialogBuilder().setTitle("Atualização")
-                    .setMessage("Você está desatualizado: sua versão é "+versaoAtual()+", a mais nova é "+r+".")
-                    .setPositiveButton("Atualizar agora",new android.content.DialogInterface.OnClickListener(){
+                else dialogBuilder().setTitle(ts("Atualização"))
+                    .setMessage(ts("Você está desatualizado: sua versão é "+versaoAtual()+", a mais nova é "+r+"."))
+                    .setPositiveButton(ts("Atualizar agora"),new android.content.DialogInterface.OnClickListener(){
                         public void onClick(android.content.DialogInterface d,int w){
                             try{ startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
                                 android.net.Uri.parse("https://github.com/bitchballout/yoio-bot/releases/download/v"+r+"/yoio-"+r+".apk"))); }
                             catch(Throwable ignored){ toast("Não consegui abrir o download"); }
                         }})
-                    .setNegativeButton("Depois",null).show();
+                    .setNegativeButton(ts("Depois"),null).show();
             }});
         }}).start();
     }
+    void settingSection(LinearLayout box,String title){
+        TextView h=tv(ts(title).toUpperCase(Locale.US),13,muted(),true);
+        h.setPadding(dp(6),dp(18),dp(6),dp(2));
+        box.addView(h,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
+    }
     void showSettings(){
-        LinearLayout box=settingsPage("Configurações","Personalização do Bot, Sobre e Sair da conta.");
+        LinearLayout box=settingsPage("Configurações","Conta, bot, app e atualização.");
+        // Conta
+        settingSection(box,"Conta");
+        settingRow(box,"Nome",nomeExibicao().length()>0
+                ?nomeExibicao()+" · nome de exibição, separado do "+usuario
+                :"Ainda não botou · toque pra botar um nome sem ser o user",
+            new View.OnClickListener(){public void onClick(View v){editarNomeExibicao();}});
+        settingRow(box,"Dados da conta","Nome, user, país, conversas · toque pra ver",
+            new View.OnClickListener(){public void onClick(View v){
+                infoDialog("Dados da conta",resumoConta()); }});
+        settingRow(box,"Minha senha","Senha atual salva neste aparelho · toque pra ver (não releve a ninguém)",
+            new View.OnClickListener(){public void onClick(View v){mostrarMinhaSenha();}});
+        // O bot
+        settingSection(box,"O bot");
         settingRow(box,"Personalização do Bot",PERSONALIZATION_FUNCTIONS+" funções para ajustar o jeito do "+botName(),
             new View.OnClickListener(){public void onClick(View v){showPersonalization();}});
-        // 13.1: variantes de modelo, escolha simples pra pessoa normal
         settingRow(box,"Modelo",varianteAtual().nome+" · "+varianteAtual().descricao+" · toque pra trocar",
             new View.OnClickListener(){public void onClick(View v){
                 choiceSetting("Modelo do yoio",
@@ -1557,21 +1885,10 @@ public class MainActivity extends Activity {
                     new java.util.function.Consumer<String>(){public void accept(String val){
                         trocarVariante(val); showSettings(); }});
             }});
-        // Widget Material de atualização dentro do app
-        LinearLayout upd=new LinearLayout(this); upd.setOrientation(LinearLayout.VERTICAL);
-        upd.setBackground(round(0xff2e7d32,28)); upd.setPadding(dp(18),dp(16),dp(18),dp(16));
-        upd.addView(tv("Atualização do yoio",18,0xffffffff,true));
-        TextView updSub=tv("Você está na "+versaoAtual()+" · atualiza aqui dentro mesmo",14,0xffffffff,false);
-        updSub.setPadding(0,dp(4),0,dp(10)); upd.addView(updSub);
-        TextView updBtn=tv("Verificar e atualizar",15,0xffffffff,true);
-        updBtn.setBackground(round(0x33000000,20)); updBtn.setPadding(dp(16),dp(10),dp(16),dp(10));
-        updBtn.setGravity(Gravity.CENTER);
-        upd.addView(updBtn,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
-        LinearLayout.LayoutParams updP=lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
-        updP.setMargins(0,dp(6),0,dp(10)); box.addView(upd,updP);
-        updBtn.setOnClickListener(new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
-        settingRow(box,"Verificar atualização","Você está na "+versaoAtual()+" · toque para ver se está certinho ou desatualizado",
-            new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
+        settingRow(box,"O que eu lembro de tu","Ver e apagar memória item a item · índice de busca local",
+            new View.OnClickListener(){public void onClick(View v){showMemoriaVisivel();}});
+        // App
+        settingSection(box,"App");
         settingRow(box,tr("country_setting"),(pais.length()>0?pais+" · ":"")+idiomaAtual().toUpperCase(Locale.US),
             new View.OnClickListener(){public void onClick(View v){showCountry(true);}});
         settingRow(box,"Ícones","Pasta icones: 3D, neon, clássico, escuro e Material You",
@@ -1582,17 +1899,24 @@ public class MainActivity extends Activity {
             new View.OnClickListener(){public void onClick(View v){showWhatsNew(true);}});
         settingRow(box,"Sobre","Sobre o yoio",
             new View.OnClickListener(){public void onClick(View v){showAbout();}});
-        settingRow(box,"Nome",nomeExibicao().length()>0
-                ?nomeExibicao()+" · nome de exibição, separado do "+usuario
-                :"Ainda não botou · toque pra botar um nome sem ser o user",
-            new View.OnClickListener(){public void onClick(View v){editarNomeExibicao();}});
-        settingRow(box,"Dados da conta","Nome, user, país, conversas · toque pra ver",
-            new View.OnClickListener(){public void onClick(View v){
-                infoDialog("Dados da conta",resumoConta()); }});
-        settingRow(box,"O que eu lembro de tu","Ver e apagar memória item a item · índice de busca local",
-            new View.OnClickListener(){public void onClick(View v){showMemoriaVisivel();}});
-        settingRow(box,"Minha senha","Senha atual salva neste aparelho · toque pra ver (não releve a ninguém)",
-            new View.OnClickListener(){public void onClick(View v){mostrarMinhaSenha();}});
+        // Atualização
+        settingSection(box,"Atualização");
+        LinearLayout upd=new LinearLayout(this); upd.setOrientation(LinearLayout.VERTICAL);
+        upd.setBackground(round(0xff2e7d32,28)); upd.setPadding(dp(18),dp(16),dp(18),dp(16));
+        upd.addView(tv(ts("Atualização do yoio"),18,0xffffffff,true));
+        TextView updSub=tv(ts("Você está na "+versaoAtual()+" · atualiza aqui dentro mesmo"),14,0xffffffff,false);
+        updSub.setPadding(0,dp(4),0,dp(10)); upd.addView(updSub);
+        TextView updBtn=tv(ts("Verificar e atualizar"),15,0xffffffff,true);
+        updBtn.setBackground(round(0x33000000,20)); updBtn.setPadding(dp(16),dp(10),dp(16),dp(10));
+        updBtn.setGravity(Gravity.CENTER);
+        upd.addView(updBtn,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
+        LinearLayout.LayoutParams updP=lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
+        updP.setMargins(0,dp(6),0,dp(10)); box.addView(upd,updP);
+        updBtn.setOnClickListener(new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
+        settingRow(box,"Verificar atualização","Você está na "+versaoAtual()+" · toque para ver se está certinho ou desatualizado",
+            new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
+        // Sair, separado no fim
+        settingSection(box,"Sair da conta");
         settingRow(box,"Sair da conta",ACCOUNT_FUNCTIONS+" funções de conta, sessão e dados locais · "+usuario,
             new View.OnClickListener(){public void onClick(View v){showAccount();}});
     }
@@ -1608,7 +1932,7 @@ public class MainActivity extends Activity {
                 ImageView iv=new ImageView(this); iv.setImageBitmap(bmp);
                 iv.setAdjustViewBounds(true);
                 box.addView(iv,lp(dp(160),dp(160)));
-                TextView rot=tv(rotulos[i]+" · toque para colocar",16,textC(),true);
+                TextView rot=tv(ts(rotulos[i]+" · toque para colocar"),16,textC(),true);
                 final int idx=i;
                 rot.setOnClickListener(new View.OnClickListener(){public void onClick(View v){ trocarIcone(idx); }});
                 iv.setOnClickListener(new View.OnClickListener(){public void onClick(View v){ trocarIcone(idx); }});
@@ -1686,14 +2010,14 @@ public class MainActivity extends Activity {
         settingRow(box,"12. Nome do bot",botName(),new View.OnClickListener(){public void onClick(View v){
             final EditText input=new EditText(MainActivity.this); input.setText(botName());
             input.setSingleLine(true); input.setPadding(dp(18),dp(14),dp(18),dp(14));
-            dialogBuilder().setTitle("Nome do bot").setView(input)
-                .setPositiveButton("Salvar",new android.content.DialogInterface.OnClickListener(){
+            dialogBuilder().setTitle(ts("Nome do bot")).setView(input)
+                .setPositiveButton(ts("Salvar"),new android.content.DialogInterface.OnClickListener(){
                     public void onClick(android.content.DialogInterface d,int w){
                         String n=input.getText().toString().trim();
                         if(n.length()==0) n="yoio"; if(n.length()>24) n=n.substring(0,24);
                         prefs.edit().putString("cfg:botname",n).apply(); showPersonalization();
                     }})
-                .setNegativeButton("Cancelar",null).show();
+                .setNegativeButton(ts("Cancelar"),null).show();
         }});
         // 13 Jeito do bot
         settingRow(box,"13. Jeito do bot",cfgStr("style","direto"),new View.OnClickListener(){public void onClick(View v){
@@ -1854,10 +2178,10 @@ public class MainActivity extends Activity {
         // 13 Importar
         settingRow(box,"13. Importar dados locais","Cola um JSON exportado do yoio",new View.OnClickListener(){public void onClick(View v){
             final EditText input=new EditText(MainActivity.this);
-            input.setHint("Cole o JSON aqui"); input.setMinLines(4);
+            input.setHint(ts("Cole o JSON aqui")); input.setMinLines(4);
             input.setPadding(dp(18),dp(14),dp(18),dp(14));
-            dialogBuilder().setTitle("Importar dados locais").setView(input)
-                .setPositiveButton("Importar",new android.content.DialogInterface.OnClickListener(){
+            dialogBuilder().setTitle(ts("Importar dados locais")).setView(input)
+                .setPositiveButton(ts("Importar"),new android.content.DialogInterface.OnClickListener(){
                     public void onClick(android.content.DialogInterface d,int w){
                         try{
                             JSONObject obj=new JSONObject(input.getText().toString().trim());
@@ -1891,7 +2215,7 @@ public class MainActivity extends Activity {
                             toast("Dados importados."); showAccount();
                         }catch(Exception ex){ toast("JSON inválido, nada foi importado."); }
                     }})
-                .setNegativeButton("Cancelar",null).show();
+                .setNegativeButton(ts("Cancelar"),null).show();
         }});
         // 14 Resetar personalização
         settingRow(box,"14. Resetar personalização","Volta humor, tema e ajustes ao padrão",new View.OnClickListener(){public void onClick(View v){
@@ -3582,7 +3906,7 @@ public class MainActivity extends Activity {
             java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                 "https://www.random.org/integers/?num=1&min=0&max=100&col=1&base=10&format=plain&rnd=new").openConnection();
             c.setConnectTimeout(2500); c.setReadTimeout(2500);
-            c.setRequestProperty("User-Agent","yoio/13.30 (Android)");
+            c.setRequestProperty("User-Agent","yoio/13.31 (Android)");
             java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
             String line=br.readLine(); br.close();
             if(line!=null){ int v=Integer.parseInt(line.trim()); if(v>=0&&v<=100) return v; }
@@ -4204,13 +4528,12 @@ public class MainActivity extends Activity {
     void editarNomeExibicao(){
         final EditText input=new EditText(this);
         input.setText(nomeExibicao()); input.setSingleLine(true);
-        input.setHint("Seu nome (sem ser o user)");
+        input.setHint(ts("Seu nome (sem ser o user)"));
         input.setPadding(dp(18),dp(14),dp(18),dp(14));
-        AlertDialog.Builder b=dialogBuilder().setTitle("Nome")
-            .setMessage("Nome de exibição, separado do "+usuario
-                +". O user continua o mesmo pra entrar.")
+        AlertDialog.Builder b=dialogBuilder().setTitle(ts("Nome"))
+            .setMessage(ts("Nome de exibição, separado do "+usuario+". O user continua o mesmo pra entrar."))
             .setView(input)
-            .setPositiveButton("Salvar",new android.content.DialogInterface.OnClickListener(){
+            .setPositiveButton(ts("Salvar"),new android.content.DialogInterface.OnClickListener(){
                 public void onClick(android.content.DialogInterface d,int w){
                     String nome=com.pedroca.yoio.motor.Conta.validarNome(
                         input.getText().toString());
@@ -4220,9 +4543,9 @@ public class MainActivity extends Activity {
                     if("settings".equals(screen)) showSettings();
                     else if("account".equals(screen)) showAccount();
                 }})
-            .setNegativeButton("Cancelar",null);
+            .setNegativeButton(ts("Cancelar"),null);
         if(nomeExibicao().length()>0)
-            b.setNeutralButton("Apagar nome",new android.content.DialogInterface.OnClickListener(){
+            b.setNeutralButton(ts("Apagar nome"),new android.content.DialogInterface.OnClickListener(){
                 public void onClick(android.content.DialogInterface d,int w){
                     prefs.edit().remove("conta:nome").remove("mem:name").apply();
                     enviarNomePraConta("");
@@ -6780,7 +7103,7 @@ public class MainActivity extends Activity {
             URL u=new URL(urlStr);
             c=(HttpURLConnection)u.openConnection();
             c.setConnectTimeout(2500); c.setReadTimeout(readMs);
-            c.setRequestProperty("User-Agent","yoio/13.30 (Android)");
+            c.setRequestProperty("User-Agent","yoio/13.31 (Android)");
             c.setRequestProperty("Accept","application/json");
             int code=c.getResponseCode();
             if(code<200||code>=300) return null;
