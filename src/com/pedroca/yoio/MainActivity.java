@@ -301,7 +301,7 @@ public class MainActivity extends Activity {
     int drawerToken=0;
     boolean whatsNewShownThisSession=false;
     AlertDialog whatsNewDialog=null;
-    static final int WHATS_NEW_VERSION=140;
+    static final int WHATS_NEW_VERSION=141;
     String pais=""; String idioma="pt"; boolean paisFromSettings=false;
     final Runnable reminderRunnable=new Runnable(){public void run(){ checkReminders(); }};
     long answerSeqCounter=0; long answerDeliverSeq=1;
@@ -472,7 +472,7 @@ public class MainActivity extends Activity {
         TextView sub=tv(ts("Versão "+version+" · modelo Yoio 3.0 Hummingbird (Beija-Flor) · motor YIO-3"),13,muted(),false);
         sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(4),0,dp(12)); box.addView(sub);
         String[] items={
-            "yoio atualizado 🐰 configurações reorganizadas em grupos e no idioma do país escolhido, em todos os países. Sem IA e sem frase pronta."};
+            "yoio atualizado 🐰 configurações mais limpas, sem o item Modelo. Sem IA e sem frase pronta."};
         ScrollView sc=new ScrollView(this);
         LinearLayout list=new LinearLayout(this); list.setOrientation(LinearLayout.VERTICAL);
         for(String item:items){
@@ -930,7 +930,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/13.31 (Android)");
+                c.setRequestProperty("User-Agent","yoio/13.32 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String resp=readAll(c);
                     String digitos=resp.replaceAll("[^0-9]","");
@@ -1174,7 +1174,7 @@ public class MainActivity extends Activity {
                 try{
                     java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL("https://yoio.is-a.bot/api/contas/recuperar").openConnection();
                     c.setRequestMethod("POST"); c.setRequestProperty("Content-Type","application/json"); c.setDoOutput(true);
-                    c.setRequestProperty("User-Agent","yoio/13.31 (Android)");
+                    c.setRequestProperty("User-Agent","yoio/13.32 (Android)");
                     c.setConnectTimeout(8000); c.setReadTimeout(15000);
                     JSONObject pedido=new JSONObject();
                     pedido.put("username",u.toLowerCase(Locale.US));
@@ -1229,7 +1229,7 @@ public class MainActivity extends Activity {
                         java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL("https://yoio.is-a.bot/api/conta/recuperacao").openConnection();
                         c.setRequestMethod("POST"); c.setRequestProperty("Content-Type","application/json");
                         c.setRequestProperty("Authorization","Bearer "+tokenSessao);
-                        c.setRequestProperty("User-Agent","yoio/13.31 (Android)");
+                        c.setRequestProperty("User-Agent","yoio/13.32 (Android)");
                         c.setConnectTimeout(8000); c.setReadTimeout(15000); c.setDoOutput(true);
                         c.getOutputStream().write("{}".getBytes("UTF-8"));
                         final int codeHttp=c.getResponseCode();
@@ -1441,7 +1441,7 @@ public class MainActivity extends Activity {
     // de mostrar, nos 12 idiomas do app. Sem entrada, fica o original.
     static final java.util.Map<String,String[]> TR_SET=new java.util.HashMap<String,String[]>();
     static {
-        TR_SET.put("yoio atualizado 🐰 configurações reorganizadas em grupos e no idioma do país escolhido, em todos os países. Sem IA e sem frase pronta.",new String[]{"yoio updated 🐰 settings reorganized into groups and in the language of the chosen country, in every country. No AI and no ready-made phrases.","yoio actualizado 🐰 ajustes reorganizados en grupos y en el idioma del país elegido, en todos los países. Sin IA y sin frases hechas.","yoio mis à jour 🐰 réglages réorganisés en groupes et dans la langue du pays choisi, dans tous les pays. Sans IA et sans phrases toutes faites.","yoio aktualisiert 🐰 Einstellungen in Gruppen sortiert und in der Sprache des gewählten Landes, in allen Ländern. Ohne KI und ohne Fertigsätze.","yoio aggiornato 🐰 impostazioni riorganizzate in gruppi e nella lingua del paese scelto, in tutti i paesi. Senza IA e senza frasi pronte.","yoio更新 🐰 設定をグループに整理し、選んだ国の言語に。すべての国で。AIなし、決まり文句なし。","yoio 업데이트 🐰 설정을 그룹으로 정리하고 선택한 나라 언어로, 모든 나라에서. AI 없음, 정해진 문구 없음.","yoio 已更新 🐰 设置按组重新整理，并使用所选国家的语言，每个国家都一样。没有 AI，也没有现成句子。","yoio обновлён 🐰 настройки сгруппированы и на языке выбранной страны, во всех странах. Без ИИ и готовых фраз.","تم تحديث yoio 🐰 الإعدادات مرتبة في مجموعات وبلغة البلد المختار، في كل البلدان. دون ذكاء اصطناعي ودون عبارات جاهزة.","yoio अपडेट 🐰 सेटिंग समूहों में व्यवस्थित और चुने देश की भाषा में, हर देश में। AI नहीं और तैयार वाक्य नहीं।"});
+        TR_SET.put("yoio atualizado 🐰 configurações mais limpas, sem o item Modelo. Sem IA e sem frase pronta.",new String[]{"yoio updated 🐰 settings reorganized into groups and in the language of the chosen country, in every country. No AI and no ready-made phrases.","yoio actualizado 🐰 ajustes reorganizados en grupos y en el idioma del país elegido, en todos los países. Sin IA y sin frases hechas.","yoio mis à jour 🐰 réglages réorganisés en groupes et dans la langue du pays choisi, dans tous les pays. Sans IA et sans phrases toutes faites.","yoio aktualisiert 🐰 Einstellungen in Gruppen sortiert und in der Sprache des gewählten Landes, in allen Ländern. Ohne KI und ohne Fertigsätze.","yoio aggiornato 🐰 impostazioni riorganizzate in gruppi e nella lingua del paese scelto, in tutti i paesi. Senza IA e senza frasi pronte.","yoio更新 🐰 設定をグループに整理し、選んだ国の言語に。すべての国で。AIなし、決まり文句なし。","yoio 업데이트 🐰 설정을 그룹으로 정리하고 선택한 나라 언어로, 모든 나라에서. AI 없음, 정해진 문구 없음.","yoio 已更新 🐰 设置按组重新整理，并使用所选国家的语言，每个国家都一样。没有 AI，也没有现成句子。","yoio обновлён 🐰 настройки сгруппированы и на языке выбранной страны, во всех странах. Без ИИ и готовых фраз.","تم تحديث yoio 🐰 الإعدادات مرتبة في مجموعات وبلغة البلد المختار، في كل البلدان. دون ذكاء اصطناعي ودون عبارات جاهزة.","yoio अपडेट 🐰 सेटिंग समूहों में व्यवस्थित और चुने देश की भाषा में, हर देश में। AI नहीं और तैयार वाक्य नहीं।"});
         TR_SET.put("Conta",new String[]{"Account","Cuenta","Compte","Konto","Account","アカウント","계정","账号","Аккаунт","الحساب","खाता"});
         TR_SET.put("O bot",new String[]{"The bot","El bot","Le bot","Der Bot","Il bot","ボット","봇","机器人","Бот","البوت","बॉट"});
         TR_SET.put("App",new String[]{"App","App","App","App","App","アプリ","앱","应用","Приложение","التطبيق","ऐप"});
@@ -1688,7 +1688,7 @@ public class MainActivity extends Activity {
         TR_SET.put("YIO-3 Normal",new String[]{"YIO-3 Normal","YIO-3 Normal","YIO-3 Normal","YIO-3 Normal","YIO-3 Normal","YIO-3 Normal","YIO-3 Normal","YIO-3 Normal","YIO-3 Normal","YIO-3 Normal","YIO-3 Normal"});
         TR_SET.put("YIO-3 Max",new String[]{"YIO-3 Max","YIO-3 Max","YIO-3 Max","YIO-3 Max","YIO-3 Max","YIO-3 Max","YIO-3 Max","YIO-3 Max","YIO-3 Max","YIO-3 Max","YIO-3 Max"});
         TR_SET.put("Não consegui abrir o download",new String[]{"Could not open the download","No pude abrir la descarga","Impossible d'ouvrir le téléchargement","Download konnte nicht geöffnet werden","Impossibile aprire il download","ダウンロードを開けなかった","다운로드를 열 수 없어요","无法打开下载","Не удалось открыть загрузку","تعذر فتح التنزيل","डाउनलोड नहीं खुल सका"});
-        TR_SET.put("yoio atualizado 🐰 configurações reorganizadas em grupos e no idioma do país escolhido, em todos os países. Sem IA e sem frase pronta.",new String[]{"yoio updated 🐰 settings now follow the language of the chosen country, in every country. No AI and no ready-made phrases.","yoio actualizado 🐰 los ajustes ahora siguen el idioma del país elegido, en todos los países. Sin IA y sin frases hechas.","yoio mis à jour 🐰 les réglages suivent maintenant la langue du pays choisi, dans tous les pays. Sans IA et sans phrases toutes faites.","yoio aktualisiert 🐰 die Einstellungen folgen jetzt der Sprache des gewählten Landes, in allen Ländern. Ohne KI und ohne Fertigsätze.","yoio aggiornato 🐰 le impostazioni ora seguono la lingua del paese scelto, in tutti i paesi. Senza IA e senza frasi pronte.","yoio更新 🐰 設定が選んだ国の言語に合うようになったよ、すべての国で。AIなし、決まり文句なし。","yoio 업데이트 🐰 이제 설정이 선택한 나라의 언어를 따라가요, 모든 나라에서. AI 없음, 정해진 문구 없음.","yoio 已更新 🐰 设置现在会跟随所选国家的语言，每个国家都一样。没有 AI，也没有现成句子。","yoio обновлён 🐰 настройки теперь следуют языку выбранной страны, во всех странах. Без ИИ и готовых фраз.","تم تحديث yoio 🐰 الإعدادات الآن تتبع لغة البلد المختار، في كل البلدان. دون ذكاء اصطناعي ودون عبارات جاهزة.","yoio अपडेट 🐰 सेटिंग अब चुने देश की भाषा में हैं, हर देश में। AI नहीं और तैयार वाक्य नहीं।"});
+        TR_SET.put("yoio atualizado 🐰 configurações mais limpas, sem o item Modelo. Sem IA e sem frase pronta.",new String[]{"yoio updated 🐰 settings now follow the language of the chosen country, in every country. No AI and no ready-made phrases.","yoio actualizado 🐰 los ajustes ahora siguen el idioma del país elegido, en todos los países. Sin IA y sin frases hechas.","yoio mis à jour 🐰 les réglages suivent maintenant la langue du pays choisi, dans tous les pays. Sans IA et sans phrases toutes faites.","yoio aktualisiert 🐰 die Einstellungen folgen jetzt der Sprache des gewählten Landes, in allen Ländern. Ohne KI und ohne Fertigsätze.","yoio aggiornato 🐰 le impostazioni ora seguono la lingua del paese scelto, in tutti i paesi. Senza IA e senza frasi pronte.","yoio更新 🐰 設定が選んだ国の言語に合うようになったよ、すべての国で。AIなし、決まり文句なし。","yoio 업데이트 🐰 이제 설정이 선택한 나라의 언어를 따라가요, 모든 나라에서. AI 없음, 정해진 문구 없음.","yoio 已更新 🐰 设置现在会跟随所选国家的语言，每个国家都一样。没有 AI，也没有现成句子。","yoio обновлён 🐰 настройки теперь следуют языку выбранной страны, во всех странах. Без ИИ и готовых фраз.","تم تحديث yoio 🐰 الإعدادات الآن تتبع لغة البلد المختار، في كل البلدان. دون ذكاء اصطناعي ودون عبارات جاهزة.","yoio अपडेट 🐰 सेटिंग अब चुने देश की भाषा में हैं, हर देश में। AI नहीं और तैयार वाक्य नहीं।"});
         TR_SET.put("Yoio 3.0 Hummingbird (modelo público)",new String[]{"Yoio 3.0 Hummingbird (public model)","Yoio 3.0 Hummingbird (modelo público)","Yoio 3.0 Hummingbird (modèle public)","Yoio 3.0 Hummingbird (öffentliches Modell)","Yoio 3.0 Hummingbird (modello pubblico)","Yoio 3.0 Hummingbird（公開モデル）","Yoio 3.0 Hummingbird (공개 모델)","Yoio 3.0 Hummingbird（公开模型）","Yoio 3.0 Hummingbird (публичная модель)","Yoio 3.0 Hummingbird (النموذج العام)","Yoio 3.0 Hummingbird (सार्वजनिक मॉडल)"});
         TR_SET.put("YIO-3 — terceira geração do cérebro de regras do yoio, por trás do Yoio 3.0 Hummingbird: grafo de relações, gramática PCFG, Markov bidirecional e realizador de português. Não é IA nem LLM.",new String[]{"YIO-3 — third generation of yoio's rule brain, behind Yoio 3.0 Hummingbird: relation graph, PCFG grammar, bidirectional Markov and a Portuguese realizer. Not AI, not an LLM.","YIO-3 — tercera generación del cerebro de reglas de yoio, detrás de Yoio 3.0 Hummingbird: grafo de relaciones, gramática PCFG, Markov bidireccional y realizador de portugués. No es IA ni LLM.","YIO-3 — troisième génération du cerveau à règles de yoio, derrière Yoio 3.0 Hummingbird : graphe de relations, grammaire PCFG, Markov bidirectionnel et réalisateur portugais. Ni IA ni LLM.","YIO-3 — dritte Generation des Regel-Gehirns von yoio, hinter Yoio 3.0 Hummingbird: Relationsgraph, PCFG-Grammatik, bidirektionaler Markov und portugiesischer Realisierer. Keine KI, kein LLM.","YIO-3 — terza generazione del cervello a regole di yoio, dietro Yoio 3.0 Hummingbird: grafo di relazioni, grammatica PCFG, Markov bidirezionale e realizzatore portoghese. Non è IA né LLM.","YIO-3 — yoioのルール脳の第3世代、Yoio 3.0 Hummingbirdの裏側：関係グラフ、PCFG文法、双方向マルコフ、ポルトガル語リアライザ。AIでもLLMでもない。","YIO-3 — yoio 규칙 뇌의 3세대, Yoio 3.0 Hummingbird 뒤: 관계 그래프, PCFG 문법, 양방향 마르코프, 포르투갈어 실현기. AI도 LLM도 아닙니다.","YIO-3 — yoio 规则大脑的第三代，在 Yoio 3.0 Hummingbird 背后：关系图、PCFG 语法、双向马尔可夫和葡萄牙语实现器。不是 AI，也不是 LLM。","YIO-3 — третье поколение мозга правил yoio, за Yoio 3.0 Hummingbird: граф отношений, грамматика PCFG, двунаправленный Марков и португальский реализатор. Не ИИ и не LLM.","YIO-3 — الجيل الثالث من دماغ قواعد yoio، خلف Yoio 3.0 Hummingbird: رسم علاقات، قواعد PCFG، ماركوف ثنائي الاتجاه ومحقق برتغالي. ليس ذكاءً اصطناعيًا ولا LLM.","YIO-3 — yoio के नियम दिमाग की तीसरी पीढ़ी, Yoio 3.0 Hummingbird के पीछे: संबंध ग्राफ़, PCFG व्याकरण, द्विदिश मार्कोव और पुर्तगाली रियलाइज़र। AI नहीं, LLM नहीं।"});
     }
@@ -1754,7 +1754,7 @@ public class MainActivity extends Activity {
         page.setBackgroundColor(bg()); page.setPadding(dp(18),dp(16),dp(18),dp(18));
         LinearLayout top=new LinearLayout(this); top.setOrientation(LinearLayout.HORIZONTAL);
         top.setGravity(Gravity.CENTER_VERTICAL);
-        TextView back=iconBtn("←"); top.addView(back);
+        ImageView back=materialIconBtn("ic_arrow_back_material",tonal(),textC(),ts("Voltar")); top.addView(back);
         TextView t=tv(ts(title),28,textC(),true); t.setPadding(dp(10),0,0,0); top.addView(t);
         page.addView(top,lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
         back.setOnClickListener(new View.OnClickListener(){public void onClick(View v){
@@ -1820,7 +1820,7 @@ public class MainActivity extends Activity {
     String versaoAtual(){
         try{ String v=getPackageManager().getPackageInfo(getPackageName(),0).versionName;
             if(v!=null&&v.length()>0) return v; }catch(Exception ignored){}
-        return "13.31";
+        return "13.32";
     }
     boolean versaoMaisNova(String remota,String local){
         try{ String[] a=remota.trim().split("\\."), b=local.trim().split("\\.");
@@ -1875,16 +1875,6 @@ public class MainActivity extends Activity {
         settingSection(box,"O bot");
         settingRow(box,"Personalização do Bot",PERSONALIZATION_FUNCTIONS+" funções para ajustar o jeito do "+botName(),
             new View.OnClickListener(){public void onClick(View v){showPersonalization();}});
-        settingRow(box,"Modelo",varianteAtual().nome+" · "+varianteAtual().descricao+" · toque pra trocar",
-            new View.OnClickListener(){public void onClick(View v){
-                choiceSetting("Modelo do yoio",
-                    new String[]{"Leve — rápido e quietinho, pra celular fraco e bateria",
-                        "Normal — o equilíbrio de sempre",
-                        "Max — pensa mais antes de falar, frase mais elaborada"},
-                    new String[]{"leve","normal","max"},varianteAtual().id,
-                    new java.util.function.Consumer<String>(){public void accept(String val){
-                        trocarVariante(val); showSettings(); }});
-            }});
         settingRow(box,"O que eu lembro de tu","Ver e apagar memória item a item · índice de busca local",
             new View.OnClickListener(){public void onClick(View v){showMemoriaVisivel();}});
         // App
@@ -1893,10 +1883,6 @@ public class MainActivity extends Activity {
             new View.OnClickListener(){public void onClick(View v){showCountry(true);}});
         settingRow(box,"Ícones","Pasta icones: 3D, neon, clássico, escuro e Material You",
             new View.OnClickListener(){public void onClick(View v){showIcones();}});
-        settingRow(box,"Comandos de sorte","!chance e amigos · "+prefs.getInt("cmd:total",0)+" comandos usados neste aparelho",
-            new View.OnClickListener(){public void onClick(View v){infoDialog("Comandos de sorte",zapStatsText());}});
-        settingRow(box,"Novidades","O que mudou nesta versão do yoio",
-            new View.OnClickListener(){public void onClick(View v){showWhatsNew(true);}});
         settingRow(box,"Sobre","Sobre o yoio",
             new View.OnClickListener(){public void onClick(View v){showAbout();}});
         // Atualização
@@ -1913,8 +1899,6 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams updP=lp(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
         updP.setMargins(0,dp(6),0,dp(10)); box.addView(upd,updP);
         updBtn.setOnClickListener(new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
-        settingRow(box,"Verificar atualização","Você está na "+versaoAtual()+" · toque para ver se está certinho ou desatualizado",
-            new View.OnClickListener(){public void onClick(View v){ verificarAtualizacao(); }});
         // Sair, separado no fim
         settingSection(box,"Sair da conta");
         settingRow(box,"Sair da conta",ACCOUNT_FUNCTIONS+" funções de conta, sessão e dados locais · "+usuario,
@@ -3906,7 +3890,7 @@ public class MainActivity extends Activity {
             java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                 "https://www.random.org/integers/?num=1&min=0&max=100&col=1&base=10&format=plain&rnd=new").openConnection();
             c.setConnectTimeout(2500); c.setReadTimeout(2500);
-            c.setRequestProperty("User-Agent","yoio/13.31 (Android)");
+            c.setRequestProperty("User-Agent","yoio/13.32 (Android)");
             java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
             String line=br.readLine(); br.close();
             if(line!=null){ int v=Integer.parseInt(line.trim()); if(v>=0&&v<=100) return v; }
@@ -4903,7 +4887,7 @@ public class MainActivity extends Activity {
         if(n.equals("!comandos")||n.equals("!ajuda")){
             zapReply(text,"status",false,new java.util.function.Function<Integer,String>(){
                 public String apply(Integer pct){
-                    return "comandos de sorte e jogo 🐰\n!velha — jogo da velha contra mim, manda o número da casa (1 a 9) · !velha facil/normal/dificil · !velha placar\n!chance eu passar · qual a chance de chover hoje\n!dado · !dado 20 · !moeda\n!escolhe pizza ou sushi · !numero 1 100\n!sorteio ana, bia, caio · !ship ana + bia\n!sorte !azar !nivel !qi !beleza !crush\n!senha · !status · !zoar tema\n!modelo — variante do motor: !modelo leve / normal / max (ou Configurações > Modelo)\n!variantes café — a mesma ideia em frases diferentes · !gera café — ele gera frase nova na hora, com placar de novidade\nconta: dados da minha conta · qual meu nome · qual meu user · muda meu nome pra X\n!sozinho liga/desliga — monólogo Markov pesquisando e gerando\n!blocos — tabu de blocos tipo Scratch · !blocos monta musica\n!leitura frase — entidade, negação, tempo, número e rota\n!radical palavra — stemming · !tfidf frase — frases parecidas\n!bayes frase — rota Naive Bayes · !hmm frase — classes HMM/Viterbi · !bm25 frase — mais relevantes\n!corrige palavra — corretor de digitação · !prefixo inicio — completar na Trie · !resumo texto — TextRank";
+                    return "comandos de sorte e jogo 🐰\n!velha — jogo da velha contra mim, manda o número da casa (1 a 9) · !velha facil/normal/dificil · !velha placar\n!chance eu passar · qual a chance de chover hoje\n!dado · !dado 20 · !moeda\n!escolhe pizza ou sushi · !numero 1 100\n!sorteio ana, bia, caio · !ship ana + bia\n!sorte !azar !nivel !qi !beleza !crush\n!senha · !status · !zoar tema\n!modelo — variante do motor: !modelo leve / normal / max\n!variantes café — a mesma ideia em frases diferentes · !gera café — ele gera frase nova na hora, com placar de novidade\nconta: dados da minha conta · qual meu nome · qual meu user · muda meu nome pra X\n!sozinho liga/desliga — monólogo Markov pesquisando e gerando\n!blocos — tabu de blocos tipo Scratch · !blocos monta musica\n!leitura frase — entidade, negação, tempo, número e rota\n!radical palavra — stemming · !tfidf frase — frases parecidas\n!bayes frase — rota Naive Bayes · !hmm frase — classes HMM/Viterbi · !bm25 frase — mais relevantes\n!corrige palavra — corretor de digitação · !prefixo inicio — completar na Trie · !resumo texto — TextRank";
                 }});
             return true;
         }
@@ -7103,7 +7087,7 @@ public class MainActivity extends Activity {
             URL u=new URL(urlStr);
             c=(HttpURLConnection)u.openConnection();
             c.setConnectTimeout(2500); c.setReadTimeout(readMs);
-            c.setRequestProperty("User-Agent","yoio/13.31 (Android)");
+            c.setRequestProperty("User-Agent","yoio/13.32 (Android)");
             c.setRequestProperty("Accept","application/json");
             int code=c.getResponseCode();
             if(code<200||code>=300) return null;
@@ -17257,7 +17241,7 @@ public class MainActivity extends Activity {
             ans="modelo atual: "+varianteAtual().nome+" — "+varianteAtual().descricao
                 +"\n"+varianteAtual().listaComAtual()
                 +"\ntroca com !modelo leve, !modelo normal ou !modelo max"
-                +" (ou nas Configurações > Modelo). Trocar não apaga memória nem conta.";
+                +". Trocar não apaga memória nem conta.";
         }else{
             trocarVariante(alvo);
             ans="pronto, agora tô no "+varianteAtual().nome+" 🐰 "
