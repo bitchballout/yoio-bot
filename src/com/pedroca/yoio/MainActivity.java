@@ -301,7 +301,7 @@ public class MainActivity extends Activity {
     int drawerToken=0;
     boolean whatsNewShownThisSession=false;
     AlertDialog whatsNewDialog=null;
-    static final int WHATS_NEW_VERSION=135;
+    static final int WHATS_NEW_VERSION=136;
     String pais=""; String idioma="pt"; boolean paisFromSettings=false;
     final Runnable reminderRunnable=new Runnable(){public void run(){ checkReminders(); }};
     long answerSeqCounter=0; long answerDeliverSeq=1;
@@ -472,7 +472,7 @@ public class MainActivity extends Activity {
         TextView sub=tv("Versão "+version+" · modelo Yoio 3.0 Hummingbird (Beija-Flor) · motor YIO-3",13,muted(),false);
         sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(4),0,dp(12)); box.addView(sub);
         String[] items={
-            "yoio atualizado 🐰 gerar senha agora só ao criar conta; no login ficou só entrar e esqueci minha senha. Sem IA e sem frase pronta."};
+            "yoio atualizado 🐰 a imagem da entrada agora acaba antes do título, que fica no fundo limpo no login e no criar conta, e criar conta ganhou imagem nova com os olhinhos espiando o cartão. Sem IA e sem frase pronta."};
         ScrollView sc=new ScrollView(this);
         LinearLayout list=new LinearLayout(this); list.setOrientation(LinearLayout.VERTICAL);
         for(String item:items){
@@ -930,7 +930,7 @@ public class MainActivity extends Activity {
                 HttpURLConnection c=(HttpURLConnection)new URL(
                     "https://www.random.org/integers/?num=8&min=0&max=9&col=8&base=10&format=plain&rnd=new").openConnection();
                 c.setConnectTimeout(4000); c.setReadTimeout(5000);
-                c.setRequestProperty("User-Agent","yoio/13.26 (Android)");
+                c.setRequestProperty("User-Agent","yoio/13.27 (Android)");
                 if(c.getResponseCode()>=200&&c.getResponseCode()<300){
                     String resp=readAll(c);
                     String digitos=resp.replaceAll("[^0-9]","");
@@ -965,7 +965,7 @@ public class MainActivity extends Activity {
         screen=criar?"criar":"login";
         applyBars();
         LinearLayout page=new LinearLayout(this); page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(dp(28),dp(Math.max(300,heroLoginAlturaDp()-150)),dp(28),dp(28));
+        page.setPadding(dp(28),dp(heroLoginAlturaDp()+16),dp(28),dp(28));
         TextView title=tv(criar?tr("create_account"):"yoio",criar?40:44,textC(),true); title.setGravity(Gravity.CENTER); page.addView(title);
         TextView sub=tv(tr("login_sub"),18,textC(),false);
         sub.setGravity(Gravity.CENTER); sub.setPadding(0,dp(8),0,dp(26)); page.addView(sub);
@@ -1002,6 +1002,17 @@ public class MainActivity extends Activity {
         alternar.setOnClickListener(new View.OnClickListener(){public void onClick(View v){
             if(criar) showLogin(); else showCriarConta(); }});
         page.addView(alternar);
+        if(criar){
+            TextView credito=tv("Ícone de pessoa e senha: Flaticon\nhttps://www.flaticon.com/free-icon/login_4298856?term=login&page=1&position=2&origin=tag&related_id=4298856",11,muted(),false);
+            credito.setGravity(Gravity.CENTER); credito.setPadding(dp(6),dp(14),dp(6),dp(6));
+            credito.setClickable(true); credito.setFocusable(true);
+            credito.setContentDescription("Crédito do ícone: Flaticon");
+            credito.setOnClickListener(new View.OnClickListener(){public void onClick(View v){
+                try{ startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
+                    android.net.Uri.parse("https://www.flaticon.com/free-icon/login_4298856?term=login&page=1&position=2&origin=tag&related_id=4298856"))); }
+                catch(Throwable ignored){} }});
+            page.addView(credito);
+        }
         btn.setOnClickListener(new View.OnClickListener(){public void onClick(View v){
             String u=user.getText().toString().trim().replaceFirst("^@","");
             if(!Pattern.matches("^[A-Za-z0-9_.-]{2,30}$",u)){error.setText(tr("err_user"));return;}
@@ -1056,25 +1067,27 @@ public class MainActivity extends Activity {
                 }
             }}).start();
         }});
-        setContentView(montarFundoLogin(page));
+        setContentView(montarFundoLogin(page,criar));
     }
 
-    // Altura da imagem 9:16 no login: preenche a largura e a maior
-    // parte da tela; placa e olhos ficam inteiros no enquadramento.
+    // Altura da imagem no login: ela acaba antes do titulo, que
+    // fica no fundo limpo, sem texto em cima da imagem. O corte
+    // central mantem placa e olhos inteiros no enquadramento.
     int heroLoginAlturaDp(){
         float densidade=getResources().getDisplayMetrics().density;
         int alturaDp=Math.round(getResources().getDisplayMetrics().heightPixels/densidade);
-        return Math.min(680,Math.round(alturaDp*0.72f));
+        return Math.min(460,Math.round(alturaDp*0.48f));
     }
-    // Fundo do login/recuperacao: imagem 9:16 no topo e o efeito
-    // transparente (fade) so bem no final dela, embaixo, fundindo
-    // com o fundo da tela onde fica o formulario.
-    FrameLayout montarFundoLogin(LinearLayout page){
+    // Fundo do login/criar conta/recuperacao: imagem no topo
+    // acabando antes do titulo e o efeito transparente (fade)
+    // so bem no final dela, embaixo, fundindo com o fundo limpo
+    // onde ficam titulo e formulario.
+    FrameLayout montarFundoLogin(LinearLayout page,boolean criarConta){
         FrameLayout hero=new FrameLayout(this);
         hero.setBackgroundColor(bg());
         int heroH=heroLoginAlturaDp();
         ImageView heroImg=new ImageView(this);
-        int heroId=getResources().getIdentifier("exemplo","drawable",getPackageName());
+        int heroId=getResources().getIdentifier(criarConta?"criar_conta":"exemplo","drawable",getPackageName());
         if(heroId!=0) heroImg.setImageResource(heroId);
         heroImg.setScaleType(ImageView.ScaleType.CENTER_CROP);
         heroImg.setContentDescription("yoio");
@@ -1088,8 +1101,8 @@ public class MainActivity extends Activity {
                       Color.argb(175,Color.red(fundo),Color.green(fundo),Color.blue(fundo)),
                       fundo}));
         FrameLayout.LayoutParams fadeLp=new FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,dp(210));
-        fadeLp.topMargin=dp(Math.max(0,heroH-210));
+            ViewGroup.LayoutParams.MATCH_PARENT,dp(72));
+        fadeLp.topMargin=dp(Math.max(0,heroH-72));
         hero.addView(fade,fadeLp);
         ScrollView loginScroll=new ScrollView(this);
         loginScroll.addView(page); hero.addView(loginScroll);
@@ -1126,7 +1139,7 @@ public class MainActivity extends Activity {
         screen="recuperar";
         applyBars();
         LinearLayout page=new LinearLayout(this); page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(dp(28),dp(Math.max(300,heroLoginAlturaDp()-150)),dp(28),dp(28));
+        page.setPadding(dp(28),dp(heroLoginAlturaDp()+16),dp(28),dp(28));
         TextView title=tv(tr("recover_title"),34,textC(),true); title.setGravity(Gravity.CENTER);
         page.addView(title);
         TextView sub=tv(tr("recover_sub"),16,textC(),false);
@@ -1161,7 +1174,7 @@ public class MainActivity extends Activity {
                 try{
                     java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL("https://yoio.is-a.bot/api/contas/recuperar").openConnection();
                     c.setRequestMethod("POST"); c.setRequestProperty("Content-Type","application/json"); c.setDoOutput(true);
-                    c.setRequestProperty("User-Agent","yoio/13.26 (Android)");
+                    c.setRequestProperty("User-Agent","yoio/13.27 (Android)");
                     c.setConnectTimeout(8000); c.setReadTimeout(15000);
                     JSONObject pedido=new JSONObject();
                     pedido.put("username",u.toLowerCase(Locale.US));
@@ -1202,7 +1215,7 @@ public class MainActivity extends Activity {
                 }
             }}).start();
         }});
-        setContentView(montarFundoLogin(page));
+        setContentView(montarFundoLogin(page,false));
     }
     // Gerar codigo novo logado (perdeu o antigo): invalida o velho.
     void gerarNovoCodigoRecuperacao(){
@@ -1216,7 +1229,7 @@ public class MainActivity extends Activity {
                         java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL("https://yoio.is-a.bot/api/conta/recuperacao").openConnection();
                         c.setRequestMethod("POST"); c.setRequestProperty("Content-Type","application/json");
                         c.setRequestProperty("Authorization","Bearer "+tokenSessao);
-                        c.setRequestProperty("User-Agent","yoio/13.26 (Android)");
+                        c.setRequestProperty("User-Agent","yoio/13.27 (Android)");
                         c.setConnectTimeout(8000); c.setReadTimeout(15000); c.setDoOutput(true);
                         c.getOutputStream().write("{}".getBytes("UTF-8"));
                         final int codeHttp=c.getResponseCode();
@@ -1485,7 +1498,7 @@ public class MainActivity extends Activity {
     String versaoAtual(){
         try{ String v=getPackageManager().getPackageInfo(getPackageName(),0).versionName;
             if(v!=null&&v.length()>0) return v; }catch(Exception ignored){}
-        return "13.26";
+        return "13.27";
     }
     boolean versaoMaisNova(String remota,String local){
         try{ String[] a=remota.trim().split("\\."), b=local.trim().split("\\.");
@@ -3558,7 +3571,7 @@ public class MainActivity extends Activity {
             java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(
                 "https://www.random.org/integers/?num=1&min=0&max=100&col=1&base=10&format=plain&rnd=new").openConnection();
             c.setConnectTimeout(2500); c.setReadTimeout(2500);
-            c.setRequestProperty("User-Agent","yoio/13.26 (Android)");
+            c.setRequestProperty("User-Agent","yoio/13.27 (Android)");
             java.io.BufferedReader br=new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream(),"UTF-8"));
             String line=br.readLine(); br.close();
             if(line!=null){ int v=Integer.parseInt(line.trim()); if(v>=0&&v<=100) return v; }
@@ -6756,7 +6769,7 @@ public class MainActivity extends Activity {
             URL u=new URL(urlStr);
             c=(HttpURLConnection)u.openConnection();
             c.setConnectTimeout(2500); c.setReadTimeout(readMs);
-            c.setRequestProperty("User-Agent","yoio/13.26 (Android)");
+            c.setRequestProperty("User-Agent","yoio/13.27 (Android)");
             c.setRequestProperty("Accept","application/json");
             int code=c.getResponseCode();
             if(code<200||code>=300) return null;
